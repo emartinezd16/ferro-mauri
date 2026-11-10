@@ -1,0 +1,22 @@
+[project]
+name = "ferro"
+version = "0.1.0"
+description = "Pipeline de datos y dashboard para Farmacia Ferro Mauri"
+requires-python = ">=3.10"
+dependencies = [
+    "dlt[duckdb]>=1.0",
+]
+
+[project.optional-dependencies]
+bigquery = ["dlt[bigquery]>=1.0"]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

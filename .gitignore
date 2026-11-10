@@ -1,0 +1,23 @@
+# Secretos y configuración local
+.env
+.dlt/secrets.toml
+*.json.key
+
+# Datos (nunca al repo)
+data/*
+!data/.gitkeep
+data/inbox/*
+!data/inbox/.gitkeep
+*.duckdb
+*.duckdb.wal
+
+# Contexto interno con cuentas de terceros
+conversacion-ferro-mauri.md
+iSocialWeb.png
+.omc/
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
