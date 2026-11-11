@@ -43,14 +43,18 @@ En el informe, la regla "ROAS < 6" pinta de rojo las campañas por debajo del eq
 - **Informe v0 en Data Studio** ("Ferro Mauri - Dashboard v0"), con 3 fuentes: pedidos, `ga4_diario`, `ads_diario`.
   - Datos **simulados** (`SIMULADO_*.csv`): no presentarlos al cliente como reales.
   - Vía CSV → Google Sheets → conector de Sheets, con fechas ISO (YYYY-MM-DD).
-  - Página **Pauta** lista: scorecards, serie mensual, tabla por campaña, formato condicional y aviso de datos simulados.
+  - Las 5 páginas están armadas: Resumen, Calidad de medición, Pauta, Producto y stock y SEO. Guías de armado en `docs/guia-*.md`.
+  - Resumen usa las cifras del deck (hoja manual `data/manual/resumen_diagnostico.csv`), no los datos simulados.
+  - Producto y stock usa `SIMULADO_producto_mes.csv` (ventas + Ads por producto simulado).
+  - Estado del dashboard v0: completo en contenido. Diferencias de estilo con los bocetos (fuente, bordes, colores de gráficos, encabezados de tabla) sin resolver.
 - **Repo** `emartinezd16/ferro-mauri` (privado): pipeline dlt en Docker, DuckDB en desarrollo y BigQuery en producción. La carga de pedidos desde CSV funciona (`make load-orders`).
 
 ## Qué sigue
 
-1. Página **Calidad de medición** en el informe: Blend de pedidos + GA4 por fecha; cobertura = transacciones ÷ Record Count.
-2. Opcional: costes simulados, Search Console, ventas por producto.
-3. **Vista de oportunidad por producto** (ver sección siguiente).
+1. Pedir accesos y el export de pedidos (`docs/accesos.md`) para pasar de datos simulados a reales.
+2. Opcional en Resumen: tarjeta de margen restante (4.307 €/mes) y subtítulos.
+3. Pulir el estilo para acercarlo a los bocetos, si se quiere mostrar al cliente.
+4. Vista de oportunidad por producto con Ads real por producto (ver sección siguiente).
 
 Roadmap de 13 semanas:
 
