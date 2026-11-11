@@ -37,6 +37,7 @@ Igual que las otras páginas: fondo `#F6F7F9`, recuadros blancos con borde `#E2E
 
 - Desactivar Cross-filtering en cada gráfico: Setup → Chart interactions.
 - Si una página aparece repetida, `fecha` quedó como dimensión de la tabla.
+- El CTR es una proporción: en las reglas de formato condicional los umbrales van como `0,063` y `0,066` (no `6,3`). Con `6,3` toda la columna sale del mismo color.
 - Los umbrales de CTR de la demo no valen para datos reales: las páginas de ficha suelen estar entre 1 % y 5 %.
 
 ## Pendiente con datos reales
