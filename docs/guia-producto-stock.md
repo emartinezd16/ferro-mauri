@@ -1,42 +1,59 @@
 # Guía: página "Producto y stock" (Looker Studio)
 
-Objetivo: ver qué productos venden y dejan margen, cuáles no tienen stock y cuál es el equilibrio de ROAS de cada uno (1 ÷ margen).
+Objetivo: ver en qué productos conviene invertir más en Ads, cuáles recortar y cuáles tienen la pauta activa sin stock. Cada producto se compara con su propio equilibrio (1 ÷ su margen), no con un 6x fijo.
 
-> Datos simulados (`SIMULADO_*.csv`). Los nombres de los menús de Looker Studio pueden variar.
+> Datos simulados (`SIMULADO_*.csv`). Los nombres de los menús de Looker Studio pueden variar. El boceto está en el lienzo de diseño (`Producto y stock`); en Looker Studio queda parecido, no idéntico.
 
 ## Fuente y campos
 
-- Fuente nueva: `ventas_producto_mes` (desde `data/simulated/SIMULADO_ventas_producto_mes.csv`, vía Google Sheets). `mes` como Fecha (AAAA-MM-DD).
+- Fuente: `producto_mes` (una fila por producto y mes). Columnas: `mes`, `producto`, `categoria`, `unidades`, `ventas_sin_iva`, `coste_unitario`, `stock`, `inversion`, `valor_conversion`. `mes` como Fecha (AAAA-MM-DD).
+- Si la hoja ya tiene `ventas_producto_mes`, agregar las columnas `inversion` y `valor_conversion` (mismo orden de filas) y refrescar los campos de la fuente.
 - Campos calculados (Add a field en la fuente):
-  - `coste_total` = `unidades * coste_unitario`
-  - `margen_eur` = `ventas_sin_iva - coste_total`
-  - `margen_pct` = `SUM(margen_eur) / SUM(ventas_sin_iva)`, formato porcentaje
-  - `equilibrio` = `SUM(ventas_sin_iva) / SUM(margen_eur)`, 1 decimal (es 1 ÷ margen)
-- `stock` es una foto mensual: no se suma. En tablas usar el agregado Máx. con rango del último mes.
+  - `margen_eur` = `ventas_sin_iva - unidades * coste_unitario`
+  - `margen_pct` = `SUM(margen_eur) / SUM(ventas_sin_iva)`, porcentaje
+  - `equilibrio` = `SUM(ventas_sin_iva) / SUM(margen_eur)`, 1 decimal
+  - `roas` = `SUM(valor_conversion) / SUM(inversion)`, 1 decimal
+  - `que_hacer` (por fila, no agregado):
+    ```
+    CASE
+      WHEN categoria = 'medicamentos' THEN 'Pausar: medicamentos'
+      WHEN stock = 0 AND inversion > 0 THEN 'Sin stock con pauta'
+      WHEN valor_conversion / inversion < ventas_sin_iva / (ventas_sin_iva - unidades * coste_unitario) THEN 'Recortar o revisar'
+      WHEN valor_conversion / inversion >= 1.25 * ventas_sin_iva / (ventas_sin_iva - unidades * coste_unitario) THEN 'Más inversión'
+      ELSE 'Mantener'
+    END
+    ```
+  - `grupo_ojos` = `CASE WHEN categoria = 'ojos' THEN 'Ojos' ELSE 'Resto' END`
+- `stock` es una foto mensual: no se suma, y el rango debe ser un solo mes.
 
 ## Estilo de la página
 
-Igual que Pauta: ancho 1280, fondo `#F6F7F9`, recuadros blancos con borde `#E2E6EB`, cartel amarillo de "Datos simulados". Cartel rojo (`#FDE7E4`, texto `#8A1C12`) si hay productos sin stock.
+Igual que Pauta: ancho 1280, fondo `#F6F7F9`, recuadros blancos con borde `#E2E6EB`, cartel amarillo (`#FEF3C7`, texto `#6B3F03`) con "Datos simulados: no son cifras reales".
 
 ## Elementos
 
-1. **Selector de fechas** (arriba a la derecha): mes en curso.
-2. **Tarjetas:** Ventas sin IVA, Margen (€), Margen (%), Productos sin stock (conteo; ver trampa 2).
-3. **Ventas por categoría:** barras horizontales, dimensión `categoria`, métrica `ventas_sin_iva`. Rango Auto.
-4. **Margen por categoría:** barras, dimensión `categoria`, métrica `margen_pct`.
-5. **Tabla por producto:** Producto, Categoría, Unidades, Ventas, Margen %, Equilibrio, Stock (Máx.). Rango: último mes. Formato condicional:
-   - Stock = 0 → rojo claro.
-   - Stock entre 1 y 20 → amarillo claro (stock bajo).
-6. **Ventas por mes y categoría:** líneas o barras apiladas, dimensión `mes` (año-mes), desglose `categoria`. Rango Custom (12 meses) para que el selector no la filtre.
+1. **Selector de fechas** (arriba a la derecha): dejarlo en el último mes completo (1 al 31 de octubre de 2026).
+2. **Tres tarjetas** (Scorecard, rango Auto). Todas cuentan productos con `COUNT_DISTINCT(CASE WHEN que_hacer = '…' THEN producto END)`:
+   - **Candidatos a más inversión** = `'Más inversión'`. Nota: "ROAS bien por encima de su equilibrio y con stock". Número verde.
+   - **Para recortar o revisar** = `'Recortar o revisar'`. Nota: "ROAS por debajo de su equilibrio". Número rojo.
+   - **Sin stock con pauta activa** = `'Sin stock con pauta'`. Nota: "se paga por clics que no pueden vender". Número naranja.
+3. **Tabla "Dónde conviene invertir más en Ads":**
+   - Dimensiones: `producto`, `categoria`, `que_hacer` (no agregar `mes`).
+   - Métricas: `ventas_sin_iva` (renombrar "Ventas del mes"), `margen_pct` ("Margen"), `equilibrio`, `roas`, `stock` (agregado Máx.).
+   - Orden: `que_hacer` o `roas` descendente. Rango Auto.
+   - Formato condicional sobre `que_hacer`: "Más inversión" verde (`#DDF3E6`), "Recortar o revisar" rojo (`#FDE7E4`), "Sin stock con pauta" ámbar (`#FDEFC9`), "Pausar: medicamentos" rojo.
+   - Pie de texto: "Más inversión: ROAS al menos 25 % sobre el equilibrio y con stock. El ROAS histórico no garantiza el mismo retorno al gastar más: sirve para decidir qué probar."
+4. **Peso de los productos para los ojos:** una sola barra, tipo Stacked bar 100 % (o barra horizontal apilada), dimensión de desglose `grupo_ojos`, métrica `ventas_sin_iva`. Rango Custom (12 meses). Nota: "35 % de las ventas (cifra del deck)".
 
 ## Trampas
 
 - Desactivar Cross-filtering en cada gráfico: Setup → Chart interactions.
-- Productos sin stock: la tarjeta necesita un campo `sin_stock` = `CASE WHEN stock = 0 THEN 1 ELSE 0 END`, sumado en el último mes. Si la suma da más de un mes, el rango no está en Custom.
-- El margen sale del `coste_unitario` simulado. Con Farmatic se reemplaza por el coste real.
+- Si la tabla muestra muchas filas repetidas por producto, quedó `mes` como dimensión o el rango abarca varios meses.
+- Si la tarjeta de sin stock da un número alto, el rango abarca varios meses (el stock se cuenta una vez por mes).
+- `que_hacer` es por fila: funciona porque con un mes seleccionado hay una fila por producto.
+- Márgenes salen de `coste_unitario` simulado; con Farmatic se reemplaza por el coste real.
 
 ## Pendiente con datos reales
 
-- **Productos sin stock con pauta activa:** requiere una tabla de Ads por producto (`fact_ads_product_daily`, de Google Ads / Merchant Center). Hoy `ads_diario` es por campaña. Cuando exista: blend `ventas_producto_mes` + ads por producto, filtro `stock = 0` y `inversion > 0`.
-- **ROAS por producto frente a su equilibrio** y clasificación (candidato a más inversión / recortar): misma dependencia.
-- **Peso de productos para los ojos (35 %):** se ve en el gráfico 3 con la categoría `ojos`.
+- La tabla de Ads por producto (`fact_ads_product_daily`, de Google Ads / Merchant Center) reemplaza las columnas simuladas `inversion` y `valor_conversion`.
+- Margen real por producto: requiere Farmatic.
