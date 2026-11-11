@@ -16,17 +16,22 @@ Al conectar cada hoja, fijar `fecha` como tipo **Fecha (AAAA-MM-DD)**. Con fecha
 
 ## Combinación de datos (Blend)
 
-1. Crear una combinación con `pedidos` como tabla izquierda.
-2. Unir `ga4_diario` y `ads_diario` por `fecha`, con tipo **Combinación externa izquierda**.
+1. Crear una combinación con `pedidos` como tabla izquierda; agregar `ga4_diario` y `ads_diario`.
+2. En cada tabla, dejar **solo `fecha`** como dimensión. Quitar `fuente_medio` y `campana`, que vienen por defecto y multiplican las filas.
 3. Métricas de cada tabla:
-   - `pedidos`: **Record Count** (cuenta de pedidos) y `importe_sin_iva` (suma).
+   - `pedidos`: **Record Count**, renombrado `Pedidos`, e `importe_sin_iva` (suma).
    - `ga4_diario`: `transacciones` (suma) e `ingresos` (suma).
    - `ads_diario`: `conversiones` (suma) y `valor_conversion` (suma).
-4. Dimensión de la combinación: `fecha`. Para la vista mensual, usar `fecha` con granularidad **Año-Mes** en cada gráfico.
+4. Uniones: **Left outer** por `fecha` (tabla 1 con tabla 2, y tabla 1 con tabla 3). Nombre: `Calidad_medicion`.
+5. El `Record count` en minúscula que aparece en el panel lo agrega Looker Studio solo (filas de la combinación). No usarlo.
+
+## Mes en los gráficos
+
+En una combinación, cambiar `fecha` a Year Month no agrupa por mes (quedan 365 filas). Crear en cada gráfico un campo `mes` con `FORMAT_DATETIME("%Y-%m", fecha)` (texto, ordena bien) y ordenarlo ascendente. La serie debe ser un **Line chart**, no un Time series.
 
 ## Campos calculados
 
-Crearlos en la combinación. Sustituir los nombres de métrica por los que muestre la interfaz.
+En una combinación no existe "Add a field": se crean dentro de cada gráfico (Setup → Add metric → Create field), y hay que repetirlos en cada gráfico.
 
 | Campo | Fórmula | Qué mide |
 |---|---|---|
