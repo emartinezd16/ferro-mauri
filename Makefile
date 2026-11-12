@@ -1,4 +1,11 @@
-.PHONY: build test shell load-orders simulate
+.PHONY: build test shell load-orders simulate n8n-up n8n-down
+
+# n8n local en http://localhost:5678 (datos y credenciales en el volumen n8n_data, fuera del repo)
+n8n-up:
+	docker compose --profile n8n up -d n8n
+
+n8n-down:
+	docker compose --profile n8n stop n8n
 
 # Genera data/simulated/SIMULADO_*.csv (datos inventados, solo para prototipar)
 simulate:
