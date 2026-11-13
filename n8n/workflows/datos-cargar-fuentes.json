@@ -1,0 +1,296 @@
+{
+  "name": "[Datos] Cargar fuentes",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "d1000000-0000-4000-8000-000000000001",
+      "name": "Cada lunes a las 7",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d1000000-0000-4000-8000-000000000002",
+      "name": "Iniciar carga manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1000000-0000-4000-8000-000000000100",
+              "name": "fecha_carga",
+              "value": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d1000000-0000-4000-8000-000000000003",
+      "name": "Fijar fecha de carga",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fecha = $('Fijar fecha de carga').first().json.fecha_carga;\nconst filas = [\n  ['gotas para los ojos', '/ojos/gotas', 47650, 881],\n  ['paracetamol o ibuprofeno', '/salud/analgesicos', 223721, 1328],\n  ['champú anticaspa', '/cabello/champu-anticaspa', 43519, 678],\n  ['ensure para ancianos', '/efp/nutricion-enteral', 77767, 389],\n  ['colesterol alto remedios', '/colesterol/suplementos', 61200, 540],\n  ['lágrimas artificiales', '/ojos/lagrimas', 38900, 410],\n];\nreturn filas.map(([consulta, pagina, impresiones, clics]) => ({ json: {\n  clave: `${fecha}|${consulta}|${pagina}`, fecha_carga: fecha, consulta, pagina,\n  impresiones, clics, ctr: clics / impresiones, posicion: 8.5 } }));"
+      },
+      "id": "d1000000-0000-4000-8000-000000000010",
+      "name": "Cargar consultas simuladas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "clave"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "d1000000-0000-4000-8000-000000000011",
+      "name": "Guardar consultas (upsert)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        900,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const filas = [\n  ['SIM-001', 'Gotas hidratantes simuladas', 'ojos', 25, 9.9],\n  ['SIM-002', 'Lágrimas artificiales simuladas', 'ojos', 0, 12.5],\n  ['SIM-003', 'Omega 3 simulado', 'colesterol', 40, 18.0],\n  ['SIM-004', 'Levadura de arroz rojo simulada', 'colesterol', 12, 15.5],\n  ['SIM-005', 'Champú anticaspa simulado', 'cabello', 30, 11.2],\n  ['SIM-006', 'Complemento capilar simulado', 'cabello', 8, 22.0],\n  ['SIM-007', 'Suplemento nutricional simulado', 'efp', 50, 14.9],\n  ['SIM-008', 'Espesante simulado', 'efp', 0, 7.5],\n];\nreturn filas.map(([id, nombre, categoria, stock, precio]) => ({ json: { id, nombre, categoria, stock, precio } }));"
+      },
+      "id": "d1000000-0000-4000-8000-000000000012",
+      "name": "Cargar productos simulados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "d1000000-0000-4000-8000-000000000013",
+      "name": "Guardar productos (upsert)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        900,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const filas = [\n  ['https://ejemplo.invalid/blog/cuidado-ojo-seco', 'Cómo cuidar el ojo seco (simulado)', 'ojos', '2026-10-01'],\n  ['https://ejemplo.invalid/blog/colesterol-habitos', 'Hábitos para el colesterol (simulado)', 'colesterol', '2026-10-15'],\n];\nreturn filas.map(([url, titulo, categoria, fecha]) => ({ json: { url, titulo, categoria, fecha } }));"
+      },
+      "id": "d1000000-0000-4000-8000-000000000014",
+      "name": "Cargar artículos simulados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "url"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "d1000000-0000-4000-8000-000000000015",
+      "name": "Guardar artículos (upsert)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        900,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**[Datos] Cargar fuentes**\nObjetivo: cargar consultas, productos y artículos en Sheets sin duplicar (upsert). Disparador: lunes 7:00 o manual. Datos SIMULADOS hasta F4. Dueño: equipo de datos.",
+        "height": 120,
+        "width": 1000,
+        "color": 4
+      },
+      "id": "d1000000-0000-4000-8000-000000000030",
+      "name": "Nota: objetivo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -420
+      ]
+    }
+  ],
+  "connections": {
+    "Cada lunes a las 7": {
+      "main": [
+        [
+          {
+            "node": "Fijar fecha de carga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iniciar carga manual": {
+      "main": [
+        [
+          {
+            "node": "Fijar fecha de carga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fijar fecha de carga": {
+      "main": [
+        [
+          {
+            "node": "Cargar consultas simuladas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Cargar productos simulados",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Cargar artículos simulados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cargar consultas simuladas": {
+      "main": [
+        [
+          {
+            "node": "Guardar consultas (upsert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cargar productos simulados": {
+      "main": [
+        [
+          {
+            "node": "Guardar productos (upsert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cargar artículos simulados": {
+      "main": [
+        [
+          {
+            "node": "Guardar artículos (upsert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
