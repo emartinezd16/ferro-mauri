@@ -1,0 +1,61 @@
+{
+  "name": "[Sistema] Avisar error",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1000000-0000-4000-8000-000000000001",
+      "name": "Recibir error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1000000-0000-4000-8000-000000000001",
+              "name": "mensaje",
+              "value": "={{ 'Falló ' + $json.workflow.name + ' en ' + ($json.execution.lastNodeExecuted || 'desconocido') + ': ' + $json.execution.error.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1000000-0000-4000-8000-000000000002",
+      "name": "Armar mensaje de error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [300, 0]
+    },
+    {
+      "parameters": {},
+      "id": "b1000000-0000-4000-8000-000000000003",
+      "name": "Avisar al equipo (pendiente de canal)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [600, 0]
+    },
+    {
+      "parameters": {
+        "content": "**[Sistema] Avisar error**\nObjetivo: avisar cuando falla otro flujo. Disparador: Error Trigger. Entrada: datos del error. Salida: mensaje. El canal de aviso se define después.",
+        "height": 120,
+        "width": 800,
+        "color": 4
+      },
+      "id": "b1000000-0000-4000-8000-000000000004",
+      "name": "Nota: objetivo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -220]
+    }
+  ],
+  "connections": {
+    "Recibir error": { "main": [[{ "node": "Armar mensaje de error", "type": "main", "index": 0 }]] },
+    "Armar mensaje de error": { "main": [[{ "node": "Avisar al equipo (pendiente de canal)", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

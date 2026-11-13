@@ -1,0 +1,93 @@
+{
+  "name": "[Prueba] F0 leer prompt y escribir fila",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c1000000-0000-4000-8000-000000000001",
+      "name": "Iniciar prueba",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/prompts/guias/ojos.md",
+        "options": {}
+      },
+      "id": "c1000000-0000-4000-8000-000000000002",
+      "name": "Leer guía de ojos",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [300, 0]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "c1000000-0000-4000-8000-000000000003",
+      "name": "Extraer texto de la guía",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [600, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "f1000000-0000-4000-8000-000000000001", "name": "fecha", "value": "={{ $now.toISO() }}", "type": "string" },
+            { "id": "f1000000-0000-4000-8000-000000000002", "name": "categoria", "value": "ojos", "type": "string" },
+            { "id": "f1000000-0000-4000-8000-000000000003", "name": "prompt_leido", "value": "={{ $json.data.split('\\n')[0] }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1000000-0000-4000-8000-000000000004",
+      "name": "Armar fila de prueba",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [900, 0]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "list", "value": "" },
+        "sheetName": { "__rl": true, "mode": "list", "value": "" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "c1000000-0000-4000-8000-000000000005",
+      "name": "Agregar fila a la Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1200, 0]
+    },
+    {
+      "parameters": {
+        "content": "**[Prueba] F0 leer prompt y escribir fila**\nObjetivo: confirmar lectura de /prompts y escritura en Sheets. Disparador: manual. Selecciona credencial y Sheet antes de ejecutar.",
+        "height": 120,
+        "width": 1400,
+        "color": 4
+      },
+      "id": "c1000000-0000-4000-8000-000000000006",
+      "name": "Nota: objetivo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -220]
+    }
+  ],
+  "connections": {
+    "Iniciar prueba": { "main": [[{ "node": "Leer guía de ojos", "type": "main", "index": 0 }]] },
+    "Leer guía de ojos": { "main": [[{ "node": "Extraer texto de la guía", "type": "main", "index": 0 }]] },
+    "Extraer texto de la guía": { "main": [[{ "node": "Armar fila de prueba", "type": "main", "index": 0 }]] },
+    "Armar fila de prueba": { "main": [[{ "node": "Agregar fila a la Sheet", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
