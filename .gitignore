@@ -21,3 +21,9 @@ __pycache__/
 *.egg-info/
 .venv/
 .pytest_cache/
+
+# Exports de n8n con credenciales e IDs de instancia
+n8n/*-n8n.json
+
+# PDFs locales del dashboard
+Ferro_Mauri_-_Dashboard_v0*.pdf
