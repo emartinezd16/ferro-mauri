@@ -18,6 +18,10 @@ def main() -> None:
     api = sub.add_parser("prestashop-api", help="Cargar pedidos, productos y stock desde la API de PrestaShop")
     api.add_argument("--desde", help="Fecha inicial de pedidos (AAAA-MM-DD)")
 
+    ps_stock = sub.add_parser("producto-stock", help="Generar el CSV de la pestaña Producto y stock (acumulado)")
+    ps_stock.add_argument("entrada", type=Path)
+    ps_stock.add_argument("--salida", type=Path, default=Path("data/producto_stock_acumulado.csv"))
+
     sub.add_parser("prestashop-check", help="Verificar que la API de PrestaShop está activa y con permisos")
 
     sim = sub.add_parser("simulate", help="Generar CSV SIMULADOS para prototipar el dashboard")
@@ -39,6 +43,10 @@ def main() -> None:
         print(f"PrestaShop {res['version'] or '(versión no informada)'}")
         for recurso, estado in res["recursos"].items():
             print(f"  {recurso}: {estado}")
+    elif args.source == "producto-stock":
+        from ferro.producto_stock import generar
+
+        print(f"{generar(args.entrada, args.salida)} filas en {args.salida}")
     elif args.source == "simulate":
         from ferro.simulate import generate
 
