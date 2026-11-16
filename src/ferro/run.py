@@ -15,6 +15,11 @@ def main() -> None:
     ps = sub.add_parser("prestashop-orders", help="Cargar CSV de pedidos de PrestaShop")
     ps.add_argument("csv", type=Path)
 
+    api = sub.add_parser("prestashop-api", help="Cargar pedidos, productos y stock desde la API de PrestaShop")
+    api.add_argument("--desde", help="Fecha inicial de pedidos (AAAA-MM-DD)")
+
+    sub.add_parser("prestashop-check", help="Verificar que la API de PrestaShop está activa y con permisos")
+
     sim = sub.add_parser("simulate", help="Generar CSV SIMULADOS para prototipar el dashboard")
     sim.add_argument("--out", type=Path, default=Path("data/simulated"))
 
@@ -22,6 +27,18 @@ def main() -> None:
     if args.source == "prestashop-orders":
         n = load_orders(args.csv)
         print(f"Cargadas {n} filas en ferro_raw.raw_prestashop_orders")
+    elif args.source == "prestashop-api":
+        from ferro.prestashop_api import PrestashopClient, load_api
+
+        for tabla, n in load_api(PrestashopClient.from_env(), args.desde).items():
+            print(f"{tabla}: {n} filas")
+    elif args.source == "prestashop-check":
+        from ferro.prestashop_api import PrestashopClient
+
+        res = PrestashopClient.from_env().check()
+        print(f"PrestaShop {res['version'] or '(versión no informada)'}")
+        for recurso, estado in res["recursos"].items():
+            print(f"  {recurso}: {estado}")
     elif args.source == "simulate":
         from ferro.simulate import generate
 

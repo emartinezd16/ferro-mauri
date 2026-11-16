@@ -13,6 +13,25 @@ No enviar contraseñas: cada acceso se da invitando por correo desde la propia c
 | Google Merchant Center | Acceso **Estándar** (solo lectura) | Para datos de producto y stock |
 | PrestaShop | Clave de API **de solo lectura** (permiso GET) sobre pedidos, líneas de pedido, productos, stock y categorías | Por canal seguro. Alternativa: usuario de base de datos de solo lectura |
 
+## Estado de respuestas del cliente (2026-11-16)
+
+| Punto | Estado |
+|---|---|
+| URL y versión | `https://farmaciaferromauri.com/`, PrestaShop 8.2.3 |
+| Clave de API de solo lectura | Bloqueado: la clienta no tiene permiso en Isocialweb (agencia) |
+| API activa y accesible | Sin confirmar: depende del desarrollador |
+| Estados de pedidos | Recibido (captura). Faltan definir cuáles cuentan como venta |
+| Coste y margen (Farmatic/Nixfarma) | Pendiente: Santi (Nixfarma) vuelve en ~1 semana |
+| Estadísticas de ventas 2026 | Recibido: `ventas-2026.csv` (1.226 productos). Acumulado 2026 a la fecha, sin detalle por fecha ni pedido; stock al 15-11-2026. Según la clienta sale de PrestaShop. Las unidades son todas múltiplos de 27 (casi 500.000 en total) y no cuadran con ~556 pedidos al mes: se usan solo rankings y proporciones |
+| Google Ads, GA4, Search Console | Conectados al dashboard (tabs Pauta, Calidad de medición y SEO con datos reales). Calidad de medición usa pedidos simulados hasta tener la API |
+| Ads por producto | `Offer ID` y `Product Title` existen en la fuente de Ads; falta probar que traigan datos y el formato del ID |
+| Tab "Producto y stock (acumulado 2026)" | Armada en Looker con el CSV (`data/producto_stock_acumulado.csv`, no se commitea): agotados, top 100 y stock bajo. Provisoria hasta tener la API |
+| Código de la API de PrestaShop | Listo y probado con datos simulados (`make prestashop-check`, `make load-api`); falta la clave |
+
+Bloqueos abiertos: la clave de API de PrestaShop y la confirmación de que está activa (dependen de Isocialweb) y el coste por producto (Santi, Nixfarma). Pauta tiene el ROAS mal calculado: usa "Target ROAS" en vez de valor de conversión sobre coste.
+
+Estados vistos en PrestaShop 8.2.3 (26.772 pedidos): Pago aceptado, Pago remoto aceptado, Preparación en curso, En tránsito, Enviado, Entregado, Autorizado (recoger), Cancelado, Reembolsado, Reembolso parcial, Error en pago, varios "en espera de pago" (cheque, transferencia, contra reembolso, PayPal, tarjeta, local), pendiente por falta de stock (pagado / no pagado) y estados de Google Shopping y PayPal.
+
 ## Prioridad 2
 
 | Sistema | Qué se necesita |

@@ -14,7 +14,8 @@ Desarrollo con DuckDB local; producción con BigQuery (`FERRO_DESTINATION=bigque
 |---|---|
 | PrestaShop (CSV de pedidos) | Listo: `make load-orders FILE=data/inbox/pedidos.csv` |
 | Google Ads, GA4, Search Console | Pendiente: falta el acceso de lectura a las cuentas |
-| PrestaShop API, Farmatic | Pendiente: falta el acceso |
+| PrestaShop API | Código listo y probado con datos simulados; falta la clave: `make prestashop-check`, `make load-api DESDE=2026-01-01` |
+| Farmatic | Pendiente: falta el export de coste |
 | Vistas SQL (`sql/views/`) | Pendiente: se escriben con el CSV real, para no inventar columnas |
 
 ## Uso
