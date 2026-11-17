@@ -5,76 +5,85 @@
       "parameters": {
         "inputSource": "passthrough"
       },
-      "id": "c1000000-0000-4000-8000-000000000001",
+      "id": "4781e8dc-2df4-4cfe-8bf4-9918468f7d64",
       "name": "Recibir evento",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
-        0
+        640,
+        848
       ]
     },
     {
       "parameters": {},
-      "id": "c1000000-0000-4000-8000-000000000002",
+      "id": "2172a8e9-1d4c-4e3f-8313-d3ef5d7a0f39",
       "name": "Iniciar prueba",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        0,
-        200
+        640,
+        1056
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Evento de ejemplo para probar sin llamador. Editar los valores para cada caso.\nreturn [{\n  json: {\n    flujo: '[Agente] Research',\n    flujo_id: 'prueba',\n    agente: 'research',\n    paso: 'Elegir tema',\n    ejecucion_id: 'prueba-001',\n    ejecucion_padre_id: '',\n    inicio: new Date(Date.now() - 42000).toISOString(),\n    entorno: 'local',\n    categoria: 'dermocosmetica',\n    entidad_id: 'tema-ejemplo',\n    resultado: 'ok',\n    motivo: '',\n    nodo_error: '',\n    proveedor: 'local',\n    modelo: 'modelo-local-ejemplo',\n    version_prompt: 'research-v1',\n    llm_llamadas: 1,\n    tokens_entrada: 1200,\n    tokens_salida: 300,\n    duracion_llm_s: 12.5,\n    texto_entrada: '',\n    texto_salida: '',\n  },\n}];"
+        "jsCode": "// Evento de ejemplo para probar sin llamador. Editar los valores para cada caso.\nreturn [{\n  json: {\n    flujo: '[Agente] Research',\n    flujo_id: 'prueba',\n    agente: 'research',\n    paso: 'Elegir tema',\n    intento: 1,\n    ejecucion_id: 'prueba-001',\n    ejecucion_padre_id: '',\n    inicio: new Date(Date.now() - 42000).toISOString(),\n    entorno: 'local',\n    categoria: 'dermocosmetica',\n    entidad_id: 'tema-ejemplo',\n    resultado: 'ok',\n    motivo: '',\n    nodo_error: '',\n    proveedor: 'local',\n    modelo: 'modelo-local-ejemplo',\n    version_prompt: 'research-v1',\n    llm_llamadas: 1,\n    tokens_entrada: 1200,\n    tokens_salida: 300,\n    duracion_llm_s: 12.5,\n    texto_entrada: '',\n    texto_salida: '',\n    costo_usd_proveedor: '',\n  },\n}];"
       },
-      "id": "c1000000-0000-4000-8000-000000000003",
+      "id": "055d00ac-5707-4e0b-872d-446ee44b1b7c",
       "name": "Armar evento de ejemplo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        300,
-        200
+        944,
+        1056
       ]
     },
     {
       "parameters": {
-        "operation": "read",
         "documentId": {
           "__rl": true,
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
           "mode": "list",
-          "value": ""
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
+          "value": 1962980842,
           "mode": "list",
-          "value": ""
+          "cachedResultName": "precios_modelo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=1962980842"
         },
         "options": {}
       },
-      "id": "c1000000-0000-4000-8000-000000000004",
+      "id": "9b66d729-5e13-4a9e-84c5-9da43ef492e1",
       "name": "Leer precios de modelos",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        600,
-        0
+        1248,
+        848
       ],
       "alwaysOutputData": true,
-      "executeOnce": true
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
-        "jsCode": "const URL_BASE_N8N = 'http://localhost:5678';\nconst ZONA = 'Europe/Madrid';\n\nlet ev = null;\nfor (const nombre of ['Recibir evento', 'Armar evento de ejemplo']) {\n  try { ev = $(nombre).first().json; break; } catch (e) {}\n}\nif (!ev) throw new Error('No llegó ningún evento');\n\nconst num = (v) => {\n  if (v === undefined || v === null || v === '') return null;\n  const n = Number(String(v).replace(',', '.'));\n  return Number.isFinite(n) ? n : null;\n};\nconst texto = (v) => (v === undefined || v === null ? '' : String(v));\nconst formato = (d) => new Intl.DateTimeFormat('sv-SE', {\n  timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit',\n  hour: '2-digit', minute: '2-digit', second: '2-digit',\n}).format(d);\n\nconst fin = new Date();\nconst inicio = ev.inicio ? new Date(ev.inicio) : null;\nconst inicioValido = inicio && !isNaN(inicio.getTime());\nconst duracion = inicioValido ? Math.round((fin - inicio) / 100) / 10 : '';\nconst fechaInicio = inicioValido ? formato(inicio).slice(0, 10) : formato(fin).slice(0, 10);\n\nconst proveedor = texto(ev.proveedor).trim();\nconst modelo = texto(ev.modelo).trim();\n\n// Tokens: los de la respuesta; si faltan, caracteres / 4.\nlet tokIn = num(ev.tokens_entrada);\nlet tokOut = num(ev.tokens_salida);\nlet origen = 'respuesta';\nif (tokIn === null && tokOut === null) {\n  const cIn = texto(ev.texto_entrada).length;\n  const cOut = texto(ev.texto_salida).length;\n  if (cIn + cOut > 0) {\n    tokIn = Math.ceil(cIn / 4);\n    tokOut = Math.ceil(cOut / 4);\n    origen = 'estimado';\n  } else {\n    tokIn = 0;\n    tokOut = 0;\n    origen = 'ninguno';\n  }\n} else {\n  tokIn = tokIn ?? 0;\n  tokOut = tokOut ?? 0;\n}\n\n// Precio vigente en la fecha de inicio, el de vigente_desde más reciente.\nconst clave = (v) => texto(v).trim().toLowerCase();\nconst precios = $('Leer precios de modelos').all().map((i) => i.json)\n  .filter((p) => p.proveedor && p.modelo\n    && clave(p.proveedor) === clave(proveedor) && clave(p.modelo) === clave(modelo))\n  .filter((p) => !p.vigente_desde || texto(p.vigente_desde).slice(0, 10) <= fechaInicio)\n  .filter((p) => !p.vigente_hasta || texto(p.vigente_hasta).slice(0, 10) >= fechaInicio)\n  .sort((a, b) => texto(b.vigente_desde).localeCompare(texto(a.vigente_desde)));\nconst precio = precios[0] || null;\nconst pIn = precio ? num(precio.precio_entrada_usd_1m) : null;\nconst pOut = precio ? num(precio.precio_salida_usd_1m) : null;\nconst hayPrecio = pIn !== null && pOut !== null;\n\nlet costo = '';\nlet estado;\nif (clave(proveedor) === 'local') {\n  costo = 0;\n  estado = 'local_cero';\n} else if (origen !== 'respuesta') {\n  estado = 'sin_tokens';\n  if (hayPrecio && origen === 'estimado') costo = (tokIn / 1e6) * pIn + (tokOut / 1e6) * pOut;\n} else if (!hayPrecio) {\n  estado = 'sin_precio';\n} else {\n  costo = (tokIn / 1e6) * pIn + (tokOut / 1e6) * pOut;\n  estado = 'calculado';\n}\n\nconst ejecucionId = texto(ev.ejecucion_id);\nconst enlace = ev.flujo_id && ejecucionId\n  ? `${URL_BASE_N8N}/workflow/${ev.flujo_id}/executions/${ejecucionId}`\n  : '';\n\nreturn [{\n  json: {\n    id_evento: `${ejecucionId}-${texto(ev.agente)}`,\n    inicio: inicioValido ? formato(inicio) : '',\n    fin: formato(fin),\n    duracion_s: duracion,\n    flujo: texto(ev.flujo),\n    agente: texto(ev.agente),\n    paso: texto(ev.paso),\n    ejecucion_id: ejecucionId,\n    ejecucion_padre_id: texto(ev.ejecucion_padre_id),\n    enlace_ejecucion: enlace,\n    entorno: texto(ev.entorno) || 'local',\n    categoria: texto(ev.categoria),\n    entidad_id: texto(ev.entidad_id),\n    resultado: texto(ev.resultado),\n    motivo: texto(ev.motivo),\n    nodo_error: texto(ev.nodo_error),\n    proveedor,\n    modelo,\n    version_prompt: texto(ev.version_prompt),\n    llm_llamadas: num(ev.llm_llamadas) ?? 0,\n    tokens_entrada: tokIn,\n    tokens_salida: tokOut,\n    tokens_origen: origen,\n    duracion_llm_s: num(ev.duracion_llm_s) ?? '',\n    precio_entrada_usd_1m: pIn ?? '',\n    precio_salida_usd_1m: pOut ?? '',\n    costo_usd: costo,\n    costo_estado: estado,\n    registrado_en: formato(fin),\n  },\n}];"
+        "jsCode": "const URL_BASE_N8N = 'http://localhost:5678';\nconst ZONA = 'Europe/Madrid';\n\nlet ev = null;\nfor (const nombre of ['Recibir evento', 'Armar evento de ejemplo']) {\n  try { ev = $(nombre).first().json; break; } catch (e) {}\n}\nif (!ev) throw new Error('No llegó ningún evento');\n\nconst num = (v) => {\n  if (v === undefined || v === null || v === '') return null;\n  const n = Number(String(v).replace(',', '.'));\n  return Number.isFinite(n) ? n : null;\n};\nconst texto = (v) => (v === undefined || v === null ? '' : String(v));\nconst formato = (d) => new Intl.DateTimeFormat('sv-SE', {\n  timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit',\n  hour: '2-digit', minute: '2-digit', second: '2-digit',\n}).format(d);\n\nconst fin = new Date();\nconst inicio = ev.inicio ? new Date(ev.inicio) : null;\nconst inicioValido = inicio && !isNaN(inicio.getTime());\nconst duracion = inicioValido ? Math.round((fin - inicio) / 100) / 10 : '';\nconst fechaInicio = inicioValido ? formato(inicio).slice(0, 10) : formato(fin).slice(0, 10);\n\nconst proveedor = texto(ev.proveedor).trim();\nconst modelo = texto(ev.modelo).trim();\n\n// Tokens: los de la respuesta; si faltan, caracteres / 4.\nlet tokIn = num(ev.tokens_entrada);\nlet tokOut = num(ev.tokens_salida);\nlet origen = 'respuesta';\nif (tokIn === null && tokOut === null) {\n  const cIn = texto(ev.texto_entrada).length;\n  const cOut = texto(ev.texto_salida).length;\n  if (cIn + cOut > 0) {\n    tokIn = Math.ceil(cIn / 4);\n    tokOut = Math.ceil(cOut / 4);\n    origen = 'estimado';\n  } else {\n    tokIn = 0;\n    tokOut = 0;\n    origen = 'ninguno';\n  }\n} else {\n  tokIn = tokIn ?? 0;\n  tokOut = tokOut ?? 0;\n}\n\n// Precio vigente en la fecha de inicio, el de vigente_desde más reciente.\nconst clave = (v) => texto(v).trim().toLowerCase();\nconst intento = Math.max(1, Math.trunc(num(ev.intento) ?? 1));\nconst costoProveedor = num(ev.costo_usd_proveedor);\nconst entorno = ['production', 'produccion', 'servidor'].includes(clave(ev.entorno)) ? 'produccion' : 'local';\nconst precios = $('Leer precios de modelos').all().map((i) => i.json)\n  .filter((p) => p.proveedor && p.modelo\n    && clave(p.proveedor) === clave(proveedor) && clave(p.modelo) === clave(modelo))\n  .filter((p) => !p.vigente_desde || texto(p.vigente_desde).slice(0, 10) <= fechaInicio)\n  .filter((p) => !p.vigente_hasta || texto(p.vigente_hasta).slice(0, 10) >= fechaInicio)\n  .sort((a, b) => texto(b.vigente_desde).localeCompare(texto(a.vigente_desde)));\nconst precio = precios[0] || null;\nconst pIn = precio ? num(precio.precio_entrada_usd_1m) : null;\nconst pOut = precio ? num(precio.precio_salida_usd_1m) : null;\nconst hayPrecio = pIn !== null && pOut !== null;\n\nlet costo = '';\nlet estado;\nif (clave(proveedor) === 'local') {\n  costo = 0;\n  estado = 'local_cero';\n} else if (costoProveedor !== null) {\n  costo = costoProveedor;\n  estado = 'proveedor';\n} else if (origen !== 'respuesta') {\n  estado = 'sin_tokens';\n  if (hayPrecio && origen === 'estimado') costo = (tokIn / 1e6) * pIn + (tokOut / 1e6) * pOut;\n} else if (!hayPrecio) {\n  estado = 'sin_precio';\n} else {\n  costo = (tokIn / 1e6) * pIn + (tokOut / 1e6) * pOut;\n  estado = 'calculado';\n}\n\nconst ejecucionId = texto(ev.ejecucion_id);\nconst enlace = ev.flujo_id && ejecucionId\n  ? `${URL_BASE_N8N}/workflow/${ev.flujo_id}/executions/${ejecucionId}`\n  : '';\n\nreturn [{\n  json: {\n    id_evento: `${ejecucionId}-${texto(ev.agente)}-${intento}`,\n    inicio: inicioValido ? formato(inicio) : '',\n    fin: formato(fin),\n    duracion_s: duracion,\n    flujo: texto(ev.flujo),\n    agente: texto(ev.agente),\n    paso: texto(ev.paso),\n    intento,\n    ejecucion_id: ejecucionId,\n    ejecucion_padre_id: texto(ev.ejecucion_padre_id),\n    enlace_ejecucion: enlace,\n    entorno,\n    categoria: texto(ev.categoria),\n    entidad_id: texto(ev.entidad_id),\n    resultado: texto(ev.resultado),\n    motivo: texto(ev.motivo),\n    nodo_error: texto(ev.nodo_error),\n    proveedor,\n    modelo,\n    version_prompt: texto(ev.version_prompt),\n    llm_llamadas: num(ev.llm_llamadas) ?? 0,\n    tokens_entrada: tokIn,\n    tokens_salida: tokOut,\n    tokens_origen: origen,\n    duracion_llm_s: num(ev.duracion_llm_s) ?? '',\n    precio_entrada_usd_1m: pIn ?? '',\n    precio_salida_usd_1m: pOut ?? '',\n    costo_usd: costo,\n    costo_estado: estado,\n    registrado_en: formato(fin),\n  },\n}];"
       },
-      "id": "c1000000-0000-4000-8000-000000000005",
+      "id": "553b9aea-5836-47f8-baea-1b9a1da683c0",
       "name": "Calcular costo y armar fila",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        900,
-        0
+        1552,
+        848
       ]
     },
     {
@@ -82,47 +91,21 @@
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
           "mode": "list",
-          "value": ""
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
+          "value": 955120960,
           "mode": "list",
-          "value": ""
+          "cachedResultName": "registro_agentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=955120960"
         },
         "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "id_evento": "={{ $json.id_evento }}",
-            "inicio": "={{ $json.inicio }}",
-            "fin": "={{ $json.fin }}",
-            "duracion_s": "={{ $json.duracion_s }}",
-            "flujo": "={{ $json.flujo }}",
-            "agente": "={{ $json.agente }}",
-            "paso": "={{ $json.paso }}",
-            "ejecucion_id": "={{ $json.ejecucion_id }}",
-            "ejecucion_padre_id": "={{ $json.ejecucion_padre_id }}",
-            "enlace_ejecucion": "={{ $json.enlace_ejecucion }}",
-            "entorno": "={{ $json.entorno }}",
-            "categoria": "={{ $json.categoria }}",
-            "entidad_id": "={{ $json.entidad_id }}",
-            "resultado": "={{ $json.resultado }}",
-            "motivo": "={{ $json.motivo }}",
-            "nodo_error": "={{ $json.nodo_error }}",
-            "proveedor": "={{ $json.proveedor }}",
-            "modelo": "={{ $json.modelo }}",
-            "version_prompt": "={{ $json.version_prompt }}",
-            "llm_llamadas": "={{ $json.llm_llamadas }}",
-            "tokens_entrada": "={{ $json.tokens_entrada }}",
-            "tokens_salida": "={{ $json.tokens_salida }}",
-            "tokens_origen": "={{ $json.tokens_origen }}",
-            "duracion_llm_s": "={{ $json.duracion_llm_s }}",
-            "precio_entrada_usd_1m": "={{ $json.precio_entrada_usd_1m }}",
-            "precio_salida_usd_1m": "={{ $json.precio_salida_usd_1m }}",
-            "costo_usd": "={{ $json.costo_usd }}",
-            "costo_estado": "={{ $json.costo_estado }}",
-            "registrado_en": "={{ $json.registrado_en }}"
-          },
+          "mappingMode": "autoMapInputData",
+          "value": {},
           "matchingColumns": [
             "id_evento"
           ],
@@ -134,7 +117,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "inicio",
@@ -387,6 +371,15 @@
               "display": true,
               "type": "string",
               "canBeUsedToMatch": true
+            },
+            {
+              "id": "intento",
+              "displayName": "intento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
             }
           ],
           "attemptToConvertTypes": false,
@@ -394,15 +387,21 @@
         },
         "options": {}
       },
-      "id": "c1000000-0000-4000-8000-000000000006",
+      "id": "84ee6c66-e75c-4488-bd66-58abe60f7784",
       "name": "Guardar evento (upsert)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1200,
-        0
+        1840,
+        848
       ],
-      "retryOnFail": true
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
@@ -411,16 +410,17 @@
         "width": 1200,
         "color": 4
       },
-      "id": "c1000000-0000-4000-8000-000000000007",
+      "id": "b467cbfe-12da-4101-adbb-b9c9f1d36f95",
       "name": "Nota: objetivo",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        -240
+        640,
+        608
       ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Recibir evento": {
       "main": [
@@ -478,8 +478,17 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
-  }
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4133d0c8-7447-4d4f-891e-1dd598122ee5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"
+  },
+  "nodeGroups": [],
+  "id": "18Rp0OTOK412aaeT",
+  "tags": []
 }
