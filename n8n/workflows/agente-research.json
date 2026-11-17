@@ -3,38 +3,35 @@
   "nodes": [
     {
       "parameters": {
-        "inputSource": "workflowInputs",
         "workflowInputs": {
           "values": [
             {
-              "name": "categoria",
-              "type": "string"
+              "name": "categoria"
             },
             {
-              "name": "ejecucion_padre_id",
-              "type": "string"
+              "name": "ejecucion_padre_id"
             }
           ]
         }
       },
-      "id": "e1000000-0000-4000-8000-000000000001",
+      "id": "66d73f5a-c92b-4d83-809c-10ccffa0bffd",
       "name": "Recibir categoría",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
-        -200
+        6928,
+        -752
       ]
     },
     {
       "parameters": {},
-      "id": "e1000000-0000-4000-8000-000000000002",
+      "id": "0db1d482-a413-4b40-bbb8-884120fb5068",
       "name": "Iniciar prueba",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        0,
-        200
+        6928,
+        -352
       ]
     },
     {
@@ -63,13 +60,13 @@
         },
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000003",
+      "id": "2ec21ba2-886c-4905-8417-fef131ec04af",
       "name": "Fijar categoría",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        300,
-        0
+        7232,
+        -560
       ]
     },
     {
@@ -77,13 +74,13 @@
         "fileSelector": "/prompts/research.md",
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000004",
+      "id": "a462d813-8cf4-4186-b42a-eb8d269608a4",
       "name": "Leer prompt de Research",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        600,
-        0
+        7536,
+        -560
       ]
     },
     {
@@ -91,13 +88,13 @@
         "operation": "text",
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000005",
+      "id": "48e36b1f-5c45-4b48-a735-d368ffebb95e",
       "name": "Extraer prompt",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        900,
-        0
+        7840,
+        -560
       ]
     },
     {
@@ -105,13 +102,13 @@
         "fileSelector": "={{ '/prompts/guias/' + $('Fijar categoría').first().json.categoria + '.md' }}",
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000006",
+      "id": "1fd0f993-cb09-4508-a681-416db6c3f011",
       "name": "Leer guía de la categoría",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        1200,
-        0
+        8128,
+        -560
       ]
     },
     {
@@ -119,101 +116,128 @@
         "operation": "text",
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000007",
+      "id": "6591d8ca-a38e-45eb-98d2-5b2c39f989d9",
       "name": "Extraer guía",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        1500,
-        0
+        8432,
+        -560
       ]
     },
     {
       "parameters": {
-        "operation": "read",
         "documentId": {
           "__rl": true,
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
           "mode": "list",
-          "value": ""
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
+          "value": 1354287021,
           "mode": "list",
-          "value": ""
+          "cachedResultName": "gsc_consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=1354287021"
         },
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000008",
+      "id": "de4d43f0-5cdf-46af-b535-ee80ac5a46aa",
       "name": "Leer consultas",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1800,
-        0
+        8736,
+        -560
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
-        "operation": "read",
         "documentId": {
           "__rl": true,
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
           "mode": "list",
-          "value": ""
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
+          "value": 1193644656,
           "mode": "list",
-          "value": ""
+          "cachedResultName": "productos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=1193644656"
         },
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000009",
+      "id": "35975581-b7fc-4f96-b40c-ec523167aa7c",
       "name": "Leer productos",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2100,
-        0
+        9040,
+        -560
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
-        "operation": "read",
         "documentId": {
           "__rl": true,
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
           "mode": "list",
-          "value": ""
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
+          "value": 287377214,
           "mode": "list",
-          "value": ""
+          "cachedResultName": "articulos_publicados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=287377214"
         },
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000010",
+      "id": "e4916d46-780a-4011-940d-6a41f15d2f79",
       "name": "Leer artículos publicados",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2400,
-        0
+        9328,
+        -560
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
-        "jsCode": "const categoria = $('Fijar categoría').first().json.categoria;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst consultas = $('Leer consultas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst ultima = consultas.map((c) => c.fecha_carga).sort().pop();\nconst candidatas = consultas\n  .filter((c) => c.fecha_carga === ultima && String(c.pagina).split('/')[1] === categoria)\n  .map((c) => ({ ...c, impresiones: Number(c.impresiones), ctr: Number(c.ctr) }))\n  .filter((c) => c.ctr < 0.03)\n  .sort((a, b) => b.impresiones - a.impresiones);\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nif (!candidatas.length || !prods.length) {\n  return [{ json: { hay_candidato: false, categoria, motivo: !candidatas.length ? 'sin consulta con CTR bajo' : 'sin productos con stock' } }];\n}\nconst consulta_base = candidatas[0].consulta;\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{consulta_base}}', consulta_base)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((t) => '- ' + t).join('\\n') : '(ninguno)');\nreturn [{ json: { hay_candidato: true, categoria, consulta_base, productos: prods, publicados: titulos, prompt, version_prompt: version } }];"
+        "jsCode": "const categoria = $('Fijar categoría').first().json.categoria;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst consultas = $('Leer consultas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst ultima = consultas.map((c) => c.fecha_carga).sort().pop();\nconst candidatas = consultas\n  .filter((c) => c.fecha_carga === ultima && String(c.pagina).split('/')[1] === categoria)\n  .map((c) => ({ ...c, impresiones: Number(c.impresiones), ctr: Number(c.ctr) }))\n  .filter((c) => c.ctr < 0.03)\n  .sort((a, b) => b.impresiones - a.impresiones);\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nif (!candidatas.length || !prods.length) {\n  return [{ json: { hay_candidato: false, categoria, motivo: !candidatas.length ? 'sin consulta con CTR bajo' : 'sin productos con stock' } }];\n}\nconst consulta_base = candidatas[0].consulta;\nconst dato = { impresiones: candidatas[0].impresiones, ctr: candidatas[0].ctr, comparado_con: 'sin_base', fuente: 'Search Console' };\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{consulta_base}}', consulta_base)\n  .replaceAll('{{dato}}', `- impresiones: ${dato.impresiones}\\n- ctr: ${dato.ctr}\\n- comparado_con: ${dato.comparado_con}\\n- fuente: ${dato.fuente}`)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((t) => '- ' + t).join('\\n') : '(ninguno)');\nreturn [{ json: { hay_candidato: true, categoria, consulta_base, productos: prods, publicados: titulos, prompt, version_prompt: version, dato, formato: {\"type\": \"object\", \"properties\": {\"hay_tema\": {\"type\": \"boolean\"}, \"motivo\": {\"type\": \"string\"}, \"tema\": {\"type\": \"string\"}, \"enfoque\": {\"type\": \"string\"}, \"preguntas\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"productos\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"dato_usado\": {\"type\": \"object\", \"properties\": {\"metrica\": {\"type\": \"string\"}, \"valor\": {\"type\": \"number\"}, \"comparado_con\": {\"type\": \"string\"}, \"fuente\": {\"type\": \"string\"}}, \"required\": [\"metrica\", \"valor\", \"comparado_con\", \"fuente\"]}}, \"required\": [\"hay_tema\", \"motivo\", \"tema\", \"enfoque\", \"preguntas\", \"productos\", \"dato_usado\"]} } }];"
       },
-      "id": "e1000000-0000-4000-8000-000000000011",
+      "id": "bb37c03f-d6a6-4ce4-9c7b-258a272f0fa9",
       "name": "Elegir tema candidato",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2700,
-        0
+        9632,
+        -560
       ]
     },
     {
@@ -241,13 +265,13 @@
         },
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000012",
+      "id": "d0d3891e-b3af-4774-9b05-764dd0c32e00",
       "name": "¿Hay tema candidato?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3000,
-        0
+        9936,
+        -560
       ]
     },
     {
@@ -256,33 +280,33 @@
         "url": "http://host.docker.internal:11434/api/chat",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, format: 'json', options: { temperature: 0.3 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, format: $json.formato, options: { temperature: 0.3 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 300000
         }
       },
-      "id": "e1000000-0000-4000-8000-000000000013",
+      "id": "b36e2813-5d8f-4e9c-aeb3-77bc098d3598",
       "name": "Pedir propuesta al LLM local",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3300,
-        -200
+        10240,
+        -752
       ],
       "retryOnFail": true,
       "maxTries": 2
     },
     {
       "parameters": {
-        "jsCode": "const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();\nconst c = $('Elegir tema candidato').first().json;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nlet propuesta = {};\nlet motivo = '';\ntry { propuesta = JSON.parse($json.message.content); } catch (e) { motivo = 'respuesta no es JSON'; }\nconst tema = String(propuesta.tema || '');\nif (!motivo && (tema.length < 10 || tema.length > 120)) motivo = 'título fuera de rango';\nif (!motivo && /\\b(cura|curar|cura(n|rá)|garantiza\\w*|milagro\\w*)\\b/i.test(tema + ' ' + (propuesta.enfoque || ''))) motivo = 'término prohibido';\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === tema.toLowerCase())) motivo = 'tema repetido';\nif (!motivo) {\n  const validos = c.productos.map(norm);\n  const citados = Array.isArray(propuesta.productos) ? propuesta.productos : [];\n  const raro = citados.find((p) => !validos.some((v) => v === norm(p) || v.includes(norm(p)) || norm(p).includes(v)));\n  if (raro) motivo = `cita un producto que no existe o sin stock (${raro})`;\n}\nreturn [{ json: {\n  id: `tema-${fecha}-${c.categoria}`, fecha, categoria: c.categoria, tema,\n  consulta_base: c.consulta_base, estado: motivo ? 'descartado_auto' : 'propuesto',\n  motivo, version_prompt: c.version_prompt } }];"
+        "jsCode": "const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();\nconst c = $('Elegir tema candidato').first().json;\nconst e = $json;\nconst p = e.propuesta;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nlet motivo = '';\nconst tema = p.hay_tema ? String(p.tema) : '';\nif (!p.hay_tema) motivo = `el modelo no propone tema: ${p.motivo}`;\nif (!motivo && (tema.length < 10 || tema.length > 120)) motivo = 'título fuera de rango';\nif (!motivo && /\\b(cura|curar|cura(n|rá)|garantiza\\w*|milagro\\w*)\\b/i.test(tema + ' ' + p.enfoque)) motivo = 'término prohibido';\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === tema.toLowerCase())) motivo = 'tema repetido';\nif (!motivo) {\n  const validos = c.productos.map(norm);\n  const raro = p.productos.find((x) => !validos.some((v) => v === norm(x) || v.includes(norm(x)) || norm(x).includes(v)));\n  if (raro) motivo = `cita un producto que no existe o sin stock (${raro})`;\n}\nif (!motivo) {\n  const permitido = [c.dato.impresiones, c.dato.ctr];\n  if (!permitido.includes(p.dato_usado.valor)) motivo = `dato_usado.valor (${p.dato_usado.valor}) no está en la entrada`;\n}\nreturn [{ json: {\n  id: `tema-${fecha}-${c.categoria}`, fecha, categoria: c.categoria, tema,\n  consulta_base: c.consulta_base, estado: motivo ? 'descartado_auto' : 'propuesto',\n  motivo, version_prompt: c.version_prompt } }];\n"
       },
-      "id": "e1000000-0000-4000-8000-000000000014",
+      "id": "caa72124-c0b8-4b51-a47f-edd15b1299f5",
       "name": "Validar propuesta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3600,
-        -200
+        12336,
+        -752
       ]
     },
     {
@@ -290,40 +314,127 @@
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
           "mode": "list",
-          "value": ""
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
+          "value": 569208682,
           "mode": "list",
-          "value": ""
+          "cachedResultName": "temas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=569208682"
         },
-        "options": {},
         "columns": {
           "mappingMode": "autoMapInputData",
           "value": {},
           "matchingColumns": [
             "id"
           ],
-          "schema": []
-        }
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tema",
+              "displayName": "tema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "consulta_base",
+              "displayName": "consulta_base",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "version_prompt",
+              "displayName": "version_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000015",
+      "id": "ea37f6f5-a79b-429f-8fb7-97cea303cc7a",
       "name": "Guardar tema (upsert)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3900,
-        -200
-      ]
+        12640,
+        -752
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
-        "source": "database",
         "workflowId": {
           "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
           "mode": "list",
-          "value": ""
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -331,17 +442,17 @@
           "matchingColumns": [],
           "schema": [],
           "attemptToConvertTypes": false,
-          "convertFieldsToString": false
+          "convertFieldsToString": true
         },
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000016",
+      "id": "bc5bfa78-1191-42dd-82e2-511d8bf15179",
       "name": "Registrar sin tema candidato",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        3600,
-        200
+        10528,
+        -352
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -354,22 +465,23 @@
         "width": 1400,
         "color": 4
       },
-      "id": "e1000000-0000-4000-8000-000000000017",
+      "id": "0cfb641e-966a-4494-aa40-efd45a4d617c",
       "name": "Nota: objetivo",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        -440
+        6928,
+        -992
       ]
     },
     {
       "parameters": {
-        "source": "database",
         "workflowId": {
           "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
           "mode": "list",
-          "value": ""
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -377,17 +489,17 @@
           "matchingColumns": [],
           "schema": [],
           "attemptToConvertTypes": false,
-          "convertFieldsToString": false
+          "convertFieldsToString": true
         },
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000018",
+      "id": "79e473c5-a3aa-47d0-99a7-08d394cf8833",
       "name": "Registrar evento de Research",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        4500,
-        -200
+        13232,
+        -752
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -397,26 +509,26 @@
       "parameters": {
         "jsCode": "return [{ json: $('Guardar tema (upsert)').first().json }];"
       },
-      "id": "e1000000-0000-4000-8000-000000000019",
+      "id": "066140f6-1ca6-40bd-aa0b-ddd0032fc847",
       "name": "Devolver resultado del tema",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4800,
-        -200
+        13536,
+        -752
       ]
     },
     {
       "parameters": {
         "jsCode": "return [{ json: $('Elegir tema candidato').first().json }];"
       },
-      "id": "e1000000-0000-4000-8000-000000000020",
+      "id": "c40453d1-ca78-4787-8332-66016d32a71a",
       "name": "Devolver resultado sin tema",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3900,
-        200
+        10832,
+        -352
       ]
     },
     {
@@ -492,7 +604,7 @@
             {
               "id": "7d27cdd4-4899-4d8d-868d-e2c87615b562",
               "name": "modelo",
-              "value": "={{ $('Pedir propuesta al LLM local').first().json.model || 'qwen2.5:7b' }}",
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.modelo }}",
               "type": "string"
             },
             {
@@ -504,38 +616,38 @@
             {
               "id": "60d1c122-9cbb-4d48-9b1b-619abbfe350a",
               "name": "llm_llamadas",
-              "value": 1,
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.llm_llamadas }}",
               "type": "number"
             },
             {
               "id": "733beca6-4b3a-4ce1-bb0f-3b69d08fdb0d",
               "name": "tokens_entrada",
-              "value": "={{ $('Pedir propuesta al LLM local').first().json.prompt_eval_count }}",
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.tokens_entrada }}",
               "type": "number"
             },
             {
               "id": "a46da144-0b65-4ce3-a430-8b1fca0c69a9",
               "name": "tokens_salida",
-              "value": "={{ $('Pedir propuesta al LLM local').first().json.eval_count }}",
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.tokens_salida }}",
               "type": "number"
             },
             {
               "id": "ae507602-5590-4112-afa0-c7d1a021f887",
               "name": "duracion_llm_s",
-              "value": "={{ $('Pedir propuesta al LLM local').first().json.total_duration / 1e9 }}",
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.duracion_llm_s }}",
               "type": "number"
             }
           ]
         },
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000021",
+      "id": "b4786a87-71cd-4e4b-97a2-a1396f138cdf",
       "name": "Armar evento de Research",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4200,
-        -200
+        12928,
+        -752
       ]
     },
     {
@@ -600,16 +712,315 @@
         },
         "options": {}
       },
-      "id": "e1000000-0000-4000-8000-000000000022",
+      "id": "e3edf0cb-cb87-4cf6-a846-05aa016c48fe",
       "name": "Armar evento sin tema candidato",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3300,
-        200
+        10240,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst llm = $json;\nconst previo = { llm_llamadas: 0, tokens_entrada: 0, tokens_salida: 0, duracion_llm_s: 0 };\nlet propuesta = null;\nconst errores = [];\ntry { propuesta = JSON.parse(llm.message.content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst esTexto = (v) => typeof v === 'string' && v.trim().length > 0;\nconst listaTextos = (v) => Array.isArray(v) && v.every(esTexto);\nif (propuesta) {\n  if (typeof propuesta.hay_tema !== 'boolean') errores.push('hay_tema debe ser true o false');\n  else if (!propuesta.hay_tema) {\n    if (!esTexto(propuesta.motivo)) errores.push('motivo es obligatorio cuando hay_tema es false');\n  } else {\n    if (!esTexto(propuesta.tema)) errores.push('tema es obligatorio');\n    if (!esTexto(propuesta.enfoque)) errores.push('enfoque es obligatorio');\n    if (!Array.isArray(propuesta.preguntas) || propuesta.preguntas.length < 3 || propuesta.preguntas.length > 5 || !listaTextos(propuesta.preguntas)) errores.push('preguntas debe tener entre 3 y 5 textos');\n    if (!Array.isArray(propuesta.productos) || !propuesta.productos.length || !listaTextos(propuesta.productos)) errores.push('productos debe tener al menos un nombre');\n    const d = propuesta.dato_usado;\n    if (!d || typeof d !== 'object' || !esTexto(d.metrica) || typeof d.valor !== 'number' || !esTexto(d.comparado_con) || !esTexto(d.fuente)) errores.push('dato_usado debe tener metrica, valor (número), comparado_con y fuente');\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 1,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];\n"
+      },
+      "id": "e2b2b572-6176-42ca-abf4-e2c2c45b29e9",
+      "name": "Validar esquema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10528,
+        -752
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e1000000-0000-4000-8000-000000000124",
+              "leftValue": "={{ $json.schema_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "45e1bbf4-b676-414b-91b6-5b4f66a6e82a",
+      "name": "¿Cumple el esquema?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        10832,
+        -752
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst v = $json;\nconst base = $('Elegir tema candidato').first().json;\nconst prompt = base.prompt + '\\n\\nTu respuesta anterior no cumplió el formato: ' + v.errores.join('; ') + '. Responde de nuevo SOLO con el JSON completo.';\nreturn [{ json: { prompt, formato: base.formato, acumulado: { llm_llamadas: v.llm_llamadas, tokens_entrada: v.tokens_entrada, tokens_salida: v.tokens_salida, duracion_llm_s: v.duracion_llm_s }, errores_previos: v.errores } }];\n"
+      },
+      "id": "bf43a1f3-2fa7-4f41-9ca6-f37624ddeb74",
+      "name": "Armar reintento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        11136,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, format: $json.formato, options: { temperature: 0.3 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "ba90ab65-9e6d-4b7d-936e-e734af23bd22",
+      "name": "Pedir propuesta al LLM (reintento)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        11440,
+        -560
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst llm = $json;\nconst previo = $('Armar reintento').first().json.acumulado;\nlet propuesta = null;\nconst errores = [];\ntry { propuesta = JSON.parse(llm.message.content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst esTexto = (v) => typeof v === 'string' && v.trim().length > 0;\nconst listaTextos = (v) => Array.isArray(v) && v.every(esTexto);\nif (propuesta) {\n  if (typeof propuesta.hay_tema !== 'boolean') errores.push('hay_tema debe ser true o false');\n  else if (!propuesta.hay_tema) {\n    if (!esTexto(propuesta.motivo)) errores.push('motivo es obligatorio cuando hay_tema es false');\n  } else {\n    if (!esTexto(propuesta.tema)) errores.push('tema es obligatorio');\n    if (!esTexto(propuesta.enfoque)) errores.push('enfoque es obligatorio');\n    if (!Array.isArray(propuesta.preguntas) || propuesta.preguntas.length < 3 || propuesta.preguntas.length > 5 || !listaTextos(propuesta.preguntas)) errores.push('preguntas debe tener entre 3 y 5 textos');\n    if (!Array.isArray(propuesta.productos) || !propuesta.productos.length || !listaTextos(propuesta.productos)) errores.push('productos debe tener al menos un nombre');\n    const d = propuesta.dato_usado;\n    if (!d || typeof d !== 'object' || !esTexto(d.metrica) || typeof d.valor !== 'number' || !esTexto(d.comparado_con) || !esTexto(d.fuente)) errores.push('dato_usado debe tener metrica, valor (número), comparado_con y fuente');\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 2,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];\n"
+      },
+      "id": "29c72b5b-e99a-4ea6-8c7c-d60cfbcbc0ee",
+      "name": "Validar esquema (reintento)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        11728,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e1000000-0000-4000-8000-000000000128",
+              "leftValue": "={{ $json.schema_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "83d21827-c163-4a3b-8a48-e6706b196701",
+      "name": "¿Cumple el esquema tras reintentar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        12032,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1000000-0000-4000-8000-000000000201",
+              "name": "flujo",
+              "value": "[Agente] Research",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000202",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000203",
+              "name": "agente",
+              "value": "research",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000204",
+              "name": "paso",
+              "value": "Validar esquema",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000205",
+              "name": "ejecucion_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000206",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $('Fijar categoría').first().json.ejecucion_padre_id }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000207",
+              "name": "inicio",
+              "value": "={{ $('Fijar categoría').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000208",
+              "name": "categoria",
+              "value": "={{ $('Fijar categoría').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000209",
+              "name": "resultado",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000210",
+              "name": "motivo",
+              "value": "={{ 'la salida no cumple el esquema tras reintentar: ' + $json.errores.join('; ') }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000211",
+              "name": "nodo_error",
+              "value": "Validar esquema (reintento)",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000212",
+              "name": "proveedor",
+              "value": "local",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000213",
+              "name": "modelo",
+              "value": "={{ $json.modelo }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000214",
+              "name": "version_prompt",
+              "value": "={{ $('Elegir tema candidato').first().json.version_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000215",
+              "name": "llm_llamadas",
+              "value": "={{ $json.llm_llamadas }}",
+              "type": "number"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000216",
+              "name": "tokens_entrada",
+              "value": "={{ $json.tokens_entrada }}",
+              "type": "number"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000217",
+              "name": "tokens_salida",
+              "value": "={{ $json.tokens_salida }}",
+              "type": "number"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000218",
+              "name": "duracion_llm_s",
+              "value": "={{ $json.duracion_llm_s }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4127ded0-dc18-4198-ba2e-0bd7410d7de9",
+      "name": "Armar evento de error de Research",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        12336,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "b713374f-b33c-41d7-8ece-6f0406cf7176",
+      "name": "Registrar error de Research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        12640,
+        -352
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Research: la salida del modelo no cumple el esquema tras reintentar (ver el evento registrado)"
+      },
+      "id": "bfa88a69-bdd1-4baf-ba22-c749d64f6d1e",
+      "name": "Detener Research con error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        12928,
+        -352
       ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Recibir categoría": {
       "main": [
@@ -754,7 +1165,7 @@
       "main": [
         [
           {
-            "node": "Validar propuesta",
+            "node": "Validar esquema",
             "type": "main",
             "index": 0
           }
@@ -826,11 +1237,121 @@
           }
         ]
       ]
+    },
+    "Validar esquema": {
+      "main": [
+        [
+          {
+            "node": "¿Cumple el esquema?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cumple el esquema?": {
+      "main": [
+        [
+          {
+            "node": "Validar propuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Armar reintento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar reintento": {
+      "main": [
+        [
+          {
+            "node": "Pedir propuesta al LLM (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir propuesta al LLM (reintento)": {
+      "main": [
+        [
+          {
+            "node": "Validar esquema (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar esquema (reintento)": {
+      "main": [
+        [
+          {
+            "node": "¿Cumple el esquema tras reintentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cumple el esquema tras reintentar?": {
+      "main": [
+        [
+          {
+            "node": "Validar propuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Armar evento de error de Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento de error de Research": {
+      "main": [
+        [
+          {
+            "node": "Registrar error de Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar error de Research": {
+      "main": [
+        [
+          {
+            "node": "Detener Research con error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
-  "pinData": {}
+  "versionId": "6ddb0776-c745-4762-807d-4f0b1e318048",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"
+  },
+  "nodeGroups": [],
+  "id": "n3xN4IhAUwSgYEa6",
+  "tags": []
 }

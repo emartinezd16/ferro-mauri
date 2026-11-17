@@ -114,6 +114,16 @@ Ciclo `[Agentes] Ciclo semanal` (`qnns5wTmfIF3l5Pi`):
 | Registrar borrador generado | `[Sistema] Registrar evento` | `18Rp0OTOK412aaeT` | passthrough (sin mapeo) |
 | Registrar ciclo sin tema | `[Sistema] Registrar evento` | `18Rp0OTOK412aaeT` | passthrough (sin mapeo) |
 
+Subflujo `[Agente] Research` (`n3xN4IhAUwSgYEa6`):
+
+| Nodo | Subflujo | ID | Inputs |
+|---|---|---|---|
+| Registrar sin tema candidato | `[Sistema] Registrar evento` | `18Rp0OTOK412aaeT` | passthrough (sin mapeo) |
+| Registrar evento de Research | `[Sistema] Registrar evento` | `18Rp0OTOK412aaeT` | passthrough (sin mapeo) |
+| Registrar error de Research | `[Sistema] Registrar evento` | `18Rp0OTOK412aaeT` | passthrough (sin mapeo) |
+
+Además hay que elegir de nuevo el documento y la hoja en `Guardar tema (upsert)` y las credenciales de Google.
+
 Estos IDs son de la instancia local. En otra instancia (servidor del cliente) se reasignan al importar y se completa el mapeo a mano.
 
 ## 9. Antes de importar o entregar
