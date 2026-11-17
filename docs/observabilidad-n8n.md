@@ -22,7 +22,7 @@ Una fila por ejecución de un agente. Clave de upsert: `id_evento` = `{ejecucion
 | ejecucion_id | ID de la ejecución del llamador |
 | ejecucion_padre_id | ID de la ejecución que lo disparó (ciclo semanal), si hay |
 | enlace_ejecucion | URL a la ejecución en n8n (vacío si falta `flujo_id`) |
-| entorno | `local` o `servidor` (por defecto `local`) |
+| entorno | `local` o `produccion` (por defecto `local`). El ciclo lo toma de `config/modelos.json`; Research aún no lo recibe |
 | categoria | Categoría del contenido |
 | entidad_id | Tema, producto o artículo procesado |
 | resultado | `ok`, `descartado`, `sin_datos` o `error` |

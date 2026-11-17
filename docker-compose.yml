@@ -18,10 +18,11 @@ services:
     environment:
       - GENERIC_TIMEZONE=Europe/Madrid
       - TZ=Europe/Madrid
-      - N8N_RESTRICT_FILE_ACCESS_TO=/home/node/.n8n-files;/prompts
+      - N8N_RESTRICT_FILE_ACCESS_TO=/home/node/.n8n-files;/prompts;/config
     volumes:
       - n8n_data:/home/node/.n8n
       - ./prompts:/prompts:ro
+      - ./config:/config:ro
 
 volumes:
   n8n_data:

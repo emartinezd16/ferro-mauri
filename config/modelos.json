@@ -1,0 +1,15 @@
+{
+  "entorno_default": "local",
+  "local": {
+    "proveedor": "ollama",
+    "research": { "modelo": "qwen2.5:7b", "temperatura": 0.1, "max_tokens": 512 },
+    "redaccion": { "modelo": "qwen2.5:7b", "temperatura": 0.4, "max_tokens": 2048 },
+    "revision": { "modelo": "qwen2.5:7b", "temperatura": 0.3, "max_tokens": 1024 }
+  },
+  "production": {
+    "proveedor": "openrouter",
+    "research": { "modelo": null, "temperatura": 0.1, "max_tokens": 512 },
+    "redaccion": { "modelo": null, "temperatura": 0.4, "max_tokens": 2048 },
+    "revision": { "modelo": null, "temperatura": 0.3, "max_tokens": 1024 }
+  }
+}

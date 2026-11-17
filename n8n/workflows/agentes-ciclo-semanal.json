@@ -12,46 +12,47 @@
           ]
         }
       },
-      "id": "a2000000-0000-4000-8000-000000000001",
+      "id": "31dd23ab-78f8-45f1-a31b-145ed6742ce2",
       "name": "Lunes y jueves a las 9",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
-        -200
+        3376,
+        496
       ]
     },
     {
       "parameters": {},
-      "id": "a2000000-0000-4000-8000-000000000002",
+      "id": "d3ccbd98-1e3f-4634-b5f5-54ac088f67e5",
       "name": "Iniciar ciclo manual",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        0,
-        200
+        3376,
+        896
       ]
     },
     {
       "parameters": {
         "jsCode": "const cats = ['ojos', 'colesterol', 'cabello', 'efp'];\nconst turno = $now.weekNumber * 2 + ($now.weekday >= 4 ? 1 : 0);\nconst categoria = $json.categoria || cats[turno % cats.length];\nreturn [{ json: { categoria, inicio: $now.toISO(), ciclo_id: $execution.id } }];"
       },
-      "id": "a2000000-0000-4000-8000-000000000003",
+      "id": "b492dc2c-f69c-4eed-83ee-161276b819d3",
       "name": "Elegir categoría de hoy",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        300,
-        0
+        3680,
+        704
       ]
     },
     {
       "parameters": {
-        "source": "database",
         "workflowId": {
           "__rl": true,
+          "value": "n3xN4IhAUwSgYEa6",
           "mode": "list",
-          "value": ""
+          "cachedResultUrl": "/workflow/n3xN4IhAUwSgYEa6",
+          "cachedResultName": "[Agente] Research"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -60,19 +61,38 @@
             "ejecucion_padre_id": "={{ $json.ciclo_id }}"
           },
           "matchingColumns": [],
-          "schema": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ejecucion_padre_id",
+              "displayName": "ejecucion_padre_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": true
         },
         "options": {}
       },
-      "id": "a2000000-0000-4000-8000-000000000004",
+      "id": "9995aa79-4d92-42c6-95a2-d28c1f9f7df6",
       "name": "Ejecutar Research",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        600,
-        0
+        4880,
+        704
       ]
     },
     {
@@ -99,22 +119,23 @@
         },
         "options": {}
       },
-      "id": "a2000000-0000-4000-8000-000000000005",
+      "id": "2f9c0e69-a07b-4309-a285-7b328a2e647a",
       "name": "¿Research propuso un tema?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        900,
-        0
+        5184,
+        704
       ]
     },
     {
       "parameters": {
-        "source": "database",
         "workflowId": {
           "__rl": true,
+          "value": "Nql4qSVq3As4svb1",
           "mode": "list",
-          "value": ""
+          "cachedResultUrl": "/workflow/Nql4qSVq3As4svb1",
+          "cachedResultName": "[Agente] Redacción"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -123,28 +144,48 @@
             "tema_id": "={{ $json.id }}"
           },
           "matchingColumns": [],
-          "schema": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tema_id",
+              "displayName": "tema_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": true
         },
         "options": {}
       },
-      "id": "a2000000-0000-4000-8000-000000000006",
+      "id": "fdba400f-e1f7-4647-901f-b285156a3185",
       "name": "Ejecutar Redacción",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1200,
-        -200
+        5488,
+        496
       ]
     },
     {
       "parameters": {
-        "source": "database",
         "workflowId": {
           "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
           "mode": "list",
-          "value": ""
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -152,17 +193,17 @@
           "matchingColumns": [],
           "schema": [],
           "attemptToConvertTypes": false,
-          "convertFieldsToString": false
+          "convertFieldsToString": true
         },
         "options": {}
       },
-      "id": "a2000000-0000-4000-8000-000000000007",
+      "id": "49dc1317-dedc-4d9e-9764-d2b09274483d",
       "name": "Registrar borrador generado",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1800,
-        -200
+        6080,
+        496
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -170,11 +211,12 @@
     },
     {
       "parameters": {
-        "source": "database",
         "workflowId": {
           "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
           "mode": "list",
-          "value": ""
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -182,17 +224,17 @@
           "matchingColumns": [],
           "schema": [],
           "attemptToConvertTypes": false,
-          "convertFieldsToString": false
+          "convertFieldsToString": true
         },
         "options": {}
       },
-      "id": "a2000000-0000-4000-8000-000000000008",
+      "id": "9fe0a919-c008-4ddf-a4eb-ec4395d654ce",
       "name": "Registrar ciclo sin tema",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1500,
-        200
+        5776,
+        896
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -205,13 +247,13 @@
         "width": 1600,
         "color": 4
       },
-      "id": "a2000000-0000-4000-8000-000000000009",
+      "id": "76a93ee5-25bf-4aec-9649-2ed0a79ee97b",
       "name": "Nota: objetivo",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        -440
+        3376,
+        256
       ]
     },
     {
@@ -259,18 +301,24 @@
               "name": "resultado",
               "value": "ok",
               "type": "string"
+            },
+            {
+              "id": "2cc0445f-e898-40c5-8d2e-2a6dca83b177",
+              "name": "entorno",
+              "value": "={{ $('Resolver entorno').first().json.entorno === 'production' ? 'produccion' : 'local' }}",
+              "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "a2000000-0000-4000-8000-000000000011",
+      "id": "531e0152-4c6e-44a0-b710-788c4621dec0",
       "name": "Armar evento de borrador",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1500,
-        -200
+        5776,
+        496
       ]
     },
     {
@@ -324,21 +372,69 @@
               "name": "motivo",
               "value": "={{ $json.motivo }}",
               "type": "string"
+            },
+            {
+              "id": "b7f0c8b1-703a-4a11-928c-2f31465f998f",
+              "name": "entorno",
+              "value": "={{ $('Resolver entorno').first().json.entorno === 'production' ? 'produccion' : 'local' }}",
+              "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "a2000000-0000-4000-8000-000000000010",
+      "id": "e8d6b4d9-cf67-4845-bf69-4548478dda19",
       "name": "Armar evento de ciclo sin tema",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1200,
-        200
+        5488,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/config/modelos.json",
+        "options": {}
+      },
+      "id": "780d01de-1d7e-427f-a04d-55ed0e7525ef",
+      "name": "Leer config de modelos",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        3984,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "id": "075a893c-15e4-40d6-a036-35354ae612f3",
+      "name": "Extraer config",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        4288,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Elegir categoría de hoy').first().json;\nconst cfg = $json.data || {};\nconst pedido = String(base.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nreturn [{ json: { ...base, entorno } }];"
+      },
+      "id": "d8c2afcd-a317-45a6-affc-16607a682326",
+      "name": "Resolver entorno",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4576,
+        704
       ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Lunes y jueves a las 9": {
       "main": [
@@ -366,7 +462,7 @@
       "main": [
         [
           {
-            "node": "Ejecutar Research",
+            "node": "Leer config de modelos",
             "type": "main",
             "index": 0
           }
@@ -434,11 +530,51 @@
           }
         ]
       ]
+    },
+    "Leer config de modelos": {
+      "main": [
+        [
+          {
+            "node": "Extraer config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer config": {
+      "main": [
+        [
+          {
+            "node": "Resolver entorno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver entorno": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
-  "pinData": {}
+  "versionId": "c6d3e36f-4a72-4c05-8208-e06ee4690a45",
+  "meta": {
+    "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"
+  },
+  "nodeGroups": [],
+  "id": "qnns5wTmfIF3l5Pi",
+  "tags": []
 }

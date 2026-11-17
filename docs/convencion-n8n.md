@@ -94,6 +94,27 @@ Cada rama reserva una franja vertical: **alto = cantidad de carriles × 200**. U
 
 - Local y servidor usan la misma versión de n8n, fijada en `N8N_VERSION` (`docker-compose.yml`).
 - Las pruebas usan datos simulados, nunca datos reales del cliente.
+- El entorno (`local` o `production`) se resuelve en el ciclo con `config/modelos.json` (`entorno_default`), que n8n lee desde `/config` (montado en solo lectura). No se usa `$env`: n8n 2.x lo bloquea por defecto y no se desbloquea de forma global. Un input `entorno` al ciclo pisa el valor del archivo.
+- `config/modelos.json` guarda modelo, temperatura y `max_tokens` por agente y entorno. En producción los modelos están en `null` hasta definirlos.
+
+## Referencias entre flujos (instancia local)
+
+Los nodos `Execute Workflow` guardan el ID del subflujo y su mapeo de inputs. Al importar el JSON en n8n y volver a elegir el subflujo, n8n **vacía el mapeo**. Por eso:
+
+- Al importar, no vuelvas a elegir el subflujo: los IDs ya vienen en el archivo y se conservan si los subflujos tienen esos mismos IDs.
+- Si hay que reasignarlos, completa el mapeo a mano y exporta de nuevo sobre el archivo del repo.
+- Al editar el JSON, conserva los IDs y el mapeo de esta tabla.
+
+Ciclo `[Agentes] Ciclo semanal` (`qnns5wTmfIF3l5Pi`):
+
+| Nodo | Subflujo | ID | Inputs |
+|---|---|---|---|
+| Ejecutar Research | `[Agente] Research` | `n3xN4IhAUwSgYEa6` | `categoria` = `{{ $json.categoria }}`, `ejecucion_padre_id` = `{{ $json.ciclo_id }}` |
+| Ejecutar Redacción | `[Agente] Redacción` | `Nql4qSVq3As4svb1` | `categoria` = `{{ $json.categoria }}`, `tema_id` = `{{ $json.id }}` |
+| Registrar borrador generado | `[Sistema] Registrar evento` | `18Rp0OTOK412aaeT` | passthrough (sin mapeo) |
+| Registrar ciclo sin tema | `[Sistema] Registrar evento` | `18Rp0OTOK412aaeT` | passthrough (sin mapeo) |
+
+Estos IDs son de la instancia local. En otra instancia (servidor del cliente) se reasignan al importar y se completa el mapeo a mano.
 
 ## 9. Antes de importar o entregar
 

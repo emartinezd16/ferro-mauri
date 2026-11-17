@@ -6,7 +6,7 @@ Decisiones tomadas: agentes **por rol** (research, escritura, revisión) con la 
 
 | Fase | Qué se hace | Prueba | Depende de |
 |---|---|---|---|
-| F0 | Montar `./prompts:/prompts:ro` en `docker-compose.yml`, crear `prompts/guias/` con 4 plantillas, flujo `[Sistema] Avisar error`, y una Sheet de prueba en cuenta Google propia | Ejecución manual que lee un prompt y escribe una fila | Nada |
+| F0 | Montar `./prompts:/prompts:ro` y `./config:/config:ro` en `docker-compose.yml`, crear `prompts/guias/` con 4 plantillas, flujo `[Sistema] Avisar error`, y una Sheet de prueba en cuenta Google propia | Ejecución manual que lee un prompt y escribe una fila | Nada |
 | F1 | `[Datos] Cargar fuentes` con un nodo Code que lee los CSV simulados | Correrlo 2 veces: la cantidad de filas no cambia (upsert) | Nada |
 | F2 | Subflujos `[Agente] Research`, `Redacción` y `Revisión`, con salida estructurada | 4 categorías × 1 tema simulado, JSON válido en las 4 | Clave de LLM y guías aprobadas por el farmacéutico |
 | F3 | `[Agentes] Ciclo semanal` y `[Revisión] Respuesta farmacéutico` | Aprobar, descartar y dejar vencer el timeout (debe quedar "pendiente") | Canal de revisión del farmacéutico |
@@ -16,7 +16,7 @@ Decisiones tomadas: agentes **por rol** (research, escritura, revisión) con la 
 ## Flujos y paso de datos
 
 - `[Datos] Cargar fuentes`: semanal y manual; upsert en `gsc_consultas`, `productos`, `articulos_publicados`.
-- `[Agentes] Ciclo semanal`: 2 veces por semana; elige la categoría y llama en orden a Research, Redacción y Revisión con `{categoria, tema_id}`.
+- `[Agentes] Ciclo semanal`: 2 veces por semana; elige la categoría, lee `config/modelos.json` para resolver el entorno y llama en orden a Research, Redacción y Revisión con `{categoria, tema_id}`.
 - `[Revisión] Respuesta farmacéutico`: formulario o webhook, un enlace por borrador, con timeout.
 - `[Sistema] Avisar error`: Error Trigger.
 - Los agentes no se hablan entre sí: el estado vive en las hojas.
