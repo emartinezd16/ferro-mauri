@@ -29,3 +29,6 @@ n8n/*-n8n.json
 Ferro_Mauri_-_Dashboard_v0*.pdf
 estados-pedidos.png
 ventas-2026.csv
+
+# Exports de n8n con IDs de credenciales y hojas
+n8n/workflows-local/

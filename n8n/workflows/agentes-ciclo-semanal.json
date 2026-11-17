@@ -34,7 +34,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cats = ['ojos', 'colesterol', 'cabello', 'efp'];\nconst turno = $now.weekNumber * 2 + ($now.weekday >= 4 ? 1 : 0);\nconst categoria = $json.categoria || cats[turno % cats.length];\nreturn [{ json: { categoria } }];"
+        "jsCode": "const cats = ['ojos', 'colesterol', 'cabello', 'efp'];\nconst turno = $now.weekNumber * 2 + ($now.weekday >= 4 ? 1 : 0);\nconst categoria = $json.categoria || cats[turno % cats.length];\nreturn [{ json: { categoria, inicio: $now.toISO(), ciclo_id: $execution.id } }];"
       },
       "id": "a2000000-0000-4000-8000-000000000003",
       "name": "Elegir categoría de hoy",
@@ -56,7 +56,8 @@
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "categoria": "={{ $json.categoria }}"
+            "categoria": "={{ $json.categoria }}",
+            "ejecucion_padre_id": "={{ $json.ciclo_id }}"
           },
           "matchingColumns": [],
           "schema": [],
@@ -138,30 +139,68 @@
       ]
     },
     {
-      "parameters": {},
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
       "id": "a2000000-0000-4000-8000-000000000007",
       "name": "Registrar borrador generado",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        1500,
+        1800,
         -200
-      ]
-    },
-    {
-      "parameters": {},
-      "id": "a2000000-0000-4000-8000-000000000008",
-      "name": "Registrar ciclo sin tema",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        1200,
-        200
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "content": "**[Agentes] Ciclo semanal**\nObjetivo: producir un borrador por ejecución. Disparadores: lunes y jueves 9:00, o manual. Rota ojos, colesterol, cabello y efp. Llama a Research y luego a Redacción (Revisión se suma después). Al importar, elegir en cada nodo Ejecutar el subflujo que corresponde.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a2000000-0000-4000-8000-000000000008",
+      "name": "Registrar ciclo sin tema",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1500,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "**[Agentes] Ciclo semanal**\nObjetivo: producir un borrador por ejecución. Disparadores: lunes y jueves 9:00, o manual. Rota ojos, colesterol, cabello y efp. Llama a Research y luego a Redacción (Revisión se suma después). Cada ejecución se registra en registro_agentes con el subflujo [Sistema] Registrar evento. Al importar, elegir en cada nodo Ejecutar el subflujo que corresponde (también en los nodos Registrar).",
         "height": 140,
         "width": 1600,
         "color": 4
@@ -173,6 +212,130 @@
       "position": [
         0,
         -440
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fd3b2bda-6cdb-4cc1-b335-8515f820c76d",
+              "name": "flujo",
+              "value": "[Agentes] Ciclo semanal",
+              "type": "string"
+            },
+            {
+              "id": "cf418a63-6257-4202-af29-0a19ce7370ea",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "a4b74e93-73a9-406d-9c54-ba711178e82d",
+              "name": "agente",
+              "value": "ciclo",
+              "type": "string"
+            },
+            {
+              "id": "ccb9ceb8-b687-4482-ac29-0fa0dc6bb0a1",
+              "name": "ejecucion_id",
+              "value": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
+              "type": "string"
+            },
+            {
+              "id": "d65f4a28-9680-48fc-9df0-c9b77f379cad",
+              "name": "inicio",
+              "value": "={{ $('Elegir categoría de hoy').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "be9d0ea3-16ad-4a30-886c-37dd94acf0e7",
+              "name": "categoria",
+              "value": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "d473f8e3-fde4-4f2f-8b71-da727a3086be",
+              "name": "resultado",
+              "value": "ok",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a2000000-0000-4000-8000-000000000011",
+      "name": "Armar evento de borrador",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1500,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a990b581-2d04-442a-b9d5-20639e2f3136",
+              "name": "flujo",
+              "value": "[Agentes] Ciclo semanal",
+              "type": "string"
+            },
+            {
+              "id": "a44adde3-c414-4f8c-a489-b7737ecd5e69",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "103ee8a0-f2fb-44ae-a413-5e2fd34e0cbc",
+              "name": "agente",
+              "value": "ciclo",
+              "type": "string"
+            },
+            {
+              "id": "a6866ccd-2977-449d-9d77-1ea150a178eb",
+              "name": "ejecucion_id",
+              "value": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
+              "type": "string"
+            },
+            {
+              "id": "6204531f-1561-4b59-a0d6-0c57cbc801e0",
+              "name": "inicio",
+              "value": "={{ $('Elegir categoría de hoy').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "09e71cde-7a3b-46e2-8821-649060522331",
+              "name": "categoria",
+              "value": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "4488b55b-c599-4a78-a704-4f759bf5baab",
+              "name": "resultado",
+              "value": "sin_datos",
+              "type": "string"
+            },
+            {
+              "id": "633e0402-281a-4f21-b6c8-43d9f2d219fa",
+              "name": "motivo",
+              "value": "={{ $json.motivo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a2000000-0000-4000-8000-000000000010",
+      "name": "Armar evento de ciclo sin tema",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        200
       ]
     }
   ],
@@ -225,7 +388,7 @@
       "main": [
         [
           {
-            "node": "Registrar borrador generado",
+            "node": "Armar evento de borrador",
             "type": "main",
             "index": 0
           }
@@ -241,6 +404,28 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "Armar evento de ciclo sin tema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento de borrador": {
+      "main": [
+        [
+          {
+            "node": "Registrar borrador generado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento de ciclo sin tema": {
+      "main": [
         [
           {
             "node": "Registrar ciclo sin tema",

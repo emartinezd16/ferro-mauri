@@ -2,7 +2,9 @@
 
 Cada agente registra una fila por ejecución en la hoja `registro_agentes` llamando al subflujo `[Sistema] Registrar evento` (`n8n/workflows/sistema-registrar-evento.json`). El subflujo calcula el costo y hace upsert. No llama al LLM.
 
-Estado: **el subflujo no se ejecutó en n8n** (solo se validó el JSON y se probó la lógica de costo con valores simulados fuera de n8n). Las pruebas de la sección 5 quedan pendientes.
+Estado: el subflujo se probó en n8n con el ciclo semanal completo (2026-11-17): Research escribe `<id>-research` (tokens de Ollama, `local_cero`) y el ciclo escribe `<id>-ciclo` (`sin_tokens`, no llama al LLM), con el mismo `ejecucion_padre_id`. Redacción y Revisión todavía no lo llaman. Los casos de prueba de la sección 5 no se ejecutaron uno por uno.
+
+Requisito: el subflujo tiene que estar **publicado (activo)** en n8n. Si no, el llamador falla con "Workflow is not active". No ejecutar `Iniciar prueba` a mano con datos reales: pisa la fila `prueba-001-research`.
 
 ## 1. Hoja `registro_agentes`
 
@@ -72,7 +74,7 @@ Ollama (`/api/chat`) devuelve `prompt_eval_count` (entrada), `eval_count` (salid
 
 ## 4. Cómo se llama el subflujo
 
-Execute Workflow hacia `[Sistema] Registrar evento`. Dentro del subflujo `$execution.id` es el del subflujo, por eso el llamador pasa su propio `ejecucion_id` e `inicio` (`{{ $execution.id }}` y la hora de arranque, ISO 8601, guardada al inicio del flujo). El subflujo no tiene flujo de error propio.
+Execute Workflow hacia `[Sistema] Registrar evento`. El trigger `Recibir evento` usa "Accept all data" (sin campos tipados): cada llamador arma el evento en un nodo Set previo (`Armar evento de ...`) y el Execute Workflow va sin mapeo de campos. Tras importar los flujos hay que elegir el subflujo en cada nodo Execute Workflow `Registrar ...` sin rellenar campos (n8n los vacía al elegir el subflujo). Dentro del subflujo `$execution.id` es el del subflujo, por eso el llamador pasa su propio `ejecucion_id` e `inicio` (`{{ $execution.id }}` y la hora de arranque, ISO 8601, guardada al inicio del flujo). El subflujo no tiene flujo de error propio.
 
 | Campo de entrada | Obligatorio | Nota |
 |---|---|---|
@@ -105,4 +107,4 @@ Después de elegir documento y hoja en `Guardar evento (upsert)`, n8n borra la s
 | d. Modelo ausente | `proveedor=openai`, `modelo=no-existe`, `tokens_entrada=10`, `tokens_salida=10` | `costo_usd` vacío, `costo_estado=sin_precio`, precios vacíos |
 | e. Mismo `id_evento` dos veces | Ejecutar `Iniciar prueba` dos veces sin cambiar `ejecucion_id` ni `agente` | Una sola fila en `registro_agentes`, con `fin` y `registrado_en` de la segunda ejecución |
 
-La lógica de costo de a, b, c y d se comprobó fuera de n8n con valores simulados. Nada de esta sección se ejecutó dentro de n8n: queda pendiente, igual que la escritura real en Sheets y el upsert del caso e.
+La lógica de costo de a, b, c y d se comprobó fuera de n8n con valores simulados. Dentro de n8n solo se verificó el caso a (Research con Ollama) y la fila del ciclo; quedan pendientes b, c, d y el upsert del caso e.

@@ -1,8 +1,16 @@
-.PHONY: build test shell load-orders prestashop-check load-api producto-stock simulate n8n-up n8n-down
+.PHONY: build test shell load-orders prestashop-check load-api producto-stock simulate n8n-up n8n-down ollama-up
 
 # n8n local en http://localhost:5678 (datos y credenciales en el volumen n8n_data, fuera del repo)
-n8n-up:
+n8n-up: ollama-up
 	docker compose --profile n8n up -d n8n
+
+# Levanta Ollama en el host, accesible desde Docker, si no está respondiendo
+ollama-up:
+	@curl -sf http://localhost:11434/api/tags >/dev/null || { \
+		echo "Levantando Ollama (log en data/ollama.log)"; \
+		OLLAMA_HOST=0.0.0.0:11434 nohup ollama serve >data/ollama.log 2>&1 & \
+		for i in 1 2 3 4 5 6 7 8 9 10; do curl -sf http://localhost:11434/api/tags >/dev/null && break; sleep 1; done; }
+	@curl -sf http://localhost:11434/api/tags | grep -q 'qwen2.5:7b' || echo "Falta el modelo: ollama pull qwen2.5:7b"
 
 n8n-down:
 	docker compose --profile n8n stop n8n

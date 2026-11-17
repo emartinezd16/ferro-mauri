@@ -9,6 +9,10 @@
             {
               "name": "categoria",
               "type": "string"
+            },
+            {
+              "name": "ejecucion_padre_id",
+              "type": "string"
             }
           ]
         }
@@ -41,6 +45,18 @@
               "id": "e1000000-0000-4000-8000-000000000100",
               "name": "categoria",
               "value": "={{ $json.categoria || 'ojos' }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000102",
+              "name": "inicio",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000103",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $json.ejecucion_padre_id || '' }}",
               "type": "string"
             }
           ]
@@ -302,19 +318,38 @@
       ]
     },
     {
-      "parameters": {},
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
       "id": "e1000000-0000-4000-8000-000000000016",
       "name": "Registrar sin tema candidato",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        3300,
+        3600,
         200
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "content": "**[Agente] Research**\nObjetivo: proponer un tema de artículo para una categoría. Disparadores: llamada desde el ciclo semanal (categoria) o manual (usa 'ojos'). Entrada: categoria. Salida: fila en la pestaña temas (propuesto o descartado_auto). LLM local qwen2.5:7b. Datos simulados.",
+        "content": "**[Agente] Research**\nObjetivo: proponer un tema de artículo para una categoría. Disparadores: llamada desde el ciclo semanal (categoria) o manual (usa 'ojos'). Entrada: categoria. Salida: fila en la pestaña temas (propuesto o descartado_auto). LLM local qwen2.5:7b. Cada ejecución se registra en registro_agentes (subflujo [Sistema] Registrar evento); la salida hacia el ciclo no cambia. Datos simulados.",
         "height": 140,
         "width": 1400,
         "color": 4
@@ -326,6 +361,252 @@
       "position": [
         0,
         -440
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-4000-8000-000000000018",
+      "name": "Registrar evento de Research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4500,
+        -200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Guardar tema (upsert)').first().json }];"
+      },
+      "id": "e1000000-0000-4000-8000-000000000019",
+      "name": "Devolver resultado del tema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4800,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Elegir tema candidato').first().json }];"
+      },
+      "id": "e1000000-0000-4000-8000-000000000020",
+      "name": "Devolver resultado sin tema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3900,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "434fea85-c4a5-44b3-a94a-4aae9a8335cc",
+              "name": "flujo",
+              "value": "[Agente] Research",
+              "type": "string"
+            },
+            {
+              "id": "1d0ac9a5-f055-4bab-8609-1e2a8ecd6013",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "ee6a2351-fcf4-46c8-9df6-1712f3d6735f",
+              "name": "agente",
+              "value": "research",
+              "type": "string"
+            },
+            {
+              "id": "f289515b-97ce-4f80-940c-f1ea58cde316",
+              "name": "ejecucion_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "b6c1d521-b2b6-47fc-b828-5c7121748a41",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $('Fijar categoría').first().json.ejecucion_padre_id }}",
+              "type": "string"
+            },
+            {
+              "id": "fdc578d6-719d-41ad-bcd8-c0cdee2dbe39",
+              "name": "inicio",
+              "value": "={{ $('Fijar categoría').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "754213ad-aefc-4672-9b97-dbd67d10d6ba",
+              "name": "categoria",
+              "value": "={{ $('Fijar categoría').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "f77b2eeb-483a-488e-b433-41dc6f7e48fd",
+              "name": "entidad_id",
+              "value": "={{ $('Validar propuesta').first().json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "da24e80a-099e-4ab8-ad9b-faaec56d675a",
+              "name": "resultado",
+              "value": "={{ $('Validar propuesta').first().json.estado === 'propuesto' ? 'ok' : 'descartado' }}",
+              "type": "string"
+            },
+            {
+              "id": "ba9aa323-5995-4c19-9225-8c34d51626b0",
+              "name": "motivo",
+              "value": "={{ $('Validar propuesta').first().json.motivo }}",
+              "type": "string"
+            },
+            {
+              "id": "52632c71-12f4-4e29-9c38-6533ba9890ef",
+              "name": "proveedor",
+              "value": "local",
+              "type": "string"
+            },
+            {
+              "id": "7d27cdd4-4899-4d8d-868d-e2c87615b562",
+              "name": "modelo",
+              "value": "={{ $('Pedir propuesta al LLM local').first().json.model || 'qwen2.5:7b' }}",
+              "type": "string"
+            },
+            {
+              "id": "c5a65f54-9717-4bb9-aae8-cc3d058a80b2",
+              "name": "version_prompt",
+              "value": "={{ $('Validar propuesta').first().json.version_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "60d1c122-9cbb-4d48-9b1b-619abbfe350a",
+              "name": "llm_llamadas",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "733beca6-4b3a-4ce1-bb0f-3b69d08fdb0d",
+              "name": "tokens_entrada",
+              "value": "={{ $('Pedir propuesta al LLM local').first().json.prompt_eval_count }}",
+              "type": "number"
+            },
+            {
+              "id": "a46da144-0b65-4ce3-a430-8b1fca0c69a9",
+              "name": "tokens_salida",
+              "value": "={{ $('Pedir propuesta al LLM local').first().json.eval_count }}",
+              "type": "number"
+            },
+            {
+              "id": "ae507602-5590-4112-afa0-c7d1a021f887",
+              "name": "duracion_llm_s",
+              "value": "={{ $('Pedir propuesta al LLM local').first().json.total_duration / 1e9 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-4000-8000-000000000021",
+      "name": "Armar evento de Research",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4200,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41b78c0b-3530-4e57-b80b-db78a1777502",
+              "name": "flujo",
+              "value": "[Agente] Research",
+              "type": "string"
+            },
+            {
+              "id": "e5d20cbe-eea7-4a0f-9230-80e2c44a81b3",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "0f1fec02-70d1-44e6-9955-157da29da24b",
+              "name": "agente",
+              "value": "research",
+              "type": "string"
+            },
+            {
+              "id": "95099d64-690b-4f4c-b89c-069d004d7cfd",
+              "name": "ejecucion_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "2c2d133b-da9e-4332-816a-84d5b5aa9825",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $('Fijar categoría').first().json.ejecucion_padre_id }}",
+              "type": "string"
+            },
+            {
+              "id": "4dc7a25b-be32-4f1e-85ab-fbf6882153a0",
+              "name": "inicio",
+              "value": "={{ $('Fijar categoría').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "97d0371f-fc46-4ac8-902f-d7a18d64917c",
+              "name": "categoria",
+              "value": "={{ $('Fijar categoría').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "2cfe8015-e64b-4bf9-8f81-bc0eb93861d8",
+              "name": "resultado",
+              "value": "sin_datos",
+              "type": "string"
+            },
+            {
+              "id": "7286f12b-396d-4140-acf6-c5c2320ad4f0",
+              "name": "motivo",
+              "value": "={{ $('Elegir tema candidato').first().json.motivo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-4000-8000-000000000022",
+      "name": "Armar evento sin tema candidato",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3300,
+        200
       ]
     }
   ],
@@ -462,7 +743,7 @@
         ],
         [
           {
-            "node": "Registrar sin tema candidato",
+            "node": "Armar evento sin tema candidato",
             "type": "main",
             "index": 0
           }
@@ -485,6 +766,61 @@
         [
           {
             "node": "Guardar tema (upsert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar tema (upsert)": {
+      "main": [
+        [
+          {
+            "node": "Armar evento de Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar evento de Research": {
+      "main": [
+        [
+          {
+            "node": "Devolver resultado del tema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar sin tema candidato": {
+      "main": [
+        [
+          {
+            "node": "Devolver resultado sin tema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento de Research": {
+      "main": [
+        [
+          {
+            "node": "Registrar evento de Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento sin tema candidato": {
+      "main": [
+        [
+          {
+            "node": "Registrar sin tema candidato",
             "type": "main",
             "index": 0
           }
