@@ -68,6 +68,12 @@
               "name": "ejecucion_padre_id",
               "value": "={{ $json.ejecucion_padre_id || '' }}",
               "type": "string"
+            },
+            {
+              "id": "7b3fd4a4-7304-562e-aa31-ef93335f382b",
+              "name": "cambios_pedidos",
+              "value": "={{ $json.cambios_pedidos || [] }}",
+              "type": "array"
             }
           ]
         },
@@ -215,14 +221,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const { categoria, tema_id } = $('Fijar categoría').first().json;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst temas = $('Leer temas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst pendientes = temas\n  .filter((t) => t.categoria === categoria && t.estado === 'propuesto' && (!tema_id || t.id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_tema: false, categoria } }];\nconst t = pendientes[0];\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{tema}}', t.tema)\n  .replaceAll('{{consulta_base}}', t.consulta_base)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((x) => '- ' + x).join('\\n') : '(ninguno)');\nreturn [{ json: { hay_tema: true, categoria, tema_id: t.id, tema: t.tema, productos: prods, publicados: titulos, prompt, version_prompt: version } }];"
+        "jsCode": "const { categoria, tema_id, cambios_pedidos } = $('Fijar categoría').first().json;\nconst cambios = Array.isArray(cambios_pedidos) ? cambios_pedidos.map(String).filter(Boolean) : [];\nconst reescribe = cambios.length > 0;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst temas = $('Leer temas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst pendientes = temas\n  .filter((t) => t.categoria === categoria && (reescribe ? ['propuesto', 'redactado'].includes(t.estado) && tema_id : t.estado === 'propuesto') && (!tema_id || t.id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_tema: false, categoria } }];\nconst t = pendientes[0];\nconst previo = reescribe ? borradores.find((b) => b.id === `borrador-${t.id}`) : null;\nif (reescribe && !previo) return [{ json: { hay_tema: false, categoria } }];\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{tema}}', t.tema)\n  .replaceAll('{{consulta_base}}', t.consulta_base)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((x) => '- ' + x).join('\\n') : '(ninguno)')\n  + (reescribe ? `\\n\\nEl revisor rechazó el borrador anterior. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS), aplicando estos cambios y manteniendo todas las reglas anteriores:\\n${cambios.map((x) => '- ' + x).join('\\n')}\\n\\nBorrador anterior:\\n<datos>\\nTITULO: ${previo.titulo}\\n\\n${previo.texto}\\n</datos>` : '');\nreturn [{ json: { hay_tema: true, categoria, tema_id: t.id, tema: t.tema, productos: prods, publicados: titulos, prompt, version_prompt: reescribe ? version + '+revision' : version, reescritura: reescribe } }];"
       },
       "id": "f1000000-0000-4000-8000-000000000011",
       "name": "Elegir tema a redactar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2700,
+        3000,
         0
       ]
     },
@@ -256,7 +262,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3000,
+        3300,
         0
       ]
     },
@@ -276,7 +282,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3300,
+        3600,
         -200
       ],
       "retryOnFail": true,
@@ -291,7 +297,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6600,
+        6900,
         -200
       ]
     },
@@ -323,7 +329,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        6900,
+        7200,
         -200
       ]
     },
@@ -352,7 +358,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        7200,
+        7500,
         -200
       ]
     },
@@ -384,7 +390,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        7500,
+        7800,
         -200
       ]
     },
@@ -395,13 +401,13 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        3300,
+        3600,
         200
       ]
     },
     {
       "parameters": {
-        "content": "**[Agente] Redacción**\nObjetivo: escribir el borrador de un tema propuesto. Disparadores: llamada desde el ciclo semanal (categoria, tema_id) o manual (usa 'ojos'). Salida: fila en borradores (borrador o descartado_auto) y estado del tema actualizado. LLM local qwen2.5:7b. Datos simulados.",
+        "content": "**[Agente] Redacción**\nObjetivo: escribir el borrador de un tema propuesto. Disparadores: llamada desde el ciclo semanal (categoria, tema_id) o manual (usa 'ojos'). Salida: fila en borradores (borrador o descartado_auto) y estado del tema actualizado. LLM local qwen2.5:7b. Datos simulados. Si recibe cambios_pedidos (y tema_id), reescribe el borrador ya guardado de ese tema aplicando esos cambios.",
         "height": 140,
         "width": 1400,
         "color": 4
@@ -424,7 +430,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3600,
+        3900,
         -200
       ]
     },
@@ -458,7 +464,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3900,
+        4200,
         -200
       ]
     },
@@ -471,7 +477,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4200,
+        4500,
         0
       ]
     },
@@ -491,7 +497,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4500,
+        4800,
         0
       ],
       "retryOnFail": true,
@@ -506,7 +512,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4800,
+        5100,
         0
       ]
     },
@@ -540,7 +546,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5100,
+        5400,
         0
       ]
     },
@@ -574,7 +580,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5400,
+        5700,
         -200
       ]
     },
@@ -587,7 +593,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5700,
+        6000,
         0
       ]
     },
@@ -607,7 +613,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6000,
+        6300,
         0
       ],
       "retryOnFail": true,
@@ -622,7 +628,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6300,
+        6600,
         0
       ]
     },
@@ -753,7 +759,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        5400,
+        5700,
         200
       ]
     },
@@ -781,7 +787,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        5700,
+        6000,
         200
       ],
       "retryOnFail": true,
@@ -797,7 +803,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        6000,
+        6300,
         200
       ]
     },
@@ -813,9 +819,34 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3600,
+        3900,
         -440
       ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "id": "318618b8-eb3a-5267-b1aa-f1e10bf40684",
+      "name": "Leer borradores",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2700,
+        0
+      ],
+      "executeOnce": true
     }
   ],
   "connections": {
@@ -922,7 +953,7 @@
       "main": [
         [
           {
-            "node": "Elegir tema a redactar",
+            "node": "Leer borradores",
             "type": "main",
             "index": 0
           }
@@ -1149,6 +1180,17 @@
         [
           {
             "node": "Detener Redacción con error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer borradores": {
+      "main": [
+        [
+          {
+            "node": "Elegir tema a redactar",
             "type": "main",
             "index": 0
           }
