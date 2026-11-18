@@ -1,4 +1,7 @@
-"""Reglas de Revisión: fuente editable en config/reglas.json y archivo generado prompts/prohibidas.md."""
+"""Reglas de Revisión: fuente editable en config/reglas.json y archivo generado prompts/prohibidas.md.
+
+reglas.json: {"palabras": [{texto, variantes, motivo}], "avanzado": [{motivo, patron}]}.
+El motivo no se muestra en el panel: es la etiqueta que aparece en los rechazos."""
 
 from __future__ import annotations
 
@@ -6,6 +9,7 @@ import json
 import os
 import re
 import shutil
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -34,27 +38,28 @@ def ruta_backups() -> Path:
     return Path(os.environ.get("DATA_DIR", "data")) / "backups"
 
 
-def leer(ruta: Path | None = None) -> list[dict]:
+MOTIVO_NUEVO = "Palabra prohibida"
+
+
+def leer(ruta: Path | None = None) -> dict:
     datos = json.loads((ruta or ruta_json()).read_text(encoding="utf-8"))
-    return [
-        {
-            "nombre": t["nombre"],
-            "explicacion": t.get("explicacion", ""),
-            "palabras": list(t.get("palabras", [])),
-            "avanzado": list(t.get("avanzado", [])),
-        }
-        for t in datos["temas"]
-    ]
+    return {
+        "palabras": [
+            {"texto": p["texto"], "variantes": bool(p.get("variantes")), "motivo": p.get("motivo") or MOTIVO_NUEVO}
+            for p in datos["palabras"]
+        ],
+        "avanzado": [{"motivo": a["motivo"], "patron": a["patron"]} for a in datos.get("avanzado", [])],
+    }
 
 
 def _escapar(ch: str) -> str:
     return "\\" + ch if ch in "\\^$.*+?()[]{}|/" else ch
 
 
-def palabra_a_regex(palabra: str) -> str:
-    """Convierte una palabra o frase en regex: tolera tildes y mayúsculas; '*' final cubre variantes."""
+def palabra_a_regex(palabra: str, variantes: bool = False) -> str:
+    """Convierte una palabra o frase en regex: tolera tildes y mayúsculas; con variantes cubre sus terminaciones."""
     p = palabra.strip()
-    comodin = p.endswith("*")
+    comodin = variantes or p.endswith("*")
     p = p.rstrip("*")
     partes: list[str] = []
     for ch in p.lower():
@@ -68,43 +73,52 @@ def palabra_a_regex(palabra: str) -> str:
     return "".join(partes) + (r"\w*" if comodin else "")
 
 
-def validar(temas: list[dict]) -> None:
-    if not temas:
-        raise ReglaInvalida("Tiene que haber al menos un tema.")
-    vistos: set[str] = set()
-    for t in temas:
-        nombre = t["nombre"].strip()
-        if not nombre:
-            raise ReglaInvalida("Todos los temas necesitan un nombre.")
-        if "|" in nombre or "\n" in nombre:
-            raise ReglaInvalida(f"El nombre «{nombre}» no puede tener '|' ni saltos de línea.")
-        if nombre.lower() in vistos:
-            raise ReglaInvalida(f"Hay dos temas con el nombre «{nombre}».")
-        vistos.add(nombre.lower())
-        for p in t["palabras"]:
-            if not p.strip().rstrip("*").strip():
-                raise ReglaInvalida(f"«{nombre}»: hay una palabra vacía.")
-            if "\n" in p or len(p) > 80:
-                raise ReglaInvalida(f"«{nombre}»: «{p[:30]}» es demasiado larga o tiene saltos de línea.")
-        for a in t["avanzado"]:
-            if not a.strip().lstrip("~").strip() or "\n" in a:
-                raise ReglaInvalida(f"«{nombre}»: hay una regla avanzada vacía o con saltos de línea.")
-        if not t["palabras"] and not t["avanzado"]:
-            raise ReglaInvalida(f"«{nombre}» no tiene palabras ni reglas avanzadas.")
+def clave(texto: str) -> str:
+    """Forma comparable de una palabra: minúsculas, sin tildes ni espacios repetidos."""
+    base = unicodedata.normalize("NFD", texto.strip().rstrip("*").lower())
+    return " ".join("".join(c for c in base if unicodedata.category(c) != "Mn").split())
 
 
-def compilar(temas: list[dict]) -> list[dict[str, str]]:
-    """Lista plana de reglas {tema, patron} en el formato que lee Revisión."""
+def validar(palabras: list[dict], avanzado: list[dict]) -> None:
+    if not palabras and not avanzado:
+        raise ReglaInvalida("Tiene que haber al menos una palabra.")
+    vistas: set[str] = set()
+    for p in palabras:
+        texto = p["texto"].strip()
+        if not texto.rstrip("*").strip():
+            raise ReglaInvalida("Hay una palabra vacía.")
+        if "\n" in texto or len(texto) > 80:
+            raise ReglaInvalida(f"«{texto[:30]}» es demasiado larga o tiene saltos de línea.")
+        k = clave(texto)
+        if k in vistas:
+            raise ReglaInvalida(f"«{texto}» está repetida.")
+        vistas.add(k)
+        motivo = p.get("motivo", "")
+        if "|" in motivo or "\n" in motivo:
+            raise ReglaInvalida(f"El motivo «{motivo[:30]}» no puede tener '|' ni saltos de línea.")
+    for a in avanzado:
+        if not a["patron"].strip().lstrip("~").strip() or "\n" in a["patron"]:
+            raise ReglaInvalida("Hay una regla avanzada vacía o con saltos de línea.")
+        if not a["motivo"].strip() or "|" in a["motivo"] or "\n" in a["motivo"]:
+            raise ReglaInvalida("Hay una regla avanzada con motivo inválido.")
+
+
+def compilar(palabras: list[dict], avanzado: list[dict]) -> list[dict[str, str]]:
+    """Lista plana de reglas {tema, patron} en el formato que lee Revisión, agrupadas por motivo."""
+    orden: list[str] = []
+    for m in [(p.get("motivo") or MOTIVO_NUEVO).strip() for p in palabras] + [a["motivo"].strip() for a in avanzado]:
+        if m not in orden:
+            orden.append(m)
     reglas = []
-    for t in temas:
-        nombre = t["nombre"].strip()
-        simbolos = [p for p in t["palabras"] if not any(c.isalnum() for c in p)]
-        letras = [p for p in t["palabras"] if p not in simbolos]
+    for motivo in orden:
+        propias = [p for p in palabras if (p.get("motivo") or MOTIVO_NUEVO).strip() == motivo]
+        letras = [p for p in propias if any(c.isalnum() for c in p["texto"])]
+        simbolos = [p for p in propias if p not in letras]
         if letras:
-            reglas.append({"tema": nombre, "patron": "|".join(palabra_a_regex(p) for p in letras)})
+            reglas.append({"tema": motivo, "patron": "|".join(palabra_a_regex(p["texto"], p["variantes"]) for p in letras)})
         if simbolos:
-            reglas.append({"tema": nombre, "patron": "~" + "|".join(palabra_a_regex(p) for p in simbolos)})
-        reglas.extend({"tema": nombre, "patron": a.strip()} for a in t["avanzado"])
+            reglas.append({"tema": motivo, "patron": "~" + "|".join(palabra_a_regex(p["texto"], p["variantes"]) for p in simbolos)})
+        reglas.extend({"tema": motivo, "patron": a["patron"].strip()} for a in avanzado if a["motivo"].strip() == motivo)
     return reglas
 
 
@@ -114,25 +128,27 @@ def _escribir(ruta: Path, texto: str) -> None:
     tmp.replace(ruta)
 
 
-def guardar(temas: list[dict]) -> str:
-    """Valida, respalda lo actual y escribe reglas.json y prohibidas.md. Devuelve la marca del backup."""
-    validar(temas)
-    temas = [
+def guardar(palabras: list[dict], avanzado: list[dict] | None = None) -> str:
+    """Valida, respalda lo actual y escribe reglas.json y prohibidas.md. Sin `avanzado` conserva las reglas avanzadas actuales."""
+    if avanzado is None:
+        avanzado = leer()["avanzado"] if ruta_json().exists() else []
+    validar(palabras, avanzado)
+    palabras = [
         {
-            "nombre": t["nombre"].strip(),
-            "explicacion": t.get("explicacion", "").strip(),
-            "palabras": [p.strip() for p in t["palabras"]],
-            "avanzado": [a.strip() for a in t["avanzado"]],
+            "texto": p["texto"].strip().rstrip("*").strip(),
+            "variantes": bool(p.get("variantes")) or p["texto"].strip().endswith("*"),
+            "motivo": (p.get("motivo") or MOTIVO_NUEVO).strip(),
         }
-        for t in temas
+        for p in palabras
     ]
+    avanzado = [{"motivo": a["motivo"].strip(), "patron": a["patron"].strip()} for a in avanzado]
     marca = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     backups = ruta_backups()
     backups.mkdir(parents=True, exist_ok=True)
     for ruta, prefijo in ((ruta_json(), "reglas"), (ruta_prohibidas(), "prohibidas")):
         if ruta.exists():
             shutil.copy2(ruta, backups / f"{prefijo}-{marca}{ruta.suffix}")
-    _escribir(ruta_json(), json.dumps({"temas": temas}, ensure_ascii=False, indent=2) + "\n")
-    lineas = "".join(f"{r['tema']} | {r['patron']}\n" for r in compilar(temas))
+    _escribir(ruta_json(), json.dumps({"palabras": palabras, "avanzado": avanzado}, ensure_ascii=False, indent=2) + "\n")
+    lineas = "".join(f"{r['tema']} | {r['patron']}\n" for r in compilar(palabras, avanzado))
     _escribir(ruta_prohibidas(), CABECERA + lineas)
     return marca
