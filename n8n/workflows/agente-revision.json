@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "**[Agente] Revisión**\nObjetivo: revisar el borrador de un tema (reglas fijas y segunda lectura del LLM local). Disparadores: llamada desde el ciclo semanal (categoria, tema_id) o manual (usa 'ojos'). Salida: borrador en revisado_auto o descartado_auto, con comentario y motivo. Datos simulados.",
+        "content": "**[Agente] Revisión**\nObjetivo: revisar el borrador de un tema (reglas fijas y segunda lectura del LLM local). Disparadores: llamada desde el ciclo semanal (categoria, tema_id) o manual (usa 'ojos'). Salida: {aprobado, motivos[], cambios_pedidos[], tema_id, estado}; el borrador queda en revisado_auto o descartado_auto y se registra el evento. Datos simulados.",
         "height": 140,
         "width": 1400,
         "color": 4
@@ -80,6 +80,12 @@
               "name": "ejecucion_padre_id",
               "value": "={{ $json.ejecucion_padre_id || '' }}",
               "type": "string"
+            },
+            {
+              "id": "c217abf6-81ec-5899-ba1d-8c131bef051c",
+              "name": "intento",
+              "value": "={{ $json.intento || 1 }}",
+              "type": "number"
             }
           ]
         },
@@ -202,7 +208,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const { categoria, tema_id } = $('Fijar categoría').first().json;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst pendientes = borradores\n  .filter((b) => b.categoria === categoria && b.estado === 'borrador' && (!tema_id || b.tema_id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_borrador: false, categoria } }];\nconst b = pendientes[0];\nconst nombres = productos.filter((p) => p.categoria === categoria).map((p) => p.nombre);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{titulo}}', b.titulo)\n  .replaceAll('{{texto}}', b.texto);\nreturn [{ json: { hay_borrador: true, categoria, id: b.id, titulo: b.titulo, texto: String(b.texto), productos: nombres, prompt, version_prompt: version } }];"
+        "jsCode": "const { categoria, tema_id } = $('Fijar categoría').first().json;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst pendientes = borradores\n  .filter((b) => b.categoria === categoria && b.estado === 'borrador' && (!tema_id || b.tema_id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_borrador: false, categoria } }];\nconst b = pendientes[0];\nconst nombres = productos.filter((p) => p.categoria === categoria).map((p) => p.nombre);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{titulo}}', b.titulo)\n  .replaceAll('{{texto}}', b.texto);\nreturn [{ json: { hay_borrador: true, categoria, id: b.id, tema_id: b.tema_id, titulo: b.titulo, texto: String(b.texto), productos: nombres, prompt, version_prompt: version } }];"
       },
       "id": "f2000000-0000-4000-8000-000000000011",
       "name": "Elegir borrador a revisar",
@@ -248,15 +254,35 @@
       ]
     },
     {
-      "parameters": {},
-      "id": "f2000000-0000-4000-8000-000000000013",
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "0920a7a6-575d-56e2-8dde-991ba80ac76d",
       "name": "Registrar sin borrador por revisar",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        3000,
+        3300,
         200
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -657,6 +683,12 @@
               "name": "entidad_id",
               "value": "={{ $('Elegir borrador a revisar').first().json.id }}",
               "type": "string"
+            },
+            {
+              "id": "2c9502a6-a93d-5a2e-bc62-38901adc6a80",
+              "name": "intento",
+              "value": "={{ $('Fijar categoría').first().json.intento }}",
+              "type": "number"
             }
           ]
         },
@@ -713,6 +745,265 @@
       "position": [
         6000,
         0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2db42e02-226f-5ec1-b130-4192df2ff2ea",
+              "name": "flujo",
+              "value": "[Agente] Revisión",
+              "type": "string"
+            },
+            {
+              "id": "def4b5e2-13c1-5bb3-a304-12c8908d9bb0",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "dd141cd0-f5ff-5ab0-89ca-4edb5a0739ec",
+              "name": "agente",
+              "value": "revision",
+              "type": "string"
+            },
+            {
+              "id": "5c614890-18e1-5865-9aa9-b2fa7819bdd6",
+              "name": "ejecucion_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "5ef01681-d64c-5715-bb64-3e0048671a13",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $('Fijar categoría').first().json.ejecucion_padre_id }}",
+              "type": "string"
+            },
+            {
+              "id": "316feece-8571-5918-aff7-14b35b520e94",
+              "name": "inicio",
+              "value": "={{ $('Fijar categoría').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "b444ed40-66ab-58b0-bae9-44fc2dd47439",
+              "name": "categoria",
+              "value": "={{ $('Fijar categoría').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "2b36b3a1-d32c-5d2f-9b36-6380ffec4262",
+              "name": "intento",
+              "value": "={{ $('Fijar categoría').first().json.intento }}",
+              "type": "number"
+            },
+            {
+              "id": "b3b16c4d-142a-5ad1-ba6a-f51bb085cc36",
+              "name": "entidad_id",
+              "value": "={{ $('Aplicar reglas fijas').first().json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "57f694a1-8dad-5318-949e-859128977cfb",
+              "name": "resultado",
+              "value": "={{ $json.estado === 'revisado_auto' ? 'ok' : 'rechazado' }}",
+              "type": "string"
+            },
+            {
+              "id": "938e65ff-c866-5525-904c-1e110c2c843a",
+              "name": "motivo",
+              "value": "={{ $json.motivo_descarte === '-' ? '' : $json.motivo_descarte }}",
+              "type": "string"
+            },
+            {
+              "id": "693364fe-a022-56cd-9848-5b054352bfc6",
+              "name": "proveedor",
+              "value": "local",
+              "type": "string"
+            },
+            {
+              "id": "ced19028-eae9-53b8-9af4-91c07258b281",
+              "name": "modelo",
+              "value": "={{ $('Validar esquema').isExecuted ? ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.modelo : 'reglas_fijas' }}",
+              "type": "string"
+            },
+            {
+              "id": "94ff1bee-3917-513f-961f-b9eeb8310058",
+              "name": "version_prompt",
+              "value": "={{ $('Elegir borrador a revisar').first().json.version_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "824b238f-c805-5d3a-8e6a-aa2e383054fb",
+              "name": "llm_llamadas",
+              "value": "={{ $('Validar esquema').isExecuted ? ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.llm_llamadas : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "6c513fb2-44ba-555c-b64f-04e82abccf94",
+              "name": "tokens_entrada",
+              "value": "={{ $('Validar esquema').isExecuted ? ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.tokens_entrada : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "6d23ac46-e577-57de-bf1d-70cb19230cd0",
+              "name": "tokens_salida",
+              "value": "={{ $('Validar esquema').isExecuted ? ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.tokens_salida : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "f9e487e6-ad8c-5f4e-aa58-46ad7a1d3164",
+              "name": "duracion_llm_s",
+              "value": "={{ $('Validar esquema').isExecuted ? ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.duracion_llm_s : 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f92140d1-2ed2-58a9-9dc4-2bbbde0a44c9",
+      "name": "Armar evento de Revisión",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6000,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "6ef992cb-e572-54de-8fbf-691077c5df04",
+      "name": "Registrar evento de Revisión",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        6300,
+        -200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const g = $('Guardar revisión (upsert)').first().json;\nconst c = $('Aplicar reglas fijas').first().json;\nconst aprobado = g.estado === 'revisado_auto';\nlet motivos = [];\nlet cambios = [];\nif (!aprobado) {\n  if (!c.reglas_ok) {\n    motivos = [c.motivo_reglas];\n    cambios = [`Corrige este problema detectado por las reglas fijas: ${c.motivo_reglas}`];\n  } else {\n    const p = ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.propuesta;\n    motivos = p.motivos;\n    cambios = p.cambios_pedidos;\n  }\n}\nreturn [{ json: { hay_borrador: true, id: g.id, tema_id: c.tema_id, categoria: c.categoria, aprobado, estado: g.estado, motivos, cambios_pedidos: cambios, comentario_revision: g.comentario_revision } }];"
+      },
+      "id": "4f43d2f9-390b-5cc8-8747-b1057bc564f7",
+      "name": "Devolver resultado de la revisión",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6600,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d26bddf-e1a5-5c30-88e8-95e683159695",
+              "name": "flujo",
+              "value": "[Agente] Revisión",
+              "type": "string"
+            },
+            {
+              "id": "1fa41964-0172-55c6-8721-018b995eb748",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "bbbe5b0a-cc0d-5cd8-a85e-4e8dbefc31f3",
+              "name": "agente",
+              "value": "revision",
+              "type": "string"
+            },
+            {
+              "id": "f0852bf0-3cc2-5934-a2ae-43aada1ea188",
+              "name": "ejecucion_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "ec684ca3-f31d-5dfa-b00b-d5f0e9632803",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $('Fijar categoría').first().json.ejecucion_padre_id }}",
+              "type": "string"
+            },
+            {
+              "id": "9d0e1484-4d25-50c7-b5eb-af9ff15c11f8",
+              "name": "inicio",
+              "value": "={{ $('Fijar categoría').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "c54afd10-8fa3-5786-9501-f05bbdc1ce4d",
+              "name": "categoria",
+              "value": "={{ $('Fijar categoría').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "86320dbb-48a0-5f9b-a679-ae603a93ebe6",
+              "name": "intento",
+              "value": "={{ $('Fijar categoría').first().json.intento }}",
+              "type": "number"
+            },
+            {
+              "id": "07efbc5d-996f-5904-b390-c4015ea5a122",
+              "name": "resultado",
+              "value": "sin_datos",
+              "type": "string"
+            },
+            {
+              "id": "6c4dda01-28c8-54de-a68b-7710efde619d",
+              "name": "motivo",
+              "value": "no hay borrador pendiente de revisión",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c1d600b-6e76-5eea-9a94-98b4b6a88ed8",
+      "name": "Armar evento sin borrador por revisar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3000,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Fijar categoría').first().json;\nreturn [{ json: { hay_borrador: false, categoria: f.categoria, aprobado: false, cambios_pedidos: [] } }];"
+      },
+      "id": "34a546c9-3e3c-59b0-98b9-ff40a51914e6",
+      "name": "Devolver resultado sin borrador",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        200
       ]
     }
   ],
@@ -882,7 +1173,7 @@
         ],
         [
           {
-            "node": "Registrar sin borrador por revisar",
+            "node": "Armar evento sin borrador por revisar",
             "type": "main",
             "index": 0
           }
@@ -1003,6 +1294,61 @@
         [
           {
             "node": "Detener Revisión con error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar revisión (upsert)": {
+      "main": [
+        [
+          {
+            "node": "Armar evento de Revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento de Revisión": {
+      "main": [
+        [
+          {
+            "node": "Registrar evento de Revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar evento de Revisión": {
+      "main": [
+        [
+          {
+            "node": "Devolver resultado de la revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento sin borrador por revisar": {
+      "main": [
+        [
+          {
+            "node": "Registrar sin borrador por revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar sin borrador por revisar": {
+      "main": [
+        [
+          {
+            "node": "Devolver resultado sin borrador",
             "type": "main",
             "index": 0
           }
