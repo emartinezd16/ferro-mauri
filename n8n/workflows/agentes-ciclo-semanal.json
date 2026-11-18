@@ -34,7 +34,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cats = ['ojos', 'colesterol', 'cabello', 'efp'];\nconst turno = $now.weekNumber * 2 + ($now.weekday >= 4 ? 1 : 0);\nconst categoria = $json.categoria || cats[turno % cats.length];\nreturn [{ json: { categoria, inicio: $now.toISO(), ciclo_id: $execution.id } }];"
+        "jsCode": "const cats = ['ojos', 'colesterol', 'cabello'];\nconst turno = $now.weekNumber * 2 + ($now.weekday >= 4 ? 1 : 0);\nconst categoria = $json.categoria || cats[turno % cats.length];\nreturn [{ json: { categoria, inicio: $now.toISO(), ciclo_id: $execution.id } }];"
       },
       "id": "b492dc2c-f69c-4eed-83ee-161276b819d3",
       "name": "Elegir categoría de hoy",
@@ -141,7 +141,8 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "={{ $json.categoria }}",
-            "tema_id": "={{ $json.id }}"
+            "tema_id": "={{ $json.id }}",
+            "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -157,6 +158,15 @@
             {
               "id": "tema_id",
               "displayName": "tema_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ejecucion_padre_id",
+              "displayName": "ejecucion_padre_id",
               "required": false,
               "defaultMatch": false,
               "display": true,

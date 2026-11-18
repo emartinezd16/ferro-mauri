@@ -13,6 +13,10 @@
             {
               "name": "tema_id",
               "type": "string"
+            },
+            {
+              "name": "ejecucion_padre_id",
+              "type": "string"
             }
           ]
         }
@@ -51,6 +55,18 @@
               "id": "f1000000-0000-4000-8000-000000000101",
               "name": "tema_id",
               "value": "={{ $json.tema_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "c82cba6c-4e70-5d20-a9ef-b0cc13b505cc",
+              "name": "inicio",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "fd862f17-f787-5d1e-9a5d-d3569ab4fbb4",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $json.ejecucion_padre_id || '' }}",
               "type": "string"
             }
           ]
@@ -250,7 +266,7 @@
         "url": "http://host.docker.internal:11434/api/chat",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, options: { temperature: 0.4, num_ctx: 4096, num_predict: 2048 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'gemma3:12b', stream: false, options: { temperature: 0.4, num_ctx: 4096, num_predict: 2048 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 600000
         }
@@ -268,14 +284,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();\nconst c = $('Elegir tema a redactar').first().json;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nconst AVISO = '\\n\\n*Este contenido es informativo y no sustituye la consulta con un profesional sanitario.*';\nconst texto = String($json.message.content || '').trim();\nconst mTitulo = texto.match(/^TITULO:\\s*(.+)$/m);\nconst mProd = texto.match(/^PRODUCTOS:\\s*(.+)$/m);\nlet motivo = mTitulo ? '' : 'falta la línea TITULO';\nconst titulo = mTitulo ? mTitulo[1].replace(/[*\"]/g, '').trim() : '';\nlet cuerpo = texto.replace(/^TITULO:.*$/m, '').replace(/^PRODUCTOS:.*$/m, '').trim();\nconst citadosTexto = mProd ? mProd[1] : '';\nconst b = { productos_citados: /^ninguno\\.?$/i.test(citadosTexto.trim()) ? [] : citadosTexto.split(';').map((x) => x.trim()).filter(Boolean) };\nif (!motivo && (titulo.length < 10 || titulo.length > 120)) motivo = 'título fuera de rango';\nif (!motivo && (cuerpo.length < 1500 || cuerpo.length > 8000)) motivo = `largo del cuerpo fuera de rango (${cuerpo.length} caracteres)`;\nif (!motivo && /\\b(cura|curar|curan|curará|garantiza\\w*|milagro\\w*)\\b/i.test(titulo + ' ' + cuerpo)) motivo = 'término prohibido';\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === titulo.toLowerCase())) motivo = 'título repetido';\nif (!motivo) {\n  const validos = c.productos.map(norm);\n  const citados = Array.isArray(b.productos_citados) ? b.productos_citados : [];\n  const raro = citados.find((p) => !validos.some((v) => v === norm(p) || v.includes(norm(p)) || norm(p).includes(v)));\n  if (raro) motivo = `cita un producto que no existe o sin stock (${raro})`;\n}\nif (!motivo && !/no sustituye/i.test(cuerpo)) cuerpo += AVISO;\nreturn [{ json: {\n  id: `borrador-${c.tema_id}`, tema_id: c.tema_id, fecha, categoria: c.categoria, titulo,\n  texto: cuerpo, estado: motivo ? 'descartado_auto' : 'borrador',\n  version_prompt: c.version_prompt, motivo_descarte: motivo } }];"
+        "jsCode": "const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();\nconst c = $('Elegir tema a redactar').first().json;\nconst b = $json.borrador;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nconst AVISO = '\\n\\n*Este contenido es informativo y no sustituye la consulta con un profesional sanitario.*';\nconst titulo = b.titulo;\nlet cuerpo = b.cuerpo_md;\nlet motivo = '';\nif (/\\b(cura|curar|curan|curará|garantiza\\w*|milagro\\w*)\\b/i.test(titulo + ' ' + cuerpo)) motivo = 'término prohibido';\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === titulo.toLowerCase())) motivo = 'título repetido';\nif (!motivo) {\n  const validos = c.productos.map(norm);\n  const raro = b.productos.find((p) => !validos.some((v) => v === norm(p) || v.includes(norm(p)) || norm(p).includes(v)));\n  if (raro) motivo = `cita un producto que no existe o sin stock (${raro})`;\n}\nif (!motivo && !/no sustituye/i.test(cuerpo)) cuerpo += AVISO;\nreturn [{ json: {\n  id: `borrador-${c.tema_id}`, tema_id: c.tema_id, fecha, categoria: c.categoria, titulo,\n  meta_descripcion: b.meta_descripcion, texto: cuerpo, estado: motivo ? 'descartado_auto' : 'borrador',\n  version_prompt: c.version_prompt, motivo_descarte: motivo } }];\n"
       },
       "id": "f1000000-0000-4000-8000-000000000014",
       "name": "Validar borrador",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3600,
+        6600,
         -200
       ]
     },
@@ -307,7 +323,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3900,
+        6900,
         -200
       ]
     },
@@ -336,7 +352,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4200,
+        7200,
         -200
       ]
     },
@@ -368,7 +384,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        4500,
+        7500,
         -200
       ]
     },
@@ -396,6 +412,408 @@
       "typeVersion": 1,
       "position": [
         0,
+        -440
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const llm = $json;\nconst previo = { llm_llamadas: 0, tokens_entrada: 0, tokens_salida: 0, duracion_llm_s: 0 };\n\nconst texto = String((llm.message && llm.message.content) || '').trim();\nconst errores = [];\nconst mTitulo = texto.match(/^TITULO:[ \\t]*(.+)$/m);\nconst mMeta = texto.match(/^META:[ \\t]*(.+)$/m);\nconst mProd = texto.match(/^PRODUCTOS:[ \\t]*(.+)$/m);\nconst iC = texto.search(/^CUERPO:/m);\nconst iP = texto.search(/^PRODUCTOS:/m);\nconst cuerpo = iC >= 0 ? texto.slice(iC, iP > iC ? iP : texto.length).replace(/^CUERPO:\\s*/, '').trim() : '';\nconst titulo = mTitulo ? mTitulo[1].replace(/[*\"]/g, '').trim() : '';\nconst meta = mMeta ? mMeta[1].replace(/[\"]/g, '').trim() : '';\nconst avisos = [];\nconst meta_ok = meta.length >= 120 && meta.length <= 155;\nconst citados = mProd ? mProd[1].trim() : '';\nconst productos = !mProd || /^ninguno\\.?$/i.test(citados) ? [] : citados.split(';').map((x) => x.trim()).filter(Boolean);\nconst palabras = cuerpo.replace(/[#*_>`|-]/g, ' ').split(/\\s+/).filter(Boolean).length;\nif (!mTitulo) errores.push('falta la línea TITULO:');\nelse if (titulo.length < 10 || titulo.length > 70) errores.push(`el título tiene ${titulo.length} caracteres y debe tener entre 10 y 70`);\nif (!mMeta) errores.push('falta la línea META:');\nif (!cuerpo) errores.push('falta la línea CUERPO: con el texto debajo');\nelse {\n  if (palabras < 550) errores.push(`faltan ${700 - palabras} palabras (el cuerpo tiene ${palabras}; objetivo 700, mínimo 550)`);\n  else if (palabras > 900) errores.push(`sobran ${palabras - 700} palabras (el cuerpo tiene ${palabras}; objetivo 700, máximo 900)`);\n  if ((cuerpo.match(/^##\\s+\\S/gm) || []).length < 3) errores.push('el cuerpo debe tener al menos 3 secciones con subtítulo ##');\n}\nif (!mProd) errores.push('falta la línea PRODUCTOS:');\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  avisos,\n  meta_ok,\n  borrador: { titulo, meta_descripcion: meta, cuerpo_md: cuerpo, productos },\n  intento_llm: 1,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'gemma3:12b',\n} }];\n"
+      },
+      "id": "e7e8a437-831e-5702-a2ab-c1c5c1d33512",
+      "name": "Validar esquema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "935cbbd4-b868-5466-8069-d5ad6c416fff",
+              "leftValue": "={{ $json.schema_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "84c2d887-35ed-559d-9937-a101b80d04a2",
+      "name": "¿Cumple el esquema?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3900,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $json;\nconst base = $('Elegir tema a redactar').first().json;\nconst prompt = base.prompt + '\\n\\nTu borrador anterior no cumplió el formato: ' + v.errores.join('; ') + '. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS).';\nreturn [{ json: { prompt, acumulado: { llm_llamadas: v.llm_llamadas, tokens_entrada: v.tokens_entrada, tokens_salida: v.tokens_salida, duracion_llm_s: v.duracion_llm_s }, errores_previos: v.errores } }];\n"
+      },
+      "id": "2b35e3e6-3f86-5f13-8ba3-716f9514af16",
+      "name": "Armar reintento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gemma3:12b', stream: false, options: { temperature: 0.4, num_ctx: 4096, num_predict: 2048 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "1cb6a699-d8af-5869-ac85-e5bdb8c5b9d4",
+      "name": "Pedir borrador al LLM (reintento)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4500,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const llm = $json;\nconst previo = $('Armar reintento').first().json.acumulado;\n\nconst texto = String((llm.message && llm.message.content) || '').trim();\nconst errores = [];\nconst mTitulo = texto.match(/^TITULO:[ \\t]*(.+)$/m);\nconst mMeta = texto.match(/^META:[ \\t]*(.+)$/m);\nconst mProd = texto.match(/^PRODUCTOS:[ \\t]*(.+)$/m);\nconst iC = texto.search(/^CUERPO:/m);\nconst iP = texto.search(/^PRODUCTOS:/m);\nconst cuerpo = iC >= 0 ? texto.slice(iC, iP > iC ? iP : texto.length).replace(/^CUERPO:\\s*/, '').trim() : '';\nconst titulo = mTitulo ? mTitulo[1].replace(/[*\"]/g, '').trim() : '';\nconst meta = mMeta ? mMeta[1].replace(/[\"]/g, '').trim() : '';\nconst avisos = [];\nconst meta_ok = meta.length >= 120 && meta.length <= 155;\nconst citados = mProd ? mProd[1].trim() : '';\nconst productos = !mProd || /^ninguno\\.?$/i.test(citados) ? [] : citados.split(';').map((x) => x.trim()).filter(Boolean);\nconst palabras = cuerpo.replace(/[#*_>`|-]/g, ' ').split(/\\s+/).filter(Boolean).length;\nif (!mTitulo) errores.push('falta la línea TITULO:');\nelse if (titulo.length < 10 || titulo.length > 70) errores.push(`el título tiene ${titulo.length} caracteres y debe tener entre 10 y 70`);\nif (!mMeta) errores.push('falta la línea META:');\nif (!cuerpo) errores.push('falta la línea CUERPO: con el texto debajo');\nelse {\n  if (palabras < 550) errores.push(`faltan ${700 - palabras} palabras (el cuerpo tiene ${palabras}; objetivo 700, mínimo 550)`);\n  else if (palabras > 900) errores.push(`sobran ${palabras - 700} palabras (el cuerpo tiene ${palabras}; objetivo 700, máximo 900)`);\n  if ((cuerpo.match(/^##\\s+\\S/gm) || []).length < 3) errores.push('el cuerpo debe tener al menos 3 secciones con subtítulo ##');\n}\nif (!mProd) errores.push('falta la línea PRODUCTOS:');\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  avisos,\n  meta_ok,\n  borrador: { titulo, meta_descripcion: meta, cuerpo_md: cuerpo, productos },\n  intento_llm: 2,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'gemma3:12b',\n} }];\n"
+      },
+      "id": "23d5ee32-41c3-5707-b9fb-a0b1a531fb8e",
+      "name": "Validar esquema (reintento)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "99520793-655d-5def-8a17-93d1a0b1b364",
+              "leftValue": "={{ $json.schema_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5d0f531f-5b3d-515e-8e85-6f7ca8086ecd",
+      "name": "¿Cumple el esquema tras reintentar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b7b1b5d0-5d58-55c1-912c-fd5ee342595a",
+              "leftValue": "={{ $json.meta_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dfb052dd-41f3-5ae7-bec5-f9ebbb3dd12d",
+      "name": "¿La META está en rango?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5400,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.borrador;\nconst prompt = 'Reescribe esta meta descripción de un artículo de una farmacia online en español de España, tuteando al lector y sin alarmismo. Debe ser UNA sola frase completa de entre 18 y 22 palabras. No uses comillas ni saltos de línea. Responde solo con la meta descripción.\\n\\nTítulo: ' + b.titulo + '\\nMeta actual (' + b.meta_descripcion.length + ' caracteres): ' + b.meta_descripcion;\nreturn [{ json: { prompt, previo: $json } }];\n"
+      },
+      "id": "2d159831-4470-5d49-a7f6-da839aba1284",
+      "name": "Armar pedido de META",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5700,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gemma3:12b', stream: false, options: { temperature: 0.2, num_ctx: 2048, num_predict: 120 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "37236c7d-db71-57d2-b4ab-cdd92e547da2",
+      "name": "Pedir META al LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6000,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Armar pedido de META').first().json.previo;\nconst avisos = [...(p.avisos || [])];\nconst nueva = String(($json.message && $json.message.content) || '').split('\\n')[0].replace(/[\"*]/g, '').trim();\nlet meta = nueva.length >= 90 ? nueva : p.borrador.meta_descripcion;\nconst reescrita = meta === nueva;\nif (meta.length > 155) {\n  const tramo = meta.slice(0, 155);\n  const fin = [...tramo.matchAll(/[.?!](?=\\s|$)/g)].pop();\n  if (fin && fin.index + 1 >= 70) meta = tramo.slice(0, fin.index + 1);\n  else { const corte = meta.slice(0, 152); meta = corte.slice(0, corte.lastIndexOf(' ')).replace(/[,;:.\\s]+$/, '') + '…'; }\n  avisos.push('META recortada a ' + meta.length + ' caracteres');\n} else if (reescrita) {\n  avisos.push('META reescrita por el modelo (' + meta.length + ' caracteres)');\n}\nif (meta.length < 120) avisos.push('META corta (' + meta.length + ' caracteres)');\nreturn [{ json: { ...p, borrador: { ...p.borrador, meta_descripcion: meta }, avisos, meta_ok: meta.length >= 120 && meta.length <= 155 } }];\n"
+      },
+      "id": "ce489795-b613-5567-bc40-1ee25533c533",
+      "name": "Ajustar META",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e4e4a983-fb78-54f3-aef2-92cf0a2b2d99",
+              "name": "flujo",
+              "value": "[Agente] Redacción",
+              "type": "string"
+            },
+            {
+              "id": "f570be47-6f96-5983-a86d-db5a5826eb71",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "1ca9600b-7f12-5a05-94c6-57c7987697fc",
+              "name": "agente",
+              "value": "redaccion",
+              "type": "string"
+            },
+            {
+              "id": "38208e9d-299f-5596-9a95-06174aef5d8c",
+              "name": "paso",
+              "value": "Validar esquema",
+              "type": "string"
+            },
+            {
+              "id": "c7e3d2df-3af9-5315-b937-2bfeacb6e0d6",
+              "name": "ejecucion_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "26863b9d-6249-587b-97c3-48b7119866b8",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $('Fijar categoría').first().json.ejecucion_padre_id }}",
+              "type": "string"
+            },
+            {
+              "id": "3c6ef746-561c-533c-b265-88399832033f",
+              "name": "inicio",
+              "value": "={{ $('Fijar categoría').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "d9322ae8-b2d8-53ba-8665-ecba5b009f29",
+              "name": "categoria",
+              "value": "={{ $('Fijar categoría').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "5b5d0aa5-a157-5ea8-aef0-ffabcac130ee",
+              "name": "resultado",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "6be17293-3ae6-5fce-9471-ed84d61d66ae",
+              "name": "motivo",
+              "value": "={{ 'la salida no cumple el esquema tras reintentar: ' + $json.errores.join('; ') }}",
+              "type": "string"
+            },
+            {
+              "id": "eac7286d-2a12-5347-b682-6d0048b327bf",
+              "name": "nodo_error",
+              "value": "Validar esquema (reintento)",
+              "type": "string"
+            },
+            {
+              "id": "8f6a4881-0afc-5068-892a-c794df5e2993",
+              "name": "proveedor",
+              "value": "local",
+              "type": "string"
+            },
+            {
+              "id": "cdec1e79-1770-5579-871c-82ec1daed896",
+              "name": "modelo",
+              "value": "={{ $json.modelo }}",
+              "type": "string"
+            },
+            {
+              "id": "04d1e231-f6a1-548d-adb9-607e243516dc",
+              "name": "version_prompt",
+              "value": "={{ $('Elegir tema a redactar').first().json.version_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "05de663e-4848-59e6-8f87-7e8b3a28b137",
+              "name": "llm_llamadas",
+              "value": "={{ $json.llm_llamadas }}",
+              "type": "number"
+            },
+            {
+              "id": "31a0c38c-a222-550a-a1c1-616ff60b7f2f",
+              "name": "tokens_entrada",
+              "value": "={{ $json.tokens_entrada }}",
+              "type": "number"
+            },
+            {
+              "id": "e41817d9-7634-50b4-98b9-aa48a1e0205e",
+              "name": "tokens_salida",
+              "value": "={{ $json.tokens_salida }}",
+              "type": "number"
+            },
+            {
+              "id": "b189606d-9798-5d41-bbc7-eba160fffa41",
+              "name": "duracion_llm_s",
+              "value": "={{ $json.duracion_llm_s }}",
+              "type": "number"
+            },
+            {
+              "id": "298f54ca-941d-58c8-a768-b59d61e467e0",
+              "name": "entidad_id",
+              "value": "={{ $('Elegir tema a redactar').first().json.tema_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ba35f81a-1a0f-5add-9fa0-e739f75b27ea",
+      "name": "Armar evento de error de Redacción",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5400,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "4cb3a58a-61ea-56f2-9fb1-a3cb61ae4f83",
+      "name": "Registrar error de Redacción",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        5700,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Redacción: la salida del modelo no cumple el esquema tras reintentar (ver el evento registrado)"
+      },
+      "id": "7eebfcf6-850b-5161-9a35-a8aef05ee340",
+      "name": "Detener Redacción con error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        6000,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**Validación del borrador.** Entra la salida del LLM; sale `{titulo, meta_descripcion, cuerpo_md, productos}` validado. Si no cumple (largo 550-900 palabras, secciones, META, PRODUCTOS) reintenta una vez con el faltante concreto; si vuelve a fallar registra `resultado=error` y corta. Si la META no mide 120-155 caracteres, se la pide de nuevo al modelo; si falla, se recorta por frase.",
+        "height": 140,
+        "width": 3000,
+        "color": 4
+      },
+      "id": "107d0a4d-d7ad-537e-abb7-dd775bac9ad7",
+      "name": "Nota: validación y reintento",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3600,
         -440
       ]
     }
@@ -526,7 +944,7 @@
       "main": [
         [
           {
-            "node": "Validar borrador",
+            "node": "Validar esquema",
             "type": "main",
             "index": 0
           }
@@ -578,6 +996,159 @@
         [
           {
             "node": "Registrar sin tema propuesto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar esquema": {
+      "main": [
+        [
+          {
+            "node": "¿Cumple el esquema?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cumple el esquema?": {
+      "main": [
+        [
+          {
+            "node": "¿La META está en rango?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Armar reintento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar reintento": {
+      "main": [
+        [
+          {
+            "node": "Pedir borrador al LLM (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir borrador al LLM (reintento)": {
+      "main": [
+        [
+          {
+            "node": "Validar esquema (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar esquema (reintento)": {
+      "main": [
+        [
+          {
+            "node": "¿Cumple el esquema tras reintentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cumple el esquema tras reintentar?": {
+      "main": [
+        [
+          {
+            "node": "¿La META está en rango?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Armar evento de error de Redacción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿La META está en rango?": {
+      "main": [
+        [
+          {
+            "node": "Validar borrador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Armar pedido de META",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar pedido de META": {
+      "main": [
+        [
+          {
+            "node": "Pedir META al LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir META al LLM": {
+      "main": [
+        [
+          {
+            "node": "Ajustar META",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajustar META": {
+      "main": [
+        [
+          {
+            "node": "Validar borrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento de error de Redacción": {
+      "main": [
+        [
+          {
+            "node": "Registrar error de Redacción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar error de Redacción": {
+      "main": [
+        [
+          {
+            "node": "Detener Redacción con error",
             "type": "main",
             "index": 0
           }

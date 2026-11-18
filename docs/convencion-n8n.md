@@ -110,7 +110,7 @@ Ciclo `[Agentes] Ciclo semanal` (`qnns5wTmfIF3l5Pi`):
 | Nodo | Subflujo | ID | Inputs |
 |---|---|---|---|
 | Ejecutar Research | `[Agente] Research` | `n3xN4IhAUwSgYEa6` | `categoria` = `{{ $json.categoria }}`, `ejecucion_padre_id` = `{{ $json.ciclo_id }}` |
-| Ejecutar Redacción | `[Agente] Redacción` | `Nql4qSVq3As4svb1` | `categoria` = `{{ $json.categoria }}`, `tema_id` = `{{ $json.id }}` |
+| Ejecutar Redacción | `[Agente] Redacción` | `Nql4qSVq3As4svb1` | `categoria` = `{{ $json.categoria }}`, `tema_id` = `{{ $json.id }}`, `ejecucion_padre_id` = `{{ $('Elegir categoría de hoy').first().json.ciclo_id }}` |
 | Registrar borrador generado | `[Sistema] Registrar evento` | `18Rp0OTOK412aaeT` | passthrough (sin mapeo) |
 | Registrar ciclo sin tema | `[Sistema] Registrar evento` | `18Rp0OTOK412aaeT` | passthrough (sin mapeo) |
 
