@@ -1,0 +1,120 @@
+{
+ "temas": [
+  {
+   "row_number": 3,
+   "id": "tema-2026-11-13-colesterol",
+   "fecha": "2026-11-13",
+   "categoria": "colesterol",
+   "tema": "Alimentación saludable para controlar el colesterol",
+   "consulta_base": "colesterol alto remedios",
+   "estado": "redactado",
+   "motivo": "",
+   "version_prompt": "research-v1"
+  },
+  {
+   "row_number": 4,
+   "id": "tema-2026-11-16-cabello",
+   "fecha": "2026-11-16",
+   "categoria": "cabello",
+   "tema": "¿Cómo elegir el champú anticaspa perfecto?",
+   "consulta_base": "champú anticaspa",
+   "estado": "redactado",
+   "motivo": "",
+   "version_prompt": "research-v1"
+  },
+  {
+   "row_number": 6,
+   "id": "tema-2026-11-17-ojos",
+   "fecha": "2026-11-17",
+   "categoria": "ojos",
+   "tema": "Gotas para ojos: ¿Cómo elegir la mejor?",
+   "consulta_base": "gotas para los ojos",
+   "estado": "redactado",
+   "motivo": "",
+   "version_prompt": "research-v2"
+  }
+ ],
+ "borradores": [
+  {
+   "row_number": "8",
+   "id": "borrador-tema-2026-11-18-colesterol",
+   "tema_id": "tema-2026-11-18-colesterol",
+   "fecha": "2026-11-18",
+   "categoria": "colesterol",
+   "titulo": "Colesterol alto: remedios naturales y consejos útiles",
+   "texto": "Si te preocupa tu colesterol y buscas formas de ayudar a mantenerlo en niveles saludables, este artículo te interesa. Es muy común que nos preocupemos por el colesterol, especialmente a medida que env",
+   "estado": "descartado_auto",
+   "version_prompt": "redaccion-v5+revision",
+   "motivo_descarte": "término prohibido (suplementos: Suplementos)",
+   "comentario_revision": "Descartado por las reglas fijas.",
+   "meta_descripcion": "Encuentra consejos prácticos y remedios naturales para cuidar tus niveles de colesterol y sentirte mejor cada día."
+  },
+  {
+   "id": "borrador-x",
+   "tema_id": "x",
+   "categoria": "ojos",
+   "titulo": "T",
+   "fecha": "2026-11-18",
+   "estado": "borrador",
+   "texto": "a"
+  }
+ ],
+ "eventos": [
+  {
+   "agente": "research",
+   "ejecucion_id": 159,
+   "ejecucion_padre_id": 158,
+   "inicio": "2026-11-18 20:13:27",
+   "fin": "2026-11-18 20:13:45",
+   "duracion_s": 19,
+   "categoria": "colesterol",
+   "entidad_id": "tema-2026-11-18-colesterol",
+   "resultado": "ok",
+   "motivo": "",
+   "modelo": "qwen2.5:7b",
+   "intento": ""
+  },
+  {
+   "agente": "revision",
+   "ejecucion_id": 162,
+   "ejecucion_padre_id": 158,
+   "inicio": "2026-11-18 20:16:41",
+   "fin": "2026-11-18 20:16:45",
+   "duracion_s": 4.1,
+   "categoria": "colesterol",
+   "entidad_id": "borrador-tema-2026-11-18-colesterol",
+   "resultado": "rechazado",
+   "motivo": "término prohibido (estatinas: estatinas)",
+   "modelo": "reglas_fijas",
+   "intento": ""
+  },
+  {
+   "agente": "revision",
+   "ejecucion_id": 165,
+   "ejecucion_padre_id": 158,
+   "inicio": "2026-11-18 20:22:01",
+   "fin": "2026-11-18 20:22:05",
+   "duracion_s": 3.9,
+   "categoria": "colesterol",
+   "entidad_id": "borrador-tema-2026-11-18-colesterol",
+   "resultado": "rechazado",
+   "motivo": "término prohibido (suplementos: Suplementos)",
+   "modelo": "reglas_fijas",
+   "intento": ""
+  },
+  {
+   "agente": "ciclo",
+   "ejecucion_id": 158,
+   "ejecucion_padre_id": "",
+   "inicio": "2026-11-18 20:13:26",
+   "fin": "2026-11-18 20:22:08",
+   "duracion_s": 521.7,
+   "categoria": "colesterol",
+   "entidad_id": "borrador-tema-2026-11-18-colesterol",
+   "resultado": "revision_humana",
+   "motivo": "rechazado tras 2 intento(s): término prohibido (suplementos: Suplementos)",
+   "modelo": "",
+   "intento": 1
+  }
+ ]
+}

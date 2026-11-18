@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de contenidos · Historial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/panel.css">
+<style>
+.filtros{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:20px}
+.filtros button{background:transparent;border:1px solid var(--campo);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;min-height:36px}
+.filtros button[aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:#fff}
+.tabla{overflow-x:auto}
+table{width:100%;min-width:640px;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--suave);font-weight:600;font-size:14px;padding:10px 12px;border-bottom:1px solid var(--borde)}
+td{padding:14px 12px;border-bottom:1px solid var(--borde)}
+tr.sel{background:#E8F5F7}
+td.f,td.d{color:var(--suave)}
+td.c{font-weight:600}
+td button{background:transparent;border:0;color:var(--boton);font-weight:600;cursor:pointer;padding:4px 0;min-height:36px}
+#detalle{margin-top:48px;padding:24px 28px;max-width:760px}
+#detalle h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.cita{margin:0 0 20px;padding:14px 16px;background:var(--fondo);border-left:3px solid var(--marca);border-radius:4px}
+.cita p{margin:0}
+dl{margin:0;display:grid;grid-template-columns:140px 1fr;gap:10px 16px;font-size:15px}
+dt{color:var(--suave)}dd{margin:0}
+.acciones{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+</style>
+</head>
+<body>
+<header><div class="barra"><b>Panel de contenidos</b><nav id="nav" aria-label="Secciones"></nav></div></header>
+<main class="ancho">
+<h1>Historial</h1>
+<p class="intro">Los últimos ciclos y cómo terminaron. Los que quedaron en revisión humana necesitan que alguien mire el borrador.</p>
+<div class="filtros" id="filtros" role="group" aria-label="Filtrar por resultado"></div>
+<div class="tabla"><table>
+<thead><tr><th>Fecha</th><th>Categoría</th><th>Resultado</th><th>Intentos</th><th>Duración</th><th><span class="solo-lectores">Acciones</span></th></tr></thead>
+<tbody id="filas"></tbody></table></div>
+<p class="nota" id="vacio" hidden>No hay ciclos con ese filtro.</p>
+<div id="aviso" role="status" hidden></div>
+<section class="tarjeta" id="detalle" hidden></section>
+</main>
+<script src="/static/comun.js"></script>
+<script>
+navegacion('/historial');
+const FILTROS = [['', 'Todos'], ['ok', 'Aprobados'], ['revision_humana', 'Revisión humana'], ['error', 'Errores']];
+let ciclos = [], filtro = '', sel = null;
+
+function pintarFiltros() {
+  $('filtros').innerHTML = FILTROS.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${filtro === v}">${t}</button>`).join('');
+  $('filtros').querySelectorAll('button').forEach((b) => { b.onclick = () => { filtro = b.dataset.v; pintar(); }; });
+}
+
+function pintar() {
+  pintarFiltros();
+  const lista = ciclos.filter((c) => !filtro || c.resultado === filtro);
+  $('vacio').hidden = lista.length > 0;
+  $('filas').innerHTML = lista.map((c) => `<tr class="${c.id === sel ? 'sel' : ''}">
+    <td class="f">${esc(c.fecha)}</td><td class="c">${esc(nombreCategoria(c.categoria))}</td>
+    <td><span class="insignia ${esc(c.resultado)}">${esc(c.resultado_texto)}</span></td>
+    <td>${c.intentos}</td><td class="d">${esc(duracion(c.duracion_s))}</td>
+    <td style="text-align:right"><button type="button" data-id="${esc(c.id)}" aria-label="Ver detalle del ciclo del ${esc(c.fecha)}">${c.id === sel ? 'Seleccionado' : 'Ver detalle'}</button></td></tr>`).join('');
+  $('filas').querySelectorAll('button').forEach((b) => { b.onclick = () => elegir(b.dataset.id); });
+}
+
+async function elegir(id) {
+  sel = id; pintar();
+  const caja = $('detalle');
+  try {
+    const d = await api(`/api/ciclos/${encodeURIComponent(id)}`);
+    const lineas = [];
+    d.pasos.filter((p) => p.nombre === 'Revisar').forEach((p, i) => lineas.push([`Intento ${i + 1}`, p.detalle + '.']));
+    if (d.motivo) lineas.unshift(['Motivo', d.motivo]);
+    caja.innerHTML = `<h2>${esc(nombreCategoria(d.categoria))} · ${esc(d.fecha)}</h2>
+      <p class="nota" style="margin:0 0 18px">${esc(d.resultado_texto)}${d.intentos > 1 ? ` tras ${d.intentos} intentos` : ''}.</p>
+      ${d.tiene_borrador ? `<div class="cita"><p style="font-weight:700;margin-bottom:4px">${esc(d.titulo)}</p><p class="nota">${esc(d.extracto)}</p></div>` : '<p class="nota">Este ciclo no dejó un borrador.</p>'}
+      <dl>${lineas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <div class="acciones">${d.tiene_borrador ? `<a class="btn" href="/borrador?ciclo=${encodeURIComponent(d.id)}">Ver borrador completo</a>` : ''}
+      <button class="btn neutro" type="button" id="repetir">Volver a ejecutar</button></div>`;
+    caja.hidden = false;
+    $('repetir').onclick = async () => {
+      if (!confirm(`Se generará un artículo nuevo de ${nombreCategoria(d.categoria)} (tarda entre 5 y 12 minutos). ¿Seguir?`)) return;
+      try { await post('/api/ejecutar', { accion: 'ciclo', categoria: d.categoria }); const a = $('aviso'); a.hidden = false; a.className = 'aviso'; a.textContent = 'En marcha. El resultado aparecerá aquí cuando termine.'; }
+      catch (e) { const a = $('aviso'); a.hidden = false; a.className = 'aviso err'; a.textContent = `No se pudo iniciar: ${e.message}`; }
+    };
+  } catch (e) { caja.hidden = false; caja.innerHTML = `<p class="nota">No se pudo cargar el detalle: ${esc(e.message)}</p>`; }
+}
+
+(async () => {
+  try {
+    ciclos = (await api('/api/ciclos')).ciclos;
+    pintar();
+    if (ciclos.length) elegir(ciclos[0].id);
+  } catch (e) { const a = $('aviso'); a.hidden = false; a.className = 'aviso err'; a.textContent = `No se pudo cargar el historial: ${e.message}`; pintarFiltros(); }
+})();
+</script>
+</body>
+</html>

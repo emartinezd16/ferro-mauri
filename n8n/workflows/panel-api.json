@@ -1,0 +1,605 @@
+{
+  "name": "[Panel] API",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## [Panel] API\nLa usa el panel local (puerto 8080).\n- GET /webhook/panel-datos: devuelve temas, borradores y registro_agentes.\n- POST /webhook/panel-ejecutar {accion: ciclo|research|redaccion|revision, categoria, tema_id, intento}: responde ya y ejecuta el agente.\nSolo accesible desde la red local de Docker y localhost.",
+        "height": 200,
+        "width": 520
+      },
+      "id": "12cda142-6b18-5c8a-8eeb-b688e3c72dc3",
+      "name": "Nota: objetivo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -760
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "panel-datos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "16e8724e-6de0-544b-8c00-30be93ad2d30",
+      "name": "Recibir pedido de datos",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -400
+      ],
+      "webhookId": "b3cd6286-fd64-567c-aa11-a3bb2779aa07"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "temas"
+        },
+        "options": {}
+      },
+      "id": "f88f7e50-5bed-553f-b083-a44fb135623d",
+      "name": "Leer temas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        300,
+        -400
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "borradores"
+        },
+        "options": {}
+      },
+      "id": "552458ce-0974-5809-8109-d0f724df0352",
+      "name": "Leer borradores",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        600,
+        -400
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "registro_agentes"
+        },
+        "options": {}
+      },
+      "id": "0ff310b5-79a3-5823-85e4-bd19c35368a5",
+      "name": "Leer eventos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        900,
+        -400
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const filas = (n) => $(n).all().map((i) => i.json).filter((f) => f && Object.keys(f).length);\nreturn [{ json: { temas: filas('Leer temas'), borradores: filas('Leer borradores'), eventos: filas('Leer eventos') } }];"
+      },
+      "id": "045856cb-85b2-5fa4-b968-f827895bf74d",
+      "name": "Armar respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "7ab972e0-07c3-5ff2-b467-4a9f5f27a1df",
+      "name": "Responder datos",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1500,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "panel-ejecutar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "dad75f69-585b-5396-aace-02fbe348ac4d",
+      "name": "Recibir ejecución",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "ce90163c-c2fe-5f6c-9cd8-fe7d991bb3f0"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { aceptado: true, accion: $json.body.accion } }}",
+        "options": {}
+      },
+      "id": "8c8f0695-306d-51d9-b862-e1257667c52e",
+      "name": "Responder aceptado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d961c746-a397-546a-b4b6-a2abfcecb47c",
+                    "leftValue": "={{ $('Recibir ejecución').first().json.body.accion }}",
+                    "rightValue": "ciclo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ciclo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0fb97c36-0798-5659-92f3-cd5e8c1c52da",
+                    "leftValue": "={{ $('Recibir ejecución').first().json.body.accion }}",
+                    "rightValue": "research",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "research"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a0e445cb-a9eb-50dd-8824-7a5e5fd9fadb",
+                    "leftValue": "={{ $('Recibir ejecución').first().json.body.accion }}",
+                    "rightValue": "redaccion",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "redaccion"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c232786-83b0-561a-810b-4ad8cd74295f",
+                    "leftValue": "={{ $('Recibir ejecución').first().json.body.accion }}",
+                    "rightValue": "revision",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "revision"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c76f66cf-f23b-5a8e-92e0-5f66b8783997",
+      "name": "Elegir agente",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        600,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "qnns5wTmfIF3l5Pi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/qnns5wTmfIF3l5Pi",
+          "cachedResultName": "[Agentes] Ciclo semanal"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "={{ $('Recibir ejecución').first().json.body.categoria || '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "89cb0cdc-52db-5113-a80a-87bd6712e2e4",
+      "name": "Ejecutar ciclo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "n3xN4IhAUwSgYEa6",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/n3xN4IhAUwSgYEa6",
+          "cachedResultName": "[Agente] Research"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "={{ $('Recibir ejecución').first().json.body.categoria || '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "8684c1dd-512b-534d-8d74-b867959f45d1",
+      "name": "Ejecutar research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Nql4qSVq3As4svb1",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Nql4qSVq3As4svb1",
+          "cachedResultName": "[Agente] Redacción"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "={{ $('Recibir ejecución').first().json.body.categoria || '' }}",
+            "tema_id": "={{ $('Recibir ejecución').first().json.body.tema_id || '' }}",
+            "intento": "={{ $('Recibir ejecución').first().json.body.intento || 1 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tema_id",
+              "displayName": "tema_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "intento",
+              "displayName": "intento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "c5ef6b66-e10c-5104-88ff-519421691836",
+      "name": "Ejecutar redaccion",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "gMaLAqfyT6nsnbXQ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gMaLAqfyT6nsnbXQ",
+          "cachedResultName": "[Agente] Revisión"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "={{ $('Recibir ejecución').first().json.body.categoria || '' }}",
+            "tema_id": "={{ $('Recibir ejecución').first().json.body.tema_id || '' }}",
+            "intento": "={{ $('Recibir ejecución').first().json.body.intento || 1 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tema_id",
+              "displayName": "tema_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "intento",
+              "displayName": "intento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "1f21f846-bd90-5b5e-ae34-f119cb16d09e",
+      "name": "Ejecutar revision",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        600
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recibir pedido de datos": {
+      "main": [
+        [
+          {
+            "node": "Leer temas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer temas": {
+      "main": [
+        [
+          {
+            "node": "Leer borradores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer borradores": {
+      "main": [
+        [
+          {
+            "node": "Leer eventos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer eventos": {
+      "main": [
+        [
+          {
+            "node": "Armar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar respuesta": {
+      "main": [
+        [
+          {
+            "node": "Responder datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recibir ejecución": {
+      "main": [
+        [
+          {
+            "node": "Responder aceptado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder aceptado": {
+      "main": [
+        [
+          {
+            "node": "Elegir agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir agente": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar ciclo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ejecutar research",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ejecutar redaccion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ejecutar revision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}

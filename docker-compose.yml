@@ -18,6 +18,7 @@ services:
     environment:
       - PROMPTS_DIR=/app/prompts
       - DATA_DIR=/app/data
+      - N8N_URL=http://n8n:5678
     volumes:
       - .:/app
     working_dir: /app

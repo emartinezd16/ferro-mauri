@@ -1,0 +1,50 @@
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function navegacion(actual) {
+  const items = [['/', 'Reglas'], ['/ejecutar', 'Ejecutar'], ['/historial', 'Historial']];
+  $('nav').innerHTML = items.map(([href, t]) => `<a href="${href}"${href === actual ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+}
+
+async function api(ruta, opciones) {
+  const res = await fetch(ruta, opciones);
+  const cuerpo = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(cuerpo.detail || `Error ${res.status}`);
+  return cuerpo;
+}
+
+const post = (ruta, datos) => api(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+const nombreCategoria = (c) => (c ? c.charAt(0).toUpperCase() + c.slice(1) : '');
+const duracion = (s) => (s == null ? '' : s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`);
+
+const aRegex = (patron) => patron.startsWith('~')
+  ? new RegExp(patron.slice(1), 'giu')
+  : new RegExp(`(?<![\\p{L}\\p{N}])(?:${patron})(?![\\p{L}\\p{N}])`, 'giu');
+
+async function reglasCompiladas() {
+  try {
+    const { palabras } = await api('/api/palabras');
+    return (await post('/api/compilar', { palabras })).reglas;
+  } catch (e) { return []; }
+}
+
+function golpes(texto, reglas) {
+  const lista = [];
+  for (const r of reglas) {
+    let re;
+    try { re = aRegex(r.patron); } catch (e) { continue; }
+    for (const m of texto.matchAll(re)) if (m[0]) lista.push({ ini: m.index, fin: m.index + m[0].length, txt: m[0] });
+  }
+  return lista.sort((a, b) => a.ini - b.ini || b.fin - a.fin);
+}
+
+function resaltar(texto, reglas) {
+  let html = '', pos = 0;
+  const palabras = [];
+  for (const g of golpes(texto, reglas)) {
+    if (g.ini < pos) continue;
+    html += esc(texto.slice(pos, g.ini)) + `<mark>${esc(texto.slice(g.ini, g.fin))}</mark>`;
+    pos = g.fin; palabras.push(g.txt.toLowerCase());
+  }
+  return { html: html + esc(texto.slice(pos)), palabras: [...new Set(palabras)] };
+}

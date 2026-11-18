@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de contenidos · Borrador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/panel.css">
+<style>
+main{padding-top:32px}
+a.volver{color:var(--boton);font-weight:600;font-size:15px}
+.cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 6px}
+h1{max-width:24em}
+.meta{margin:0 0 28px;color:var(--suave);max-width:62ch}
+.meta strong{color:var(--texto);font-weight:600}
+[role=tablist]{display:flex;gap:4px;border-bottom:1px solid var(--borde)}
+[role=tab]{background:transparent;border:0;border-bottom:3px solid transparent;padding:10px 18px;font-size:15px;font-weight:500;color:var(--suave);cursor:pointer;margin-bottom:-1px;min-height:44px}
+[role=tab][aria-selected=true]{border-color:var(--marca);font-weight:700;color:var(--texto)}
+.cuerpo{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;margin-top:28px}
+article{flex:999 1 520px;min-width:0;padding:32px 36px}
+article p{margin:0 0 16px;line-height:1.65;overflow-wrap:anywhere}
+article h2{font-size:20px;font-weight:700;margin:24px 0 12px}
+article h2:first-child{margin-top:0}
+aside{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:16px}
+aside section{padding:20px 22px}
+aside h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.rot{margin:0 0 4px;font-size:14px;color:var(--suave)}
+.val{margin:0 0 14px}
+aside ul{margin:0 0 14px;padding-left:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--mal-fondo);color:var(--mal-texto);border-radius:999px;padding:2px 11px;font-size:14px}
+dl{margin:0;display:grid;grid-template-columns:100px 1fr;gap:8px 12px;font-size:15px}
+dt{color:var(--suave)}dd{margin:0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><div class="barra"><b>Panel de contenidos</b><nav id="nav" aria-label="Secciones"></nav></div></header>
+<main class="ancho">
+<a class="volver" href="/historial">← Volver al historial</a>
+<div id="contenido"><p class="nota" style="margin-top:24px">Cargando…</p></div>
+</main>
+<script src="/static/comun.js"></script>
+<script>
+navegacion('/historial');
+let datos = null, reglas = [], activo = 0;
+
+function markdown(texto) {
+  const { html } = resaltar(texto, reglas);
+  return html.split(/\n{2,}/).map((bloque) => {
+    const b = bloque.trim();
+    if (!b) return '';
+    const h = b.match(/^#{1,3}\s+([\s\S]*)$/);
+    const cuerpo = (h ? h[1] : b).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    return h ? `<h2>${cuerpo}</h2>` : `<p>${cuerpo}</p>`;
+  }).join('');
+}
+
+function pintar() {
+  const i = datos.intentos[activo];
+  const detectadas = resaltar(i.texto, reglas).palabras;
+  const res = i.aprobado ? '<span class="insignia ok">Aprobado</span>' : '<span class="insignia error">Rechazado</span>';
+  $('contenido').innerHTML = `
+    <div class="cab"><span class="insignia ${esc(datos.resultado)}">${esc(datos.resultado_texto)}</span>
+    <span class="nota">${esc(nombreCategoria(datos.categoria))} · ${esc(datos.fecha)}</span></div>
+    <h1>${esc(i.titulo || datos.titulo)}</h1>
+    <p class="meta"><strong>Descripción para buscadores:</strong> ${esc(i.meta || datos.meta)}</p>
+    <div role="tablist" aria-label="Intentos">${datos.intentos.map((x, k) => `<button role="tab" type="button" aria-selected="${k === activo}" data-k="${k}">Intento ${x.n}</button>`).join('')}</div>
+    <div class="cuerpo">
+      <article class="tarjeta">${markdown(i.texto)}</article>
+      <aside>
+        <section class="tarjeta"><h2>Opinión del revisor</h2>
+          <p class="rot">Resultado</p><p class="val">${res}</p>
+          ${i.motivo ? `<p class="rot">Motivo</p><p class="val">${esc(i.motivo)}</p>` : (i.comentario ? `<p class="rot">Comentario</p><p class="val">${esc(i.comentario)}</p>` : '')}
+          ${i.cambios.length ? `<p class="rot">Cambios que se pidieron</p><ul>${i.cambios.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+          ${detectadas.length ? `<p class="rot">Palabras detectadas hoy</p><div class="chips">${detectadas.map((d) => `<span>${esc(d)}</span>`).join('')}</div>` : ''}
+        </section>
+        <section class="tarjeta"><h2>Datos</h2><dl>
+          <dt>Categoría</dt><dd>${esc(nombreCategoria(datos.categoria))}</dd>
+          <dt>Prompt</dt><dd>${esc(i.version_prompt || '—')}</dd>
+          <dt>Revisado con</dt><dd>${esc(i.revisor || '—')}</dd></dl></section>
+        <div class="fila"><button class="btn" id="copiar" type="button" style="flex:1 1 140px;justify-content:center">Copiar texto</button></div>
+        <p class="nota" id="copiado" role="status" style="margin:0" hidden>Texto copiado.</p>
+      </aside>
+    </div>`;
+  document.querySelectorAll('[role=tab]').forEach((b) => { b.onclick = () => { activo = Number(b.dataset.k); pintar(); }; });
+  $('copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(`${i.titulo}\n\n${i.texto}`); $('copiado').hidden = false; }
+    catch (e) { $('copiado').hidden = false; $('copiado').textContent = 'No se pudo copiar; selecciona el texto a mano.'; }
+  };
+}
+
+(async () => {
+  const id = new URLSearchParams(location.search).get('ciclo');
+  if (!id) { $('contenido').innerHTML = '<p class="nota" style="margin-top:24px">Elige un ciclo desde el historial.</p>'; return; }
+  try {
+    [datos, reglas] = await Promise.all([api(`/api/ciclos/${encodeURIComponent(id)}/borrador`), reglasCompiladas()]);
+    activo = datos.intentos.length - 1;
+    pintar();
+  } catch (e) { $('contenido').innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; }
+})();
+</script>
+</body>
+</html>
