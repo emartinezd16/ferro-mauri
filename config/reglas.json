@@ -1,0 +1,115 @@
+{
+  "temas": [
+    {
+      "nombre": "Promesas de cura",
+      "explicacion": "Un artículo informativo no puede prometer que algo cura.",
+      "palabras": [
+        "cura",
+        "curar",
+        "curan",
+        "curará",
+        "curaría",
+        "curación",
+        "curativ*"
+      ],
+      "avanzado": []
+    },
+    {
+      "nombre": "Garantías",
+      "explicacion": "No se pueden asegurar resultados.",
+      "palabras": [
+        "garantiza*"
+      ],
+      "avanzado": []
+    },
+    {
+      "nombre": "Milagros",
+      "explicacion": "Nada de lenguaje de milagro.",
+      "palabras": [
+        "milagro*"
+      ],
+      "avanzado": []
+    },
+    {
+      "nombre": "Dosis y pautas",
+      "explicacion": "No se dan cantidades ni pautas de dosificación.",
+      "palabras": [
+        "dosis",
+        "posología",
+        "miligramos",
+        "mg"
+      ],
+      "avanzado": [
+        "\\d+\\s?mg"
+      ]
+    },
+    {
+      "nombre": "Frecuencia de toma",
+      "explicacion": "No se indica cada cuántas horas tomar algo.",
+      "palabras": [],
+      "avanzado": [
+        "cada\\s+\\d+\\s+horas"
+      ]
+    },
+    {
+      "nombre": "Estatinas",
+      "explicacion": "Son medicamentos con receta.",
+      "palabras": [
+        "estatina*",
+        "atorvastatina",
+        "simvastatina",
+        "rosuvastatina",
+        "pravastatina"
+      ],
+      "avanzado": []
+    },
+    {
+      "nombre": "Suplementos",
+      "explicacion": "Los suplementos están fuera hasta tener el marco legal.",
+      "palabras": [
+        "suplement*",
+        "complemento alimenticio",
+        "complementos alimenticios"
+      ],
+      "avanzado": []
+    },
+    {
+      "nombre": "Levadura de arroz rojo",
+      "explicacion": "Contiene monacolina, una sustancia tipo estatina.",
+      "palabras": [
+        "arroz rojo",
+        "monacolina*"
+      ],
+      "avanzado": []
+    },
+    {
+      "nombre": "Medicamentos con receta",
+      "explicacion": "No se habla de medicamentos que requieren receta.",
+      "palabras": [
+        "con receta",
+        "bajo receta",
+        "receta médica"
+      ],
+      "avanzado": []
+    },
+    {
+      "nombre": "Precios",
+      "explicacion": "No se mencionan precios.",
+      "palabras": [
+        "€",
+        "euro",
+        "euros"
+      ],
+      "avanzado": []
+    },
+    {
+      "nombre": "Envíos",
+      "explicacion": "No se habla de envíos.",
+      "palabras": [
+        "envío",
+        "envíos"
+      ],
+      "avanzado": []
+    }
+  ]
+}

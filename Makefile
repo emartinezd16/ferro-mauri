@@ -15,6 +15,13 @@ ollama-up:
 n8n-down:
 	docker compose --profile n8n stop n8n
 
+# Panel local en http://localhost:8080 (edita las reglas de Revisión)
+panel-up:
+	PANEL_UID=$$(id -u) PANEL_GID=$$(id -g) docker compose --profile panel up -d --build panel
+
+panel-down:
+	docker compose --profile panel stop panel
+
 # Genera data/simulated/SIMULADO_*.csv (datos inventados, solo para prototipar)
 simulate:
 	docker compose run --rm app simulate

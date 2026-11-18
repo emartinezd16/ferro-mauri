@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de contenidos</title>
+<style>
+  :root {
+    --bg:#f5f6f4; --card:#ffffff; --txt:#1d2a26; --mut:#5d6b66; --line:#dde3df;
+    --acc:#1f6f5c; --acc-t:#ffffff; --acc-s:#e3f1ec; --bad:#b3261e; --ok:#1b7a3d; --mark:#ffd9d4; --mark-t:#7a1d15;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111a17; --card:#18231f; --txt:#e4ece8; --mut:#9db0a8; --line:#2a3a35; --acc:#5cc2a6; --acc-t:#0c1a15; --acc-s:#1f3a32; --bad:#ff8a80; --ok:#6fcf97; --mark:#5a2420; --mark-t:#ffd2cc; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { background:var(--card); border-bottom:1px solid var(--line); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; flex-wrap:wrap; }
+  .marca { font-weight:700; font-size:18px; }
+  nav { display:flex; gap:4px; }
+  nav button { border:0; background:none; padding:8px 14px; border-radius:8px; font:inherit; color:var(--mut); cursor:pointer; }
+  nav button[aria-current=page] { background:var(--acc-s); color:var(--acc); font-weight:600; }
+  nav button:disabled { opacity:.55; cursor:default; }
+  main { padding:28px 0 120px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  .sub { color:var(--mut); margin:0 0 22px; max-width:68ch; }
+  .barra-sup { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .card.hit { border-color:var(--bad); box-shadow:0 0 0 2px color-mix(in srgb, var(--bad) 25%, transparent); }
+  .card-h { display:flex; gap:8px; align-items:flex-start; }
+  .nombre { flex:1; font:inherit; font-weight:650; font-size:17px; border:1px solid transparent; border-radius:6px; padding:2px 6px; margin:-2px -6px; background:none; color:var(--txt); width:100%; }
+  .nombre:hover, .nombre:focus { border-color:var(--line); background:var(--bg); }
+  .expl { color:var(--mut); font-size:14px; margin:0; min-height:1.4em; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { display:inline-flex; align-items:center; gap:4px; background:var(--acc-s); color:var(--txt); border-radius:999px; padding:3px 4px 3px 11px; font-size:14px; }
+  .chip.hit { background:var(--mark); color:var(--mark-t); }
+  .chip button { border:0; background:none; cursor:pointer; color:var(--mut); width:22px; height:22px; border-radius:50%; font-size:15px; line-height:1; }
+  .chip button:hover { background:var(--line); color:var(--bad); }
+  input.nueva, textarea { width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--txt); font:inherit; }
+  input.nueva { font-size:15px; }
+  textarea { min-height:130px; resize:vertical; }
+  .ayuda { color:var(--mut); font-size:13px; margin:0; }
+  .avanz { border-top:1px dashed var(--line); padding-top:10px; }
+  .avanz label { font-size:13px; color:var(--mut); display:block; margin-bottom:4px; }
+  .avanz textarea { min-height:56px; font-family:ui-monospace, monospace; font-size:13px; }
+  button.btn { padding:9px 16px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--txt); font:inherit; cursor:pointer; }
+  button.btn:hover { border-color:var(--acc); }
+  button.btn.primary { background:var(--acc); border-color:var(--acc); color:var(--acc-t); font-weight:600; }
+  button.btn:disabled { opacity:.5; cursor:default; }
+  button.icono { border:0; background:none; cursor:pointer; color:var(--mut); padding:4px 8px; border-radius:6px; font:inherit; font-size:13px; }
+  button.icono:hover { background:var(--bad); color:#fff; }
+  :focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
+  .probador { margin-top:26px; }
+  .resultado { margin-top:12px; padding:14px; border-radius:10px; border:1px solid var(--line); background:var(--card); white-space:pre-wrap; word-wrap:break-word; min-height:60px; }
+  mark { background:var(--mark); color:var(--mark-t); border-radius:3px; padding:0 2px; }
+  .veredicto { margin:12px 0 0; font-weight:600; }
+  .veredicto.ok { color:var(--ok); } .veredicto.mal { color:var(--bad); }
+  .guardado { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); padding:12px 0; }
+  .guardado .wrap { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .estado { flex:1; color:var(--mut); }
+  .estado.ok { color:var(--ok); } .estado.err { color:var(--bad); }
+  .sw { display:flex; align-items:center; gap:8px; color:var(--mut); font-size:14px; }
+  .vacio { color:var(--mut); font-style:italic; }
+  .pie { margin-top:auto; text-align:right; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <span class="marca">Panel de contenidos</span>
+    <nav aria-label="Secciones">
+      <button aria-current="page">Reglas</button>
+      <button disabled title="Próximamente">Ejecutar</button>
+      <button disabled title="Próximamente">Historial</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Reglas del revisor automático</h1>
+  <p class="sub">Son las palabras y frases que no pueden aparecer en un artículo. Si un borrador las contiene, el revisor lo devuelve a redacción para que lo corrija. Las tildes y las mayúsculas no importan. Si terminás una palabra con *, cubre sus variantes: <b>garantiz*</b> incluye garantiza y garantizado.</p>
+
+  <div class="barra-sup">
+    <button class="btn" id="nuevo">+ Nuevo tema</button>
+    <label class="sw"><input type="checkbox" id="avanzado"> Modo avanzado</label>
+  </div>
+
+  <div class="grid" id="temas" aria-live="polite"></div>
+
+  <section class="probador">
+    <h1 style="font-size:20px">Probar un texto</h1>
+    <p class="sub" style="margin-bottom:10px">Pegá un fragmento de un borrador y verás qué palabras serían rechazadas y por qué tema.</p>
+    <label for="texto" class="ayuda" style="display:block;margin-bottom:4px">Texto a revisar</label>
+    <textarea id="texto" placeholder="Pegá o escribí un texto…"></textarea>
+    <div id="resultado" class="resultado vacio" hidden></div>
+    <p id="veredicto" class="veredicto" hidden></p>
+  </section>
+</main>
+
+<div class="guardado"><div class="wrap">
+  <span id="estado" class="estado" role="status"></span>
+  <button class="btn" id="descartar">Descartar cambios</button>
+  <button class="btn primary" id="guardar">Guardar cambios</button>
+</div></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let temas = [];
+let sucio = false;
+let compiladas = [];
+let temporizador = null;
+
+// Mismo envoltorio que usa el revisor en n8n.
+function aRegex(patron) {
+  const crudo = patron.startsWith('~');
+  const p = crudo ? patron.slice(1) : patron;
+  return new RegExp(crudo ? p : `(?<![\\p{L}\\p{N}])(?:${p})(?![\\p{L}\\p{N}])`, 'giu');
+}
+
+function estado(msg, clase = '') { $('estado').textContent = msg; $('estado').className = 'estado ' + clase; }
+function marcarSucio() { sucio = true; estado('Hay cambios sin guardar'); programarCompilar(); }
+
+function esc(s) { return s.replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+
+function pintar() {
+  const cont = $('temas');
+  const avanzado = $('avanzado').checked;
+  cont.innerHTML = '';
+  temas.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.i = i;
+    card.innerHTML = `
+      <div class="card-h">
+        <input class="nombre" aria-label="Nombre del tema" value="${esc(t.nombre)}" placeholder="Nombre del tema">
+      </div>
+      <p class="expl"></p>
+      <div class="chips"></div>
+      <input class="nueva" aria-label="Agregar palabra o frase a ${esc(t.nombre)}" placeholder="Agregar palabra o frase y Enter">
+      <div class="avanz" ${avanzado ? '' : 'hidden'}>
+        <label>Reglas avanzadas (una por línea, expresión regular)</label>
+        <textarea aria-label="Reglas avanzadas de ${esc(t.nombre)}"></textarea>
+      </div>
+      <div class="pie"><button class="icono" aria-label="Eliminar el tema ${esc(t.nombre)}">Eliminar tema</button></div>`;
+    card.querySelector('.expl').textContent = t.explicacion || 'Sin descripción.';
+    card.querySelector('.nombre').oninput = (e) => { t.nombre = e.target.value; marcarSucio(); };
+    card.querySelector('.icono').onclick = () => {
+      if (confirm(`¿Eliminar el tema «${t.nombre}» y todas sus palabras?\nSe guarda una copia de respaldo al guardar los cambios.`)) {
+        temas.splice(i, 1); marcarSucio(); pintar();
+      }
+    };
+    const chips = card.querySelector('.chips');
+    if (!t.palabras.length) chips.innerHTML = '<span class="ayuda">Sin palabras todavía.</span>';
+    t.palabras.forEach((p, j) => {
+      const c = document.createElement('span');
+      c.className = 'chip';
+      c.innerHTML = `<span></span><button aria-label="Quitar ${esc(p)}">✕</button>`;
+      c.firstChild.textContent = p;
+      c.querySelector('button').onclick = () => { t.palabras.splice(j, 1); marcarSucio(); pintar(); };
+      chips.appendChild(c);
+    });
+    const nueva = card.querySelector('.nueva');
+    nueva.onkeydown = (e) => {
+      if (e.key !== 'Enter' && e.key !== ',') return;
+      e.preventDefault();
+      const v = nueva.value.trim().replace(/,$/, '');
+      if (v && !t.palabras.some((x) => x.toLowerCase() === v.toLowerCase())) { t.palabras.push(v); marcarSucio(); pintar(); $('temas').children[i].querySelector('.nueva').focus(); }
+    };
+    const ta = card.querySelector('textarea');
+    ta.value = t.avanzado.join('\n');
+    ta.oninput = () => { t.avanzado = ta.value.split('\n').map((x) => x.trim()).filter(Boolean); marcarSucio(); };
+    cont.appendChild(card);
+  });
+  if (!temas.length) cont.innerHTML = '<p class="vacio">No hay temas. Agregá uno con «Nuevo tema».</p>';
+  probar();
+}
+
+function programarCompilar() { clearTimeout(temporizador); temporizador = setTimeout(compilarYProbar, 250); }
+
+async function compilarYProbar() {
+  const res = await fetch('/api/compilar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ temas }) });
+  compiladas = res.ok ? (await res.json()).reglas : [];
+  probar();
+}
+
+function probar() {
+  const texto = $('texto').value;
+  const out = $('resultado'), ver = $('veredicto');
+  document.querySelectorAll('.card').forEach((c) => c.classList.remove('hit'));
+  if (!texto.trim()) { out.hidden = true; ver.hidden = true; return; }
+  const golpes = [];
+  for (const r of compiladas) {
+    let re;
+    try { re = aRegex(r.patron); } catch (e) { continue; }
+    for (const m of texto.matchAll(re)) if (m[0]) golpes.push({ ini: m.index, fin: m.index + m[0].length, tema: r.tema, txt: m[0] });
+  }
+  golpes.sort((a, b) => a.ini - b.ini || b.fin - a.fin);
+  let html = '', pos = 0;
+  const usados = [];
+  for (const g of golpes) {
+    if (g.ini < pos) continue;
+    html += esc(texto.slice(pos, g.ini)) + `<mark title="${esc(g.tema)}">${esc(texto.slice(g.ini, g.fin))}</mark>`;
+    pos = g.fin; usados.push(g);
+  }
+  out.innerHTML = html + esc(texto.slice(pos));
+  out.hidden = false; out.className = 'resultado';
+  ver.hidden = false;
+  if (usados.length) {
+    const nombres = [...new Set(usados.map((g) => g.tema))];
+    ver.className = 'veredicto mal';
+    ver.textContent = `Se rechazaría: ${usados.length} coincidencia(s) en ${nombres.join(', ')}.`;
+    document.querySelectorAll('.card').forEach((c) => { if (nombres.includes(temas[c.dataset.i]?.nombre)) c.classList.add('hit'); });
+  } else { ver.className = 'veredicto ok'; ver.textContent = 'Este texto pasaría las reglas fijas.'; }
+}
+
+async function cargar() {
+  const res = await fetch('/api/temas');
+  temas = (await res.json()).temas;
+  sucio = false; estado(`${temas.length} temas cargados`);
+  pintar(); compilarYProbar();
+}
+
+async function guardar() {
+  const malos = [];
+  temas.forEach((t) => t.avanzado.forEach((a) => { try { aRegex(a.trim()); } catch (e) { malos.push(`«${t.nombre}»: la regla avanzada «${a}» no es válida`); } }));
+  if (malos.length) { estado(malos[0], 'err'); return; }
+  $('guardar').disabled = true;
+  try {
+    const res = await fetch('/api/temas', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ temas }) });
+    const data = await res.json();
+    if (!res.ok) { estado(data.detail || 'No se pudo guardar', 'err'); return; }
+    sucio = false; estado(`Guardado: ${data.guardados} temas. El revisor ya usa estas reglas.`, 'ok');
+  } finally { $('guardar').disabled = false; }
+}
+
+$('nuevo').onclick = () => { temas.push({ nombre: '', explicacion: '', palabras: [], avanzado: [] }); marcarSucio(); pintar(); document.querySelectorAll('.nombre')[temas.length - 1].focus(); };
+$('guardar').onclick = guardar;
+$('descartar').onclick = () => { if (!sucio || confirm('Se pierden los cambios sin guardar.')) cargar(); };
+$('avanzado').onchange = pintar;
+$('texto').oninput = probar;
+window.onbeforeunload = (e) => { if (sucio) e.preventDefault(); };
+cargar();
+</script>
+</body>
+</html>
