@@ -1,0 +1,1018 @@
+{
+  "name": "[Agente] Revisión",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "**[Agente] Revisión**\nObjetivo: revisar el borrador de un tema (reglas fijas y segunda lectura del LLM local). Disparadores: llamada desde el ciclo semanal (categoria, tema_id) o manual (usa 'ojos'). Salida: borrador en revisado_auto o descartado_auto, con comentario y motivo. Datos simulados.",
+        "height": 140,
+        "width": 1400,
+        "color": 4
+      },
+      "id": "f2000000-0000-4000-8000-000000000001",
+      "name": "Nota: objetivo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -640
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "categoria",
+              "type": "string"
+            },
+            {
+              "name": "tema_id",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "f2000000-0000-4000-8000-000000000002",
+      "name": "Recibir tema",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        -200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f2000000-0000-4000-8000-000000000003",
+      "name": "Iniciar prueba",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2000000-0000-4000-8000-000000000100",
+              "name": "categoria",
+              "value": "={{ $json.categoria || 'ojos' }}",
+              "type": "string"
+            },
+            {
+              "id": "f2000000-0000-4000-8000-000000000101",
+              "name": "tema_id",
+              "value": "={{ $json.tema_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "c82cba6c-4e70-5d20-a9ef-b0cc13b505cc",
+              "name": "inicio",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "fd862f17-f787-5d1e-9a5d-d3569ab4fbb4",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $json.ejecucion_padre_id || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000004",
+      "name": "Fijar categoría",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/prompts/revision.md",
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000005",
+      "name": "Leer prompt de Revisión",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000006",
+      "name": "Extraer prompt",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ '/prompts/guias/' + $('Fijar categoría').first().json.categoria + '.md' }}",
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000007",
+      "name": "Leer guía de la categoría",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000008",
+      "name": "Extraer guía",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000009",
+      "name": "Leer borradores",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1800,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000010",
+      "name": "Leer productos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2100,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const { categoria, tema_id } = $('Fijar categoría').first().json;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst pendientes = borradores\n  .filter((b) => b.categoria === categoria && b.estado === 'borrador' && (!tema_id || b.tema_id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_borrador: false, categoria } }];\nconst b = pendientes[0];\nconst nombres = productos.filter((p) => p.categoria === categoria).map((p) => p.nombre);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{titulo}}', b.titulo)\n  .replaceAll('{{texto}}', b.texto);\nreturn [{ json: { hay_borrador: true, categoria, id: b.id, titulo: b.titulo, texto: String(b.texto), productos: nombres, prompt, version_prompt: version } }];"
+      },
+      "id": "f2000000-0000-4000-8000-000000000011",
+      "name": "Elegir borrador a revisar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f2000000-0000-4000-8000-000000000102",
+              "leftValue": "={{ $json.hay_borrador }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000012",
+      "name": "¿Hay borrador por revisar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2700,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f2000000-0000-4000-8000-000000000013",
+      "name": "Registrar sin borrador por revisar",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3000,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Elegir borrador a revisar').first().json;\nconst texto = c.texto;\nlet motivo = '';\nconst prohibidos = /\\b(cura|curar|curan|curar[aá]|garantiza\\w*|milagro\\w*|dosis|posolog[ií]a|miligramos|estatinas?|atorvastatina|simvastatina|rosuvastatina)\\b/i;\nconst hallado = (c.titulo + ' ' + texto).match(prohibidos);\nif (hallado) motivo = `término prohibido (${hallado[0]})`;\nif (!motivo && /^(TITULO|PRODUCTOS):|despu[eé]s, el texto en markdown/im.test(texto)) motivo = 'quedaron marcas del formato de redacción';\nconst palabras = texto.split(/\\s+/).filter(Boolean).length;\nif (!motivo && (palabras < 550 || palabras > 900)) motivo = `cuerpo fuera de 550-900 palabras (${palabras})`;\nif (!motivo && (texto.match(/^##\\s/gm) || []).length < 3) motivo = 'menos de 3 secciones con subtítulo';\nif (!motivo && !/no sustituye/i.test(texto)) motivo = 'falta el aviso de que no sustituye la consulta profesional';\nreturn [{ json: { ...c, reglas_ok: !motivo, motivo_reglas: motivo } }];"
+      },
+      "id": "f2000000-0000-4000-8000-000000000014",
+      "name": "Aplicar reglas fijas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f2000000-0000-4000-8000-000000000103",
+              "leftValue": "={{ $json.reglas_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000015",
+      "name": "¿Pasa las reglas fijas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, format: 'json', options: { temperature: 0.1, num_ctx: 4096, num_predict: 512 }, messages: [{ role: 'user', content: $('Aplicar reglas fijas').first().json.prompt }] }) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "f2000000-0000-4000-8000-000000000016",
+      "name": "Segunda lectura con LLM local",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3600,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Aplicar reglas fijas').first().json;\nconst p = $json.propuesta;\nconst motivos = p.motivos.join(' | ');\nconst cambios = p.cambios_pedidos.join(' | ');\nreturn [{ json: {\n  id: c.id,\n  estado: p.aprobado ? 'revisado_auto' : 'descartado_auto',\n  comentario_revision: p.aprobado ? (motivos || 'Sin observaciones.') : `${motivos} | Cambios pedidos: ${cambios}`,\n  motivo_descarte: p.aprobado ? '-' : motivos } }];"
+      },
+      "id": "f2000000-0000-4000-8000-000000000017",
+      "name": "Interpretar lectura del LLM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5400,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2000000-0000-4000-8000-000000000104",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f2000000-0000-4000-8000-000000000105",
+              "name": "estado",
+              "value": "descartado_auto",
+              "type": "string"
+            },
+            {
+              "id": "f2000000-0000-4000-8000-000000000106",
+              "name": "comentario_revision",
+              "value": "Descartado por las reglas fijas.",
+              "type": "string"
+            },
+            {
+              "id": "f2000000-0000-4000-8000-000000000107",
+              "name": "motivo_descarte",
+              "value": "={{ $json.motivo_reglas }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f2000000-0000-4000-8000-000000000018",
+      "name": "Marcar descarte por reglas",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        }
+      },
+      "id": "f2000000-0000-4000-8000-000000000019",
+      "name": "Guardar revisión (upsert)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5700,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const llm = $json;\nconst previo = { llm_llamadas: 0, tokens_entrada: 0, tokens_salida: 0, duracion_llm_s: 0 };\nlet r = null;\nconst errores = [];\ntry { r = JSON.parse(llm.message.content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst textos = (v) => Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : null;\nlet propuesta = null;\nif (r) {\n  const motivos = textos(r.motivos);\n  const cambios = textos(r.cambios_pedidos);\n  if (typeof r.aprobado !== 'boolean') errores.push('aprobado debe ser true o false');\n  if (!motivos) errores.push('motivos debe ser una lista de textos');\n  if (!cambios) errores.push('cambios_pedidos debe ser una lista de textos');\n  if (!errores.length) {\n    if (r.aprobado === false && !motivos.length) errores.push('si aprobado es false, motivos necesita al menos un elemento');\n    if (r.aprobado === false && !cambios.length) errores.push('si aprobado es false, cambios_pedidos necesita al menos un elemento');\n    if (!errores.length) propuesta = { aprobado: r.aprobado, motivos, cambios_pedidos: r.aprobado ? [] : cambios };\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 1,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];"
+      },
+      "id": "822924df-b6e4-5a41-a9bb-a9428066ffe2",
+      "name": "Validar esquema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3900,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4d3da9bb-bce9-52bc-a830-ea269677c8a6",
+              "leftValue": "={{ $json.schema_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "384c5452-5550-534e-ba34-157d3850cdbd",
+      "name": "¿Cumple el esquema?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4200,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $json;\nconst base = $('Aplicar reglas fijas').first().json;\nconst prompt = base.prompt + '\\n\\nTu respuesta anterior no cumplió el formato: ' + v.errores.join('; ') + '. Responde de nuevo SOLO con el JSON completo.';\nreturn [{ json: { prompt, acumulado: { llm_llamadas: v.llm_llamadas, tokens_entrada: v.tokens_entrada, tokens_salida: v.tokens_salida, duracion_llm_s: v.duracion_llm_s }, errores_previos: v.errores } }];"
+      },
+      "id": "8964124f-331a-59cd-85aa-8548a50623fc",
+      "name": "Armar reintento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4500,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, format: 'json', options: { temperature: 0.1, num_ctx: 4096, num_predict: 512 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "10febc4e-9634-52e6-bbf2-690f158a69c8",
+      "name": "Segunda lectura con LLM local (reintento)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4800,
+        -200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const llm = $json;\nconst previo = $('Armar reintento').first().json.acumulado;\nlet r = null;\nconst errores = [];\ntry { r = JSON.parse(llm.message.content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst textos = (v) => Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : null;\nlet propuesta = null;\nif (r) {\n  const motivos = textos(r.motivos);\n  const cambios = textos(r.cambios_pedidos);\n  if (typeof r.aprobado !== 'boolean') errores.push('aprobado debe ser true o false');\n  if (!motivos) errores.push('motivos debe ser una lista de textos');\n  if (!cambios) errores.push('cambios_pedidos debe ser una lista de textos');\n  if (!errores.length) {\n    if (r.aprobado === false && !motivos.length) errores.push('si aprobado es false, motivos necesita al menos un elemento');\n    if (r.aprobado === false && !cambios.length) errores.push('si aprobado es false, cambios_pedidos necesita al menos un elemento');\n    if (!errores.length) propuesta = { aprobado: r.aprobado, motivos, cambios_pedidos: r.aprobado ? [] : cambios };\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 2,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];"
+      },
+      "id": "4098cc36-3fcb-53f7-9821-83367ee21c4c",
+      "name": "Validar esquema (reintento)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5100,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "072e4ff5-e5bc-559d-ad89-74a45b42dab2",
+              "leftValue": "={{ $json.schema_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4e4df2f1-e01c-5d25-b4a8-1b937768518b",
+      "name": "¿Cumple el esquema tras reintentar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5400,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca6a1e00-e574-56fb-abbb-955b4372b39e",
+              "name": "flujo",
+              "value": "[Agente] Redacción",
+              "type": "string"
+            },
+            {
+              "id": "ae462489-281a-58b2-b855-6bbb5ecdf72a",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "4c4111c9-dfd3-5c4d-894d-59fa6588d4a0",
+              "name": "agente",
+              "value": "revision",
+              "type": "string"
+            },
+            {
+              "id": "ca83ea60-829d-5140-b6e5-329e51d9077d",
+              "name": "paso",
+              "value": "Validar esquema",
+              "type": "string"
+            },
+            {
+              "id": "ba6ee2fc-96c1-5f6e-ba46-90c1cfca4363",
+              "name": "ejecucion_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f9094bc9-125d-53b5-b8ee-1ea0c2b6ad71",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $('Fijar categoría').first().json.ejecucion_padre_id }}",
+              "type": "string"
+            },
+            {
+              "id": "1d9086bd-ab44-5e31-b06d-a699260f5154",
+              "name": "inicio",
+              "value": "={{ $('Fijar categoría').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "868f05c9-1683-5455-9384-4bb76b2cd98c",
+              "name": "categoria",
+              "value": "={{ $('Fijar categoría').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "90319d58-c510-55c1-87b6-e6ed45c66a87",
+              "name": "resultado",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "94e1e849-ecf4-56bd-948f-8b5be42333a8",
+              "name": "motivo",
+              "value": "={{ 'la salida no cumple el esquema tras reintentar: ' + $json.errores.join('; ') }}",
+              "type": "string"
+            },
+            {
+              "id": "ca07aed3-52d0-59fc-a22f-127e8cf303a0",
+              "name": "nodo_error",
+              "value": "Validar esquema (reintento)",
+              "type": "string"
+            },
+            {
+              "id": "a0b220b8-22c7-5a6a-98b7-8dbb0d193d45",
+              "name": "proveedor",
+              "value": "local",
+              "type": "string"
+            },
+            {
+              "id": "2af258d4-2230-59f6-ac52-2a53c6ecff2b",
+              "name": "modelo",
+              "value": "={{ $json.modelo }}",
+              "type": "string"
+            },
+            {
+              "id": "3ca2898d-b98f-58fc-b287-c8bcf32cd142",
+              "name": "version_prompt",
+              "value": "={{ $('Elegir borrador a revisar').first().json.version_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "6ca1160a-f600-5a70-8e53-3c7cd7a691d8",
+              "name": "llm_llamadas",
+              "value": "={{ $json.llm_llamadas }}",
+              "type": "number"
+            },
+            {
+              "id": "4bd862b6-1a18-5c34-9f57-bbcfa3b1cd94",
+              "name": "tokens_entrada",
+              "value": "={{ $json.tokens_entrada }}",
+              "type": "number"
+            },
+            {
+              "id": "a6ee86bb-d6b7-551a-b35f-3485e74832d9",
+              "name": "tokens_salida",
+              "value": "={{ $json.tokens_salida }}",
+              "type": "number"
+            },
+            {
+              "id": "7148cc68-5d9d-516b-8628-3a4684771055",
+              "name": "duracion_llm_s",
+              "value": "={{ $json.duracion_llm_s }}",
+              "type": "number"
+            },
+            {
+              "id": "28cc584a-42fb-5709-bc94-0eda1f314f6e",
+              "name": "entidad_id",
+              "value": "={{ $('Elegir borrador a revisar').first().json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "05780cd4-c2dd-5da9-8e30-4eddd70f7240",
+      "name": "Armar evento de error de Revisión",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "5b4f909b-a4c2-5852-bed5-36bb6f19b0bf",
+      "name": "Registrar error de Revisión",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        5700,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Revisión: la salida del modelo no cumple el esquema tras reintentar (ver el evento registrado)"
+      },
+      "id": "72a7580e-c48a-5715-b548-85f52d28b1ab",
+      "name": "Detener Revisión con error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        6000,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Recibir tema": {
+      "main": [
+        [
+          {
+            "node": "Fijar categoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iniciar prueba": {
+      "main": [
+        [
+          {
+            "node": "Fijar categoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fijar categoría": {
+      "main": [
+        [
+          {
+            "node": "Leer prompt de Revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer prompt de Revisión": {
+      "main": [
+        [
+          {
+            "node": "Extraer prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer prompt": {
+      "main": [
+        [
+          {
+            "node": "Leer guía de la categoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer guía de la categoría": {
+      "main": [
+        [
+          {
+            "node": "Extraer guía",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer guía": {
+      "main": [
+        [
+          {
+            "node": "Leer borradores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer borradores": {
+      "main": [
+        [
+          {
+            "node": "Leer productos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer productos": {
+      "main": [
+        [
+          {
+            "node": "Elegir borrador a revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir borrador a revisar": {
+      "main": [
+        [
+          {
+            "node": "¿Hay borrador por revisar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas fijas": {
+      "main": [
+        [
+          {
+            "node": "¿Pasa las reglas fijas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Segunda lectura con LLM local": {
+      "main": [
+        [
+          {
+            "node": "Validar esquema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar lectura del LLM": {
+      "main": [
+        [
+          {
+            "node": "Guardar revisión (upsert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar descarte por reglas": {
+      "main": [
+        [
+          {
+            "node": "Guardar revisión (upsert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay borrador por revisar?": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas fijas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar sin borrador por revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Pasa las reglas fijas?": {
+      "main": [
+        [
+          {
+            "node": "Segunda lectura con LLM local",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar descarte por reglas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar esquema": {
+      "main": [
+        [
+          {
+            "node": "¿Cumple el esquema?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cumple el esquema?": {
+      "main": [
+        [
+          {
+            "node": "Interpretar lectura del LLM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Armar reintento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar reintento": {
+      "main": [
+        [
+          {
+            "node": "Segunda lectura con LLM local (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Segunda lectura con LLM local (reintento)": {
+      "main": [
+        [
+          {
+            "node": "Validar esquema (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar esquema (reintento)": {
+      "main": [
+        [
+          {
+            "node": "¿Cumple el esquema tras reintentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cumple el esquema tras reintentar?": {
+      "main": [
+        [
+          {
+            "node": "Interpretar lectura del LLM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Armar evento de error de Revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento de error de Revisión": {
+      "main": [
+        [
+          {
+            "node": "Registrar error de Revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar error de Revisión": {
+      "main": [
+        [
+          {
+            "node": "Detener Revisión con error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
