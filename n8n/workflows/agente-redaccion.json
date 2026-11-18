@@ -17,6 +17,10 @@
             {
               "name": "ejecucion_padre_id",
               "type": "string"
+            },
+            {
+              "name": "cambios_pedidos",
+              "type": "string"
             }
           ]
         }
@@ -72,8 +76,8 @@
             {
               "id": "7b3fd4a4-7304-562e-aa31-ef93335f382b",
               "name": "cambios_pedidos",
-              "value": "={{ $json.cambios_pedidos || [] }}",
-              "type": "array"
+              "value": "={{ Array.isArray($json.cambios_pedidos) ? $json.cambios_pedidos.join('\\n') : ($json.cambios_pedidos || '') }}",
+              "type": "string"
             }
           ]
         },
@@ -221,7 +225,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const { categoria, tema_id, cambios_pedidos } = $('Fijar categoría').first().json;\nconst cambios = Array.isArray(cambios_pedidos) ? cambios_pedidos.map(String).filter(Boolean) : [];\nconst reescribe = cambios.length > 0;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst temas = $('Leer temas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst pendientes = temas\n  .filter((t) => t.categoria === categoria && (reescribe ? ['propuesto', 'redactado'].includes(t.estado) && tema_id : t.estado === 'propuesto') && (!tema_id || t.id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_tema: false, categoria } }];\nconst t = pendientes[0];\nconst previo = reescribe ? borradores.find((b) => b.id === `borrador-${t.id}`) : null;\nif (reescribe && !previo) return [{ json: { hay_tema: false, categoria } }];\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{tema}}', t.tema)\n  .replaceAll('{{consulta_base}}', t.consulta_base)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((x) => '- ' + x).join('\\n') : '(ninguno)')\n  + (reescribe ? `\\n\\nEl revisor rechazó el borrador anterior. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS), aplicando estos cambios y manteniendo todas las reglas anteriores:\\n${cambios.map((x) => '- ' + x).join('\\n')}\\n\\nBorrador anterior:\\n<datos>\\nTITULO: ${previo.titulo}\\n\\n${previo.texto}\\n</datos>` : '');\nreturn [{ json: { hay_tema: true, categoria, tema_id: t.id, tema: t.tema, productos: prods, publicados: titulos, prompt, version_prompt: reescribe ? version + '+revision' : version, reescritura: reescribe } }];"
+        "jsCode": "const { categoria, tema_id, cambios_pedidos } = $('Fijar categoría').first().json;\nconst cambios = String(cambios_pedidos || '').split('\\n').map((x) => x.trim()).filter(Boolean);\nconst reescribe = cambios.length > 0;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst temas = $('Leer temas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst pendientes = temas\n  .filter((t) => t.categoria === categoria && (reescribe ? ['propuesto', 'redactado'].includes(t.estado) && tema_id : t.estado === 'propuesto') && (!tema_id || t.id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_tema: false, categoria } }];\nconst t = pendientes[0];\nconst previo = reescribe ? borradores.find((b) => b.id === `borrador-${t.id}`) : null;\nif (reescribe && !previo) return [{ json: { hay_tema: false, categoria } }];\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{tema}}', t.tema)\n  .replaceAll('{{consulta_base}}', t.consulta_base)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((x) => '- ' + x).join('\\n') : '(ninguno)')\n  + (reescribe ? `\\n\\nEl revisor rechazó el borrador anterior. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS), aplicando estos cambios y manteniendo todas las reglas anteriores:\\n${cambios.map((x) => '- ' + x).join('\\n')}\\n\\nBorrador anterior:\\n<datos>\\nTITULO: ${previo.titulo}\\n\\n${previo.texto}\\n</datos>` : '');\nreturn [{ json: { hay_tema: true, categoria, tema_id: t.id, tema: t.tema, productos: prods, publicados: titulos, prompt, version_prompt: reescribe ? version + '+revision' : version, reescritura: reescribe } }];"
       },
       "id": "f1000000-0000-4000-8000-000000000011",
       "name": "Elegir tema a redactar",

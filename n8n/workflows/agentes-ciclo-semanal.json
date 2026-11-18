@@ -186,7 +186,8 @@
       "position": [
         5488,
         496
-      ]
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -212,7 +213,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        6080,
+        8488,
         496
       ],
       "retryOnFail": true,
@@ -252,7 +253,7 @@
     },
     {
       "parameters": {
-        "content": "**[Agentes] Ciclo semanal**\nObjetivo: producir un borrador por ejecución. Disparadores: lunes y jueves 9:00, o manual. Rota ojos, colesterol, cabello y efp. Llama a Research y luego a Redacción (Revisión se suma después). Cada ejecución se registra en registro_agentes con el subflujo [Sistema] Registrar evento. Al importar, elegir en cada nodo Ejecutar el subflujo que corresponde (también en los nodos Registrar).",
+        "content": "**[Agentes] Ciclo semanal**\nObjetivo: producir un borrador por ejecución. Disparadores: lunes y jueves 9:00, o manual. Rota ojos, colesterol, cabello y efp. Llama a Research, Redacción y Revisión; si Revisión rechaza, reescribe una vez con los cambios pedidos (máximo 2 intentos) y si vuelve a rechazar queda como revision_humana. Cada ejecución se registra en registro_agentes con el subflujo [Sistema] Registrar evento. Al importar, elegir en cada nodo Ejecutar el subflujo que corresponde (también en los nodos Registrar).",
         "height": 140,
         "width": 1600,
         "color": 4
@@ -309,13 +310,25 @@
             {
               "id": "d473f8e3-fde4-4f2f-8b71-da727a3086be",
               "name": "resultado",
-              "value": "ok",
+              "value": "={{ $json.resultado }}",
               "type": "string"
             },
             {
               "id": "2cc0445f-e898-40c5-8d2e-2a6dca83b177",
               "name": "entorno",
               "value": "={{ $('Resolver entorno').first().json.entorno === 'production' ? 'produccion' : 'local' }}",
+              "type": "string"
+            },
+            {
+              "id": "777cc593-1d03-56fb-8065-c80908cf129c",
+              "name": "motivo",
+              "value": "={{ $json.motivo }}",
+              "type": "string"
+            },
+            {
+              "id": "913e3364-53cb-541f-8ce7-7811953f9044",
+              "name": "entidad_id",
+              "value": "={{ $json.entidad_id }}",
               "type": "string"
             }
           ]
@@ -327,7 +340,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        5776,
+        8188,
         496
       ]
     },
@@ -442,6 +455,368 @@
         4576,
         704
       ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "gMaLAqfyT6nsnbXQ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gMaLAqfyT6nsnbXQ",
+          "cachedResultName": "[Agente] Revisión"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
+            "tema_id": "={{ $('Ejecutar Research').first().json.id }}",
+            "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
+            "intento": 1
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tema_id",
+              "displayName": "tema_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ejecucion_padre_id",
+              "displayName": "ejecucion_padre_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "intento",
+              "displayName": "intento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "a6048144-2355-574f-99fd-c739b09e2d2d",
+      "name": "Ejecutar Revisión (intento 1)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        6088,
+        296
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Nql4qSVq3As4svb1",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Nql4qSVq3As4svb1",
+          "cachedResultName": "[Agente] Redacción"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
+            "tema_id": "={{ $('Ejecutar Research').first().json.id }}",
+            "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
+            "cambios_pedidos": "={{ $('Ejecutar Revisión (intento 1)').first().json.cambios_pedidos.join('\\n') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tema_id",
+              "displayName": "tema_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ejecucion_padre_id",
+              "displayName": "ejecucion_padre_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cambios_pedidos",
+              "displayName": "cambios_pedidos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "fc8b6998-f21d-5b06-a968-4e478a08a796",
+      "name": "Ejecutar Redacción (reintento)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        6988,
+        296
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "gMaLAqfyT6nsnbXQ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gMaLAqfyT6nsnbXQ",
+          "cachedResultName": "[Agente] Revisión"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
+            "tema_id": "={{ $('Ejecutar Research').first().json.id }}",
+            "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
+            "intento": 2
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tema_id",
+              "displayName": "tema_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ejecucion_padre_id",
+              "displayName": "ejecucion_padre_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "intento",
+              "displayName": "intento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "80505758-4787-54f4-aa79-54fbebddcd8f",
+      "name": "Ejecutar Revisión (intento 2)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        7588,
+        96
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d3480607-a237-5782-98ad-1778f8196167",
+              "leftValue": "={{ !$json.error && $json.estado === 'redactado' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "440a0c91-c162-5e1f-bbb1-b8ae99b7c58b",
+      "name": "¿Redacción generó el borrador?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5788,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f235b60d-d22e-5362-919a-2b03e6b20bcb",
+              "leftValue": "={{ $json.aprobado === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c395a9f4-13a2-509e-9bdd-a2376fc12097",
+      "name": "¿Revisión aprobó (intento 1)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6388,
+        296
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f76fd3a4-315f-51a6-9252-0723ac613be8",
+              "leftValue": "={{ Array.isArray($json.cambios_pedidos) && $json.cambios_pedidos.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1e6cd8a7-018a-5e43-9661-1d77ee4dc5de",
+      "name": "¿Hay cambios para reintentar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6688,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a05a46a9-7cc7-58ba-a84d-65f778684906",
+              "leftValue": "={{ !$json.error && $json.estado === 'redactado' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f116a7ed-935b-5307-802b-f6bcea0d84fe",
+      "name": "¿Redacción generó el reintento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        7288,
+        296
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = (n) => ($(n).isExecuted ? $(n).first().json : null);\nconst tema = $('Ejecutar Research').first().json;\nconst red2 = out('Ejecutar Redacción (reintento)');\nconst red = red2 || out('Ejecutar Redacción');\nconst rev = red2 ? out('Ejecutar Revisión (intento 2)') : out('Ejecutar Revisión (intento 1)');\nconst intentos = red2 ? 2 : 1;\nconst msg = (e) => String((e && e.message) || e);\nconst fin = (resultado, motivo) => [{ json: { entidad_id: `borrador-${tema.id}`, resultado, motivo, intentos } }];\nif (red.error) return fin('error', `Redacción falló: ${msg(red.error)}`);\nif (red.estado !== 'redactado') return fin('descartado', 'Redacción descartó el borrador por sus reglas');\nif (!rev || rev.error) return fin('error', `Revisión falló: ${msg(rev && rev.error)}`);\nif (rev.hay_borrador === false) return fin('error', 'Revisión no encontró el borrador');\nif (rev.aprobado) return fin('ok', '');\nreturn fin('revision_humana', `rechazado tras ${intentos} intento(s): ${(rev.motivos || []).join(' | ')}`);"
+      },
+      "id": "06c05fba-3a3d-5819-bc5e-b1be4c53cf0d",
+      "name": "Resolver resultado final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7888,
+        496
+      ]
     }
   ],
   "pinData": {},
@@ -494,7 +869,7 @@
       "main": [
         [
           {
-            "node": "Armar evento de borrador",
+            "node": "¿Redacción generó el borrador?",
             "type": "main",
             "index": 0
           }
@@ -568,6 +943,122 @@
         [
           {
             "node": "Ejecutar Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Redacción generó el borrador?": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar Revisión (intento 1)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resolver resultado final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar Revisión (intento 1)": {
+      "main": [
+        [
+          {
+            "node": "¿Revisión aprobó (intento 1)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Revisión aprobó (intento 1)?": {
+      "main": [
+        [
+          {
+            "node": "Resolver resultado final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Hay cambios para reintentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay cambios para reintentar?": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar Redacción (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resolver resultado final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar Redacción (reintento)": {
+      "main": [
+        [
+          {
+            "node": "¿Redacción generó el reintento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Redacción generó el reintento?": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar Revisión (intento 2)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resolver resultado final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar Revisión (intento 2)": {
+      "main": [
+        [
+          {
+            "node": "Resolver resultado final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver resultado final": {
+      "main": [
+        [
+          {
+            "node": "Armar evento de borrador",
             "type": "main",
             "index": 0
           }

@@ -29,6 +29,14 @@
             {
               "name": "tema_id",
               "type": "string"
+            },
+            {
+              "name": "ejecucion_padre_id",
+              "type": "string"
+            },
+            {
+              "name": "intento",
+              "type": "number"
             }
           ]
         }
