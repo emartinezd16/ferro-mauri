@@ -184,7 +184,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1800,
+        2400,
         0
       ],
       "executeOnce": true
@@ -223,7 +223,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2400,
+        3000,
         0
       ]
     },
@@ -257,7 +257,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2700,
+        3300,
         0
       ]
     },
@@ -285,7 +285,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        3300,
+        3900,
         200
       ],
       "retryOnFail": true,
@@ -294,14 +294,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const c = $('Elegir borrador a revisar').first().json;\nconst texto = c.texto;\nlet motivo = '';\nconst prohibidos = /\\b(cura|curar|curan|curar[aá]|garantiza\\w*|milagro\\w*|dosis|posolog[ií]a|miligramos|estatinas?|atorvastatina|simvastatina|rosuvastatina)\\b/i;\nconst hallado = (c.titulo + ' ' + texto).match(prohibidos);\nif (hallado) motivo = `término prohibido (${hallado[0]})`;\nif (!motivo && /^(TITULO|PRODUCTOS):|despu[eé]s, el texto en markdown/im.test(texto)) motivo = 'quedaron marcas del formato de redacción';\nconst palabras = texto.split(/\\s+/).filter(Boolean).length;\nif (!motivo && (palabras < 550 || palabras > 900)) motivo = `cuerpo fuera de 550-900 palabras (${palabras})`;\nif (!motivo && (texto.match(/^##\\s/gm) || []).length < 3) motivo = 'menos de 3 secciones con subtítulo';\nif (!motivo && !/no sustituye/i.test(texto)) motivo = 'falta el aviso de que no sustituye la consulta profesional';\nreturn [{ json: { ...c, reglas_ok: !motivo, motivo_reglas: motivo } }];"
+        "jsCode": "const c = $('Elegir borrador a revisar').first().json;\nconst texto = c.texto;\nlet motivo = '';\nconst reglas = $('Extraer prohibidas').first().json.data.split('\\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => {\n  const [etiqueta, ...resto] = l.split('|');\n  let patron = resto.join('|').trim();\n  const crudo = patron.startsWith('~');\n  if (crudo) patron = patron.slice(1);\n  try { return { etiqueta: etiqueta.trim(), re: new RegExp(crudo ? patron : `(?<![\\\\p{L}\\\\p{N}])(?:${patron})(?![\\\\p{L}\\\\p{N}])`, 'iu') }; }\n  catch (e) { throw new Error(`prohibidas.md: patrón inválido en \"${etiqueta.trim()}\"`); }\n});\nfor (const r of reglas) {\n  const m = (c.titulo + ' ' + texto).match(r.re);\n  if (m) { motivo = `término prohibido (${r.etiqueta}: ${m[0]})`; break; }\n}\nif (!motivo && /^(TITULO|PRODUCTOS):|despu[eé]s, el texto en markdown/im.test(texto)) motivo = 'quedaron marcas del formato de redacción';\nconst palabras = texto.split(/\\s+/).filter(Boolean).length;\nif (!motivo && (palabras < 550 || palabras > 900)) motivo = `cuerpo fuera de 550-900 palabras (${palabras})`;\nif (!motivo && (texto.match(/^##\\s/gm) || []).length < 3) motivo = 'menos de 3 secciones con subtítulo';\nif (!motivo && !/no sustituye/i.test(texto)) motivo = 'falta el aviso de que no sustituye la consulta profesional';\nreturn [{ json: { ...c, reglas_ok: !motivo, motivo_reglas: motivo } }];"
       },
       "id": "f2000000-0000-4000-8000-000000000014",
       "name": "Aplicar reglas fijas",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3000,
+        3600,
         -200
       ]
     },
@@ -335,7 +335,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3300,
+        3900,
         -200
       ]
     },
@@ -355,7 +355,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3600,
+        4200,
         -400
       ]
     },
@@ -368,7 +368,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5400,
+        6000,
         -400
       ]
     },
@@ -409,7 +409,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3600,
+        4200,
         0
       ]
     },
@@ -441,7 +441,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        5700,
+        6300,
         -200
       ]
     },
@@ -454,7 +454,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3900,
+        4500,
         -400
       ]
     },
@@ -488,7 +488,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4200,
+        4800,
         -400
       ]
     },
@@ -501,7 +501,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4500,
+        5100,
         -200
       ]
     },
@@ -521,7 +521,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4800,
+        5400,
         -200
       ],
       "retryOnFail": true,
@@ -536,7 +536,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5100,
+        5700,
         -200
       ]
     },
@@ -570,7 +570,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5400,
+        6000,
         -200
       ]
     },
@@ -707,7 +707,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        5400,
+        6000,
         0
       ]
     },
@@ -735,7 +735,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        5700,
+        6300,
         0
       ],
       "retryOnFail": true,
@@ -751,7 +751,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        6000,
+        6600,
         0
       ]
     },
@@ -876,7 +876,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        6000,
+        6600,
         -200
       ]
     },
@@ -904,7 +904,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        6300,
+        6900,
         -200
       ],
       "retryOnFail": true,
@@ -920,7 +920,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6600,
+        7200,
         -200
       ]
     },
@@ -997,7 +997,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3000,
+        3600,
         200
       ]
     },
@@ -1010,8 +1010,36 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3600,
+        4200,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/prompts/prohibidas.md",
+        "options": {}
+      },
+      "id": "8747bd10-b934-5fbc-aa11-525ecef09122",
+      "name": "Leer prohibidas",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "4cb8333c-4f5b-564c-9c9c-54930dc51ff3",
+      "name": "Extraer prohibidas",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        0
       ]
     }
   ],
@@ -1086,7 +1114,7 @@
       "main": [
         [
           {
-            "node": "Leer borradores",
+            "node": "Leer prohibidas",
             "type": "main",
             "index": 0
           }
@@ -1357,6 +1385,28 @@
         [
           {
             "node": "Devolver resultado sin borrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer prohibidas": {
+      "main": [
+        [
+          {
+            "node": "Extraer prohibidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer prohibidas": {
+      "main": [
+        [
+          {
+            "node": "Leer borradores",
             "type": "main",
             "index": 0
           }
