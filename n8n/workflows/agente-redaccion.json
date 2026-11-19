@@ -483,7 +483,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const v = $json;\nconst base = $('Elegir tema a redactar').first().json;\nconst prompt = base.prompt + '\\n\\nTu borrador anterior no cumplió el formato: ' + v.errores.join('; ') + '. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS).';\nreturn [{ json: { prompt, acumulado: { llm_llamadas: v.llm_llamadas, tokens_entrada: v.tokens_entrada, tokens_salida: v.tokens_salida, duracion_llm_s: v.duracion_llm_s }, errores_previos: v.errores } }];\n"
+        "jsCode": "const v = $json;\nconst base = $('Elegir tema a redactar').first().json;\nconst b = v.borrador || {};\nconst previo = b.cuerpo_md ? `\\n\\nBorrador anterior (reescríbelo completo corrigiendo el problema, sin perder lo que está bien):\\n<datos>\\nTITULO: ${b.titulo}\\nMETA: ${b.meta_descripcion}\\nCUERPO:\\n${b.cuerpo_md}\\n</datos>` : '';\nconst largo = v.errores.some((e) => e.startsWith('faltan')) ? ' Amplía el cuerpo con más detalle útil (hábitos, cuándo consultar al farmacéutico, ejemplos cotidianos) hasta unas 800 palabras, sin inventar datos ni repetirte.' : v.errores.some((e) => e.startsWith('sobran')) ? ' Acórtalo hasta unas 800 palabras.' : '';\nconst prompt = base.prompt + previo + '\\n\\nTu borrador anterior no cumplió el formato: ' + v.errores.join('; ') + '. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS).' + largo;\nreturn [{ json: { prompt, acumulado: { llm_llamadas: v.llm_llamadas, tokens_entrada: v.tokens_entrada, tokens_salida: v.tokens_salida, duracion_llm_s: v.duracion_llm_s }, errores_previos: v.errores } }];\n"
       },
       "id": "2b35e3e6-3f86-5f13-8ba3-716f9514af16",
       "name": "Armar reintento",
@@ -500,7 +500,7 @@
         "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: $('Resolver modelo').first().json.temperatura, num_ctx: 4096, num_predict: $('Resolver modelo').first().json.max_tokens }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: $('Resolver modelo').first().json.temperatura, num_ctx: 6144, num_predict: $('Resolver modelo').first().json.max_tokens }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 600000
         }

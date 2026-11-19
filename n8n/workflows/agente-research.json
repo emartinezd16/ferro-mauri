@@ -97,7 +97,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        8436,
+        9036,
         -560
       ]
     },
@@ -111,7 +111,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        8740,
+        9340,
         -560
       ]
     },
@@ -125,7 +125,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        9028,
+        9628,
         -560
       ]
     },
@@ -139,7 +139,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        9332,
+        9932,
         -560
       ]
     },
@@ -166,7 +166,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        9636,
+        10236,
         -560
       ],
       "executeOnce": true,
@@ -200,7 +200,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        9940,
+        10540,
         -560
       ],
       "executeOnce": true,
@@ -234,7 +234,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        10228,
+        10828,
         -560
       ],
       "executeOnce": true,
@@ -247,14 +247,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const categoria = $('Fijar categoría').first().json.categoria;\nconst forzar = $('Fijar categoría').first().json.forzar === true;\nconst previo = $('Leer temas').all().map((i) => i.json).find((t) => t.id === `tema-${$now.toFormat('yyyy-MM-dd')}-${categoria}`);\nif (previo && previo.estado === 'redactado' && !forzar) return [{ json: { hay_candidato: false, categoria, motivo: 'ya hay un tema redactado hoy para esta categoría (usa forzar para repetirlo)' } }];\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst consultas = $('Leer consultas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst ultima = consultas.map((c) => c.fecha_carga).sort().pop();\nconst candidatas = consultas\n  .filter((c) => c.fecha_carga === ultima && String(c.pagina).split('/')[1] === categoria)\n  .map((c) => ({ ...c, impresiones: Number(c.impresiones), ctr: Number(c.ctr) }))\n  .filter((c) => c.ctr < 0.03)\n  .sort((a, b) => b.impresiones - a.impresiones);\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nif (!candidatas.length || !prods.length) {\n  return [{ json: { hay_candidato: false, categoria, motivo: !candidatas.length ? 'sin consulta con CTR bajo' : 'sin productos con stock' } }];\n}\nconst consulta_base = candidatas[0].consulta;\nconst dato = { impresiones: candidatas[0].impresiones, ctr: candidatas[0].ctr, comparado_con: 'sin_base', fuente: 'Search Console' };\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{consulta_base}}', consulta_base)\n  .replaceAll('{{dato}}', `- impresiones: ${dato.impresiones}\\n- ctr: ${dato.ctr}\\n- comparado_con: ${dato.comparado_con}\\n- fuente: ${dato.fuente}`)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((t) => '- ' + t).join('\\n') : '(ninguno)');\nreturn [{ json: { hay_candidato: true, categoria, consulta_base, productos: prods, publicados: titulos, prompt, version_prompt: version, dato, formato: {\"type\": \"object\", \"properties\": {\"hay_tema\": {\"type\": \"boolean\"}, \"motivo\": {\"type\": \"string\"}, \"tema\": {\"type\": \"string\"}, \"enfoque\": {\"type\": \"string\"}, \"preguntas\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"productos\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"dato_usado\": {\"type\": \"object\", \"properties\": {\"metrica\": {\"type\": \"string\"}, \"valor\": {\"type\": \"number\"}, \"comparado_con\": {\"type\": \"string\"}, \"fuente\": {\"type\": \"string\"}}, \"required\": [\"metrica\", \"valor\", \"comparado_con\", \"fuente\"]}}, \"required\": [\"hay_tema\", \"motivo\", \"tema\", \"enfoque\", \"preguntas\", \"productos\", \"dato_usado\"]} } }];"
+        "jsCode": "const categoria = $('Fijar categoría').first().json.categoria;\nconst forzar = $('Fijar categoría').first().json.forzar === true;\nconst previo = $('Leer temas').all().map((i) => i.json).find((t) => t.id === `tema-${$now.toFormat('yyyy-MM-dd')}-${categoria}`);\nif (previo && previo.estado === 'redactado' && !forzar) return [{ json: { hay_candidato: false, categoria, motivo: 'ya hay un tema redactado hoy para esta categoría (usa forzar para repetirlo)' } }];\nconst reglas = $('Extraer reglas').first().json.data || {};\nconst grupos = {};\nfor (const p of reglas.palabras || []) (grupos[p.motivo] ||= []).push(p.texto + (p.variantes ? '*' : ''));\nfor (const a of reglas.avanzado || []) (grupos[a.motivo] ||= []).push('(otras formas)');\nconst prohibidas = Object.entries(grupos).map(([m, ws]) => '- ' + m + ': ' + ws.join(', ')).join('\\n');\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst consultas = $('Leer consultas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst ultima = consultas.map((c) => c.fecha_carga).sort().pop();\nconst candidatas = consultas\n  .filter((c) => c.fecha_carga === ultima && String(c.pagina).split('/')[1] === categoria)\n  .map((c) => ({ ...c, impresiones: Number(c.impresiones), ctr: Number(c.ctr) }))\n  .filter((c) => c.ctr < 0.03)\n  .sort((a, b) => b.impresiones - a.impresiones);\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nif (!candidatas.length || !prods.length) {\n  return [{ json: { hay_candidato: false, categoria, motivo: !candidatas.length ? 'sin consulta con CTR bajo' : 'sin productos con stock' } }];\n}\nconst consulta_base = candidatas[0].consulta;\nconst dato = { impresiones: candidatas[0].impresiones, ctr: candidatas[0].ctr, comparado_con: 'sin_base', fuente: 'Search Console' };\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{prohibidas}}', prohibidas)\n  .replaceAll('{{consulta_base}}', consulta_base)\n  .replaceAll('{{dato}}', `- impresiones: ${dato.impresiones}\\n- ctr: ${dato.ctr}\\n- comparado_con: ${dato.comparado_con}\\n- fuente: ${dato.fuente}`)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((t) => '- ' + t).join('\\n') : '(ninguno)');\nreturn [{ json: { hay_candidato: true, categoria, consulta_base, productos: prods, publicados: titulos, prompt, version_prompt: version, dato, formato: {\"type\": \"object\", \"properties\": {\"hay_tema\": {\"type\": \"boolean\"}, \"motivo\": {\"type\": \"string\"}, \"tema\": {\"type\": \"string\"}, \"enfoque\": {\"type\": \"string\"}, \"preguntas\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"productos\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"dato_usado\": {\"type\": \"object\", \"properties\": {\"metrica\": {\"type\": \"string\"}, \"valor\": {\"type\": \"number\"}, \"comparado_con\": {\"type\": \"string\"}, \"fuente\": {\"type\": \"string\"}}, \"required\": [\"metrica\", \"valor\", \"comparado_con\", \"fuente\"]}}, \"required\": [\"hay_tema\", \"motivo\", \"tema\", \"enfoque\", \"preguntas\", \"productos\", \"dato_usado\"]} } }];"
       },
       "id": "bb37c03f-d6a6-4ce4-9c7b-258a272f0fa9",
       "name": "Elegir tema candidato",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        10832,
+        11432,
         -560
       ]
     },
@@ -288,7 +288,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        11136,
+        11736,
         -560
       ]
     },
@@ -308,7 +308,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        11440,
+        12040,
         -752
       ],
       "retryOnFail": true,
@@ -323,7 +323,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        14136,
+        14736,
         -752
       ]
     },
@@ -455,7 +455,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        14440,
+        15040,
         -752
       ],
       "credentials": {
@@ -489,7 +489,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        11728,
+        12328,
         -352
       ],
       "retryOnFail": true,
@@ -536,7 +536,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        15032,
+        15632,
         -752
       ],
       "retryOnFail": true,
@@ -552,7 +552,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        15336,
+        15936,
         -752
       ]
     },
@@ -565,7 +565,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12032,
+        12632,
         -352
       ]
     },
@@ -684,7 +684,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        14728,
+        15328,
         -752
       ]
     },
@@ -755,7 +755,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        11440,
+        12040,
         -352
       ]
     },
@@ -768,7 +768,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        11728,
+        12328,
         -752
       ]
     },
@@ -802,7 +802,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        12032,
+        12632,
         -752
       ]
     },
@@ -815,7 +815,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12336,
+        12936,
         -560
       ]
     },
@@ -835,7 +835,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        12640,
+        13240,
         -560
       ],
       "retryOnFail": true,
@@ -850,7 +850,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12928,
+        13528,
         -560
       ]
     },
@@ -884,7 +884,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        13232,
+        13832,
         -560
       ]
     },
@@ -1009,7 +1009,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        13536,
+        14136,
         -352
       ]
     },
@@ -1037,7 +1037,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        13840,
+        14440,
         -352
       ],
       "retryOnFail": true,
@@ -1053,7 +1053,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        14128,
+        14728,
         -352
       ]
     },
@@ -1107,7 +1107,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        13536,
+        14136,
         -752
       ]
     },
@@ -1135,7 +1135,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        13836,
+        14436,
         -752
       ]
     },
@@ -1159,10 +1159,38 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        10528,
+        11128,
         -560
       ],
       "executeOnce": true
+    },
+    {
+      "parameters": {
+        "fileSelector": "/config/reglas.json",
+        "options": {}
+      },
+      "id": "d7af112b-5080-54a8-a556-556648e72a8d",
+      "name": "Leer reglas",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        8432,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "id": "07a0fa14-dcbe-51c4-aaa2-210b52df80bf",
+      "name": "Extraer reglas",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        8732,
+        -560
+      ]
     }
   ],
   "pinData": {},
@@ -1511,7 +1539,7 @@
       "main": [
         [
           {
-            "node": "Leer prompt de Research",
+            "node": "Leer reglas",
             "type": "main",
             "index": 0
           }
@@ -1545,6 +1573,28 @@
         [
           {
             "node": "Elegir tema candidato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer reglas": {
+      "main": [
+        [
+          {
+            "node": "Extraer reglas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer reglas": {
+      "main": [
+        [
+          {
+            "node": "Leer prompt de Research",
             "type": "main",
             "index": 0
           }
