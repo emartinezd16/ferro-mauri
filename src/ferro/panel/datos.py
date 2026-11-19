@@ -46,9 +46,27 @@ VIGENCIA_S = 15
 def traer_datos() -> dict:
     """Lee las hojas vía n8n; reutiliza el resultado unos segundos porque cada lectura tarda ~2 s."""
     if _cache["datos"] is None or time.monotonic() > _cache["hasta"]:
-        _cache["datos"] = _pedir("GET", "/webhook/panel-datos")
+        crudos = _pedir("GET", "/webhook/panel-datos")
+        if not isinstance(crudos.get("feedback"), list):
+            crudos["feedback"] = []
+        _cache["datos"] = crudos
         _cache["hasta"] = time.monotonic() + VIGENCIA_S
     return _cache["datos"]
+
+
+def enviar_feedback(borrador_id: str, veredicto: str, motivo: str, quien: str) -> dict:
+    _cache["datos"] = None
+    return _pedir("POST", "/webhook/panel-feedback", {"borrador_id": borrador_id, "veredicto": veredicto, "motivo": motivo, "quien": quien})
+
+
+def _feedback_de(datos: dict, borrador_id: str) -> list[dict]:
+    """Feedback previo del borrador, del más reciente al más antiguo."""
+    propios = [f for f in (datos.get("feedback") or []) if str(f.get("borrador_id")) == borrador_id]
+    salida = [
+        {"veredicto": str(f.get("veredicto") or ""), "motivo": str(f.get("motivo") or ""), "quien": str(f.get("quien") or ""), "fecha": str(f.get("fecha") or ""), "fecha_texto": fecha_texto(f.get("fecha"))}
+        for f in propios
+    ]
+    return sorted(salida, key=lambda f: f["fecha"], reverse=True)
 
 
 def ejecutar(accion: str, categoria: str = "", tema_id: str = "", intento: int = 1) -> dict:
@@ -223,7 +241,16 @@ def borrador_de_ciclo(datos: dict, ciclo_id: str) -> dict | None:
             }
         )
     base = next(c for c in listar_ciclos({"eventos": datos["eventos"]}) if c["id"] == ciclo_id)
-    return {**base, "tema_id": tema_id, "titulo": intentos[-1]["titulo"], "meta": intentos[-1]["meta"], "intentos": intentos}
+    borrador_id = str(borradores[-1].get("id") or "")
+    return {
+        **base,
+        "tema_id": tema_id,
+        "titulo": intentos[-1]["titulo"],
+        "meta": intentos[-1]["meta"],
+        "intentos": intentos,
+        "borrador_id": borrador_id,
+        "feedback": _feedback_de(datos, borrador_id),
+    }
 
 
 def opciones(datos: dict) -> dict:

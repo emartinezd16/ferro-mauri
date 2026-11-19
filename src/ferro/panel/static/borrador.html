@@ -32,6 +32,15 @@ aside ul{margin:0 0 14px;padding-left:18px}
 .chips span{background:var(--mal-fondo);color:var(--mal-texto);border-radius:999px;padding:2px 11px;font-size:14px}
 dl{margin:0;display:grid;grid-template-columns:100px 1fr;gap:8px 12px;font-size:15px}
 dt{color:var(--suave)}dd{margin:0;overflow-wrap:anywhere}
+.veredicto{border:0;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:4px}
+.veredicto legend{font-size:14px;font-weight:600;padding:0;margin-bottom:4px}
+.veredicto label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.veredicto input{width:20px;height:20px;accent-color:var(--boton)}
+textarea{width:100%;min-height:96px;padding:10px 12px;border:1px solid var(--campo);border-radius:8px;background:#fff;resize:vertical;margin:6px 0 12px}
+.historial-fb{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.historial-fb li{border-top:1px solid var(--borde);padding-top:12px;font-size:15px}
+.historial-fb .quien{display:block;color:var(--suave);font-size:14px}
+.historial-fb p{margin:4px 0 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -54,6 +63,33 @@ function markdown(texto) {
     const cuerpo = (h ? h[1] : b).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
     return h ? `<h2>${cuerpo}</h2>` : `<p>${cuerpo}</p>`;
   }).join('');
+}
+
+const VEREDICTOS = [['aprobado', 'Aprobado'], ['cambios_menores', 'Cambios menores'], ['cambios_mayores', 'Cambios mayores'], ['rechazado', 'Rechazado']];
+const nombreVeredicto = (v) => (VEREDICTOS.find(([k]) => k === v) || [v, v])[1];
+
+function listaFeedback(lista) {
+  if (!lista || !lista.length) return '<p class="nota">Todavía no hay feedback.</p>';
+  return `<ul class="historial-fb">${lista.map((f) => `<li><strong>${esc(nombreVeredicto(f.veredicto))}</strong>
+    <span class="quien">${esc(f.fecha_texto || f.fecha)} · ${esc(f.quien)}</span>${f.motivo ? `<p>${esc(f.motivo)}</p>` : ''}</li>`).join('')}</ul>`;
+}
+
+async function guardarFeedback(ev) {
+  ev.preventDefault();
+  const veredicto = document.querySelector('input[name=veredicto]:checked').value;
+  const motivo = $('motivo').value.trim();
+  const estado = $('estado-fb');
+  if (veredicto !== 'aprobado' && !motivo) { estado.textContent = 'Escribe el motivo para este veredicto.'; $('motivo').focus(); return; }
+  $('guardar-fb').disabled = true;
+  estado.textContent = 'Guardando…';
+  try {
+    await post('/api/feedback', { borrador_id: datos.borrador_id, veredicto, motivo });
+    estado.textContent = 'Feedback guardado.';
+    $('motivo').value = '';
+    datos = await api(`/api/ciclos/${encodeURIComponent(datos.id)}/borrador`);
+    $('lista-fb').innerHTML = listaFeedback(datos.feedback);
+  } catch (e) { estado.textContent = e.message; }
+  $('guardar-fb').disabled = false;
 }
 
 function pintar() {
@@ -79,11 +115,25 @@ function pintar() {
           <dt>Categoría</dt><dd>${esc(nombreCategoria(datos.categoria))}</dd>
           <dt>Prompt</dt><dd>${esc(i.version_prompt || '—')}</dd>
           <dt>Revisado con</dt><dd>${esc(i.revisor || '—')}</dd></dl></section>
+        <section class="tarjeta" aria-labelledby="t-veredicto"><h2 id="t-veredicto">Tu veredicto</h2>
+          <form id="form-fb" novalidate>
+            <fieldset class="veredicto"><legend>Qué opinas del borrador</legend>
+              ${VEREDICTOS.map(([v, t], k) => `<label><input type="radio" name="veredicto" value="${v}"${k === 0 ? ' checked' : ''}> ${t}</label>`).join('')}
+            </fieldset>
+            <label class="campo" for="motivo">Motivo <span class="nota" id="ayuda-motivo">(obligatorio si no lo apruebas)</span></label>
+            <textarea id="motivo" maxlength="1000" aria-describedby="ayuda-motivo"></textarea>
+            <button class="btn" id="guardar-fb" type="submit">Guardar</button>
+            <p class="nota" id="estado-fb" role="status" style="margin:10px 0 0"></p>
+          </form>
+          <h3 style="font-size:15px;margin-top:20px">Feedback previo</h3>
+          <div id="lista-fb">${listaFeedback(datos.feedback)}</div>
+        </section>
         <div class="fila"><button class="btn" id="copiar" type="button" style="flex:1 1 140px;justify-content:center">Copiar texto</button></div>
         <p class="nota" id="copiado" role="status" style="margin:0" hidden>Texto copiado.</p>
       </aside>
     </div>`;
   document.querySelectorAll('[role=tab]').forEach((b) => { b.onclick = () => { activo = Number(b.dataset.k); pintar(); }; });
+  $('form-fb').onsubmit = guardarFeedback;
   $('copiar').onclick = async () => {
     try { await navigator.clipboard.writeText(`${i.titulo}\n\n${i.texto}`); $('copiado').hidden = false; }
     catch (e) { $('copiado').hidden = false; $('copiado').textContent = 'No se pudo copiar; selecciona el texto a mano.'; }

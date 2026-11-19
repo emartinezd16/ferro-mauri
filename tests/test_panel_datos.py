@@ -63,3 +63,54 @@ def test_api_devuelve_502_si_n8n_no_responde(monkeypatch):
 
     monkeypatch.setattr(datos, "traer_datos", caido)
     assert TestClient(app).get("/api/ciclos").status_code == 502
+
+
+def _cliente_feedback(monkeypatch, datos_panel=DATOS):
+    monkeypatch.setattr(datos, "traer_datos", lambda: datos_panel)
+    enviado = {}
+    monkeypatch.setattr(datos, "_pedir", lambda m, r, c=None, e=60: enviado.update(m=m, r=r, c=c) or {"ok": True})
+    return TestClient(app), enviado
+
+
+def test_feedback_feliz_llama_al_webhook(monkeypatch):
+    cliente, enviado = _cliente_feedback(monkeypatch)
+    r = cliente.post("/api/feedback", json={"borrador_id": "borrador-x", "veredicto": "cambios_menores", "motivo": "Falta la fuente"})
+    assert r.status_code == 201 and r.json() == {"ok": True}
+    assert enviado["m"] == "POST" and enviado["r"] == "/webhook/panel-feedback"
+    assert enviado["c"] == {"borrador_id": "borrador-x", "veredicto": "cambios_menores", "motivo": "Falta la fuente", "quien": "dueño"}
+
+
+def test_feedback_aprobado_no_exige_motivo(monkeypatch):
+    cliente, _ = _cliente_feedback(monkeypatch)
+    assert cliente.post("/api/feedback", json={"borrador_id": "b1", "veredicto": "aprobado"}).status_code == 201
+
+
+def test_feedback_rechaza_veredicto_invalido_y_motivo_faltante(monkeypatch):
+    cliente, enviado = _cliente_feedback(monkeypatch)
+    assert cliente.post("/api/feedback", json={"borrador_id": "b1", "veredicto": "meh", "motivo": "x"}).status_code == 422
+    assert cliente.post("/api/feedback", json={"borrador_id": "b1", "veredicto": "rechazado", "motivo": "  "}).status_code == 422
+    assert cliente.post("/api/feedback", json={"borrador_id": "", "veredicto": "aprobado"}).status_code == 422
+    assert cliente.post("/api/feedback", json={"borrador_id": "b1", "veredicto": "aprobado", "motivo": "x" * 1001}).status_code == 422
+    assert enviado == {}
+
+
+def test_borrador_incluye_feedback_del_borrador():
+    bid = datos.borrador_de_ciclo(DATOS, "158")["borrador_id"]
+    con = {
+        **DATOS,
+        "feedback": [
+            {"borrador_id": bid, "veredicto": "aprobado", "motivo": "", "quien": "dueño", "fecha": "2026-11-19T10:00:00Z"},
+            {"borrador_id": bid, "veredicto": "rechazado", "motivo": "Tono", "quien": "Ana", "fecha": "2026-11-19T12:00:00Z"},
+            {"borrador_id": "otro", "veredicto": "aprobado", "motivo": "", "quien": "x", "fecha": "2026-11-19T11:00:00Z"},
+        ],
+    }
+    fb = datos.borrador_de_ciclo(con, "158")["feedback"]
+    assert [f["veredicto"] for f in fb] == ["rechazado", "aprobado"] and fb[0]["quien"] == "Ana"
+    assert datos.borrador_de_ciclo(DATOS, "158")["feedback"] == []
+
+
+def test_traer_datos_tolera_feedback_ausente(monkeypatch):
+    datos._cache["datos"] = None
+    monkeypatch.setattr(datos, "_pedir", lambda m, r, c=None, e=60: {"temas": [], "borradores": [], "eventos": []})
+    assert datos.traer_datos()["feedback"] == []
+    datos._cache["datos"] = None

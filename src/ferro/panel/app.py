@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, model_validator
 
 from ferro.panel import datos, reglas
 
@@ -99,6 +100,28 @@ def ejecutar(cuerpo: Ejecucion) -> dict:
         raise HTTPException(status_code=422, detail=str(e)) from e
     except datos.N8nNoDisponible as e:
         raise HTTPException(status_code=502, detail=str(e)) from e
+
+
+class Feedback(BaseModel):
+    borrador_id: str = Field(min_length=1)
+    veredicto: Literal["aprobado", "cambios_menores", "cambios_mayores", "rechazado"]
+    motivo: str = Field(default="", max_length=1000)
+    quien: str = Field(default="dueño", max_length=60)
+
+    @model_validator(mode="after")
+    def _motivo_requerido(self) -> "Feedback":
+        if self.veredicto != "aprobado" and not self.motivo.strip():
+            raise ValueError("El motivo es obligatorio si el veredicto no es aprobado.")
+        return self
+
+
+@app.post("/api/feedback", status_code=201)
+def guardar_feedback(cuerpo: Feedback) -> dict:
+    try:
+        datos.enviar_feedback(cuerpo.borrador_id.strip(), cuerpo.veredicto, cuerpo.motivo.strip(), cuerpo.quien.strip() or "dueño")
+    except datos.N8nNoDisponible as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+    return {"ok": True}
 
 
 @app.get("/api/palabras")
