@@ -67,6 +67,7 @@ function pintar() {
 async function elegir(id) {
   sel = id; pintar();
   const caja = $('detalle');
+  caja.hidden = false; caja.innerHTML = cargando('Cargando el detalle…');
   try {
     const d = await api(`/api/ciclos/${encodeURIComponent(id)}`);
     const lineas = [];
@@ -88,10 +89,11 @@ async function elegir(id) {
 }
 
 (async () => {
+  $('detalle').hidden = false; $('detalle').innerHTML = cargando('Cargando el historial…');
   try {
     ciclos = (await api('/api/ciclos')).ciclos;
     pintar();
-    if (ciclos.length) elegir(ciclos[0].id);
+    if (ciclos.length) elegir(ciclos[0].id); else $('detalle').hidden = true;
   } catch (e) { const a = $('aviso'); a.hidden = false; a.className = 'aviso err'; a.textContent = `No se pudo cargar el historial: ${e.message}`; pintarFiltros(); }
 })();
 </script>

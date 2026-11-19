@@ -64,7 +64,7 @@ ol.pasos li:first-child{border-top:0}
 
 <section style="margin-top:44px">
 <h2 style="font-size:18px;font-weight:600;margin-bottom:4px">Última ejecución</h2>
-<p class="nota" id="ult-sub" style="margin:0 0 16px">Cargando…</p>
+<p class="cargando" id="ult-sub" role="status" style="margin:0 0 16px"><span class="spinner" aria-hidden="true"></span>Cargando la última ejecución…</p>
 <div class="tarjeta"><ol class="pasos" id="pasos"></ol></div>
 <p id="ult-res" style="margin:16px 0 0;font-weight:600"></p>
 </section>
@@ -100,14 +100,14 @@ async function cargar() {
 
 function aviso(id, texto, error) { const e = $(id); e.hidden = false; e.className = 'aviso' + (error ? ' err' : ''); e.textContent = texto; }
 
-async function lanzar(boton, datos, destino, mensaje) {
-  boton.disabled = true;
-  try {
-    await post('/api/ejecutar', datos);
-    aviso(destino, mensaje);
-    return true;
-  } catch (e) { aviso(destino, `No se pudo iniciar: ${e.message}`, true); return false; }
-  finally { boton.disabled = false; }
+function lanzar(boton, datos, destino, mensaje) {
+  return conCarga(boton, 'Iniciando…', async () => {
+    try {
+      await post('/api/ejecutar', datos);
+      aviso(destino, mensaje);
+      return true;
+    } catch (e) { aviso(destino, `No se pudo iniciar: ${e.message}`, true); return false; }
+  });
 }
 
 $('generar').onclick = async () => {

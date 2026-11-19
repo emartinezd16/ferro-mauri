@@ -33,4 +33,10 @@ label.campo{font-size:14px;font-weight:600}
 mark{background:var(--mal-fondo);color:var(--mal-texto);border-radius:3px;padding:0 2px}
 .aviso{margin:16px 0 0;padding:12px 16px;border-radius:8px;background:var(--tinte);font-size:15px}
 .aviso.err{background:var(--mal-fondo);color:var(--mal-texto)}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--campo);border-top-color:var(--boton);border-radius:50%;animation:giro .8s linear infinite;vertical-align:-3px;margin-right:8px;flex:none}
+.btn .spinner{border-color:rgba(255,255,255,.45);border-top-color:#fff}
+.btn.sec .spinner,.btn.neutro .spinner{border-color:var(--campo);border-top-color:var(--boton)}
+.cargando{display:flex;align-items:center;color:var(--suave);font-size:15px;margin:24px 0}
+@keyframes giro{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
 @media (max-width:560px){.barra,main{padding-left:16px;padding-right:16px}}

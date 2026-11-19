@@ -13,6 +13,17 @@ async function api(ruta, opciones) {
   return cuerpo;
 }
 
+const cargando = (texto) => `<p class="cargando" role="status"><span class="spinner" aria-hidden="true"></span>${esc(texto)}</p>`;
+
+async function conCarga(boton, texto, tarea) {
+  const original = boton.innerHTML;
+  boton.disabled = true;
+  boton.setAttribute('aria-busy', 'true');
+  boton.innerHTML = `<span class="spinner" aria-hidden="true"></span>${esc(texto)}`;
+  try { return await tarea(); }
+  finally { boton.innerHTML = original; boton.removeAttribute('aria-busy'); boton.disabled = false; }
+}
+
 const post = (ruta, datos) => api(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
 const nombreCategoria = (c) => (c ? c.charAt(0).toUpperCase() + c.slice(1) : '');
 const duracion = (s) => (s == null ? '' : s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`);

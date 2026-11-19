@@ -47,7 +47,7 @@ textarea{width:100%;min-height:96px;padding:10px 12px;border:1px solid var(--cam
 <header><div class="barra"><b>Panel de contenidos</b><nav id="nav" aria-label="Secciones"></nav></div></header>
 <main class="ancho">
 <a class="volver" href="/historial">← Volver al historial</a>
-<div id="contenido"><p class="nota" style="margin-top:24px">Cargando…</p></div>
+<div id="contenido"><p class="cargando" role="status"><span class="spinner" aria-hidden="true"></span>Cargando el borrador…</p></div>
 </main>
 <script src="/static/comun.js"></script>
 <script>
@@ -80,16 +80,16 @@ async function guardarFeedback(ev) {
   const motivo = $('motivo').value.trim();
   const estado = $('estado-fb');
   if (veredicto !== 'aprobado' && !motivo) { estado.textContent = 'Escribe el motivo para este veredicto.'; $('motivo').focus(); return; }
-  $('guardar-fb').disabled = true;
-  estado.textContent = 'Guardando…';
-  try {
-    await post('/api/feedback', { borrador_id: datos.borrador_id, veredicto, motivo });
-    estado.textContent = 'Feedback guardado.';
-    $('motivo').value = '';
-    datos = await api(`/api/ciclos/${encodeURIComponent(datos.id)}/borrador`);
-    $('lista-fb').innerHTML = listaFeedback(datos.feedback);
-  } catch (e) { estado.textContent = e.message; }
-  $('guardar-fb').disabled = false;
+  estado.textContent = '';
+  await conCarga($('guardar-fb'), 'Guardando…', async () => {
+    try {
+      await post('/api/feedback', { borrador_id: datos.borrador_id, veredicto, motivo });
+      estado.textContent = 'Feedback guardado.';
+      $('motivo').value = '';
+      datos = await api(`/api/ciclos/${encodeURIComponent(datos.id)}/borrador`);
+      $('lista-fb').innerHTML = listaFeedback(datos.feedback);
+    } catch (e) { estado.textContent = e.message; }
+  });
 }
 
 function pintar() {
