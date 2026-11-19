@@ -6,10 +6,12 @@ function navegacion(actual) {
   $('nav').innerHTML = items.map(([href, t]) => `<a href="${href}"${href === actual ? ' aria-current="page"' : ''}>${t}</a>`).join('');
 }
 
+const textoError = (d) => (typeof d === 'string' ? d : Array.isArray(d) ? d.map((x) => x.msg || JSON.stringify(x)).join('; ') : d && d.message ? d.message : JSON.stringify(d));
+
 async function api(ruta, opciones) {
   const res = await fetch(ruta, opciones);
   const cuerpo = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(cuerpo.detail || `Error ${res.status}`);
+  if (!res.ok) throw new Error(cuerpo.detail ? textoError(cuerpo.detail) : `Error ${res.status}`);
   return cuerpo;
 }
 

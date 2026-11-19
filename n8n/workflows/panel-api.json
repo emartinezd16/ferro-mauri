@@ -7,29 +7,28 @@
         "height": 260,
         "width": 520
       },
-      "id": "12cda142-6b18-5c8a-8eeb-b688e3c72dc3",
+      "id": "1ad1458b-3998-4079-b60f-42d6c4022725",
       "name": "Nota: objetivo",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -340,
-        -760
+        -432,
+        -16
       ]
     },
     {
       "parameters": {
-        "httpMethod": "GET",
         "path": "panel-datos",
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "16e8724e-6de0-544b-8c00-30be93ad2d30",
+      "id": "639f2cf0-a547-43a3-9a15-e5e7df84a5af",
       "name": "Recibir pedido de datos",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        0,
-        -400
+        -96,
+        352
       ],
       "webhookId": "b3cd6286-fd64-567c-aa11-a3bb2779aa07"
     },
@@ -37,105 +36,131 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "",
-          "mode": "list"
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
+          "mode": "list",
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
-          "value": "",
+          "value": 569208682,
           "mode": "list",
-          "cachedResultName": "temas"
+          "cachedResultName": "temas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=569208682"
         },
         "options": {}
       },
-      "id": "f88f7e50-5bed-553f-b083-a44fb135623d",
+      "id": "588193bf-6c35-48a0-9e35-86eab2365c0d",
       "name": "Leer temas",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        300,
-        -400
+        208,
+        352
       ],
       "alwaysOutputData": true,
-      "executeOnce": true
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "",
-          "mode": "list"
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
+          "mode": "list",
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
-          "value": "",
+          "value": 1919136677,
           "mode": "list",
-          "cachedResultName": "borradores"
+          "cachedResultName": "borradores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=1919136677"
         },
         "options": {}
       },
-      "id": "552458ce-0974-5809-8109-d0f724df0352",
+      "id": "6a71f88d-1173-4424-be2e-ddbbd0588e35",
       "name": "Leer borradores",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        600,
-        -400
+        512,
+        352
       ],
       "alwaysOutputData": true,
-      "executeOnce": true
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "",
-          "mode": "list"
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
+          "mode": "list",
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
-          "value": "",
+          "value": 955120960,
           "mode": "list",
-          "cachedResultName": "registro_agentes"
+          "cachedResultName": "registro_agentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=955120960"
         },
         "options": {}
       },
-      "id": "0ff310b5-79a3-5823-85e4-bd19c35368a5",
+      "id": "cf7c7b09-eece-45f3-b9a7-96d8f7cfbb44",
       "name": "Leer eventos",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        900,
-        -400
+        816,
+        352
       ],
       "alwaysOutputData": true,
-      "executeOnce": true
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
         "jsCode": "const filas = (n) => $(n).all().map((i) => i.json).filter((f) => f && Object.keys(f).length);\nreturn [{ json: { temas: filas('Leer temas'), borradores: filas('Leer borradores'), eventos: filas('Leer eventos'), feedback: filas('Leer feedback') } }];"
       },
-      "id": "045856cb-85b2-5fa4-b968-f827895bf74d",
+      "id": "0dea68b9-ed2e-429a-8471-1132c803805f",
       "name": "Armar respuesta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1500,
-        -400
+        1408,
+        352
       ]
     },
     {
       "parameters": {
-        "respondWith": "firstIncomingItem",
         "options": {}
       },
-      "id": "7ab972e0-07c3-5ff2-b467-4a9f5f27a1df",
+      "id": "55f48e63-bfc5-4dfb-9855-22e324cea512",
       "name": "Responder datos",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        1800,
-        -400
+        1712,
+        352
       ]
     },
     {
@@ -145,13 +170,13 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "dad75f69-585b-5396-aace-02fbe348ac4d",
+      "id": "9d881d66-599b-4f5f-acb6-9991819011f2",
       "name": "Recibir ejecución",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        0,
-        200
+        -96,
+        944
       ],
       "webhookId": "ce90163c-c2fe-5f6c-9cd8-fe7d991bb3f0"
     },
@@ -161,13 +186,13 @@
         "responseBody": "={{ { aceptado: true, accion: $json.body.accion } }}",
         "options": {}
       },
-      "id": "8c8f0695-306d-51d9-b862-e1257667c52e",
+      "id": "41a37f07-a240-4af7-a2ef-dc32200bc7d6",
       "name": "Responder aceptado",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        300,
-        200
+        208,
+        944
       ]
     },
     {
@@ -274,13 +299,13 @@
         },
         "options": {}
       },
-      "id": "c76f66cf-f23b-5a8e-92e0-5f66b8783997",
+      "id": "b622fde9-f2d0-461d-a94a-3f2b6573d79c",
       "name": "Elegir agente",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        600,
-        200
+        512,
+        944
       ]
     },
     {
@@ -314,13 +339,13 @@
         },
         "options": {}
       },
-      "id": "89cb0cdc-52db-5113-a80a-87bd6712e2e4",
+      "id": "072ce567-40d3-4c25-a025-b3286deb8812",
       "name": "Ejecutar ciclo",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        900,
-        0
+        816,
+        752
       ]
     },
     {
@@ -354,13 +379,13 @@
         },
         "options": {}
       },
-      "id": "8684c1dd-512b-534d-8d74-b867959f45d1",
+      "id": "324aa65e-8a6c-432b-80ff-3e3a8d6d588f",
       "name": "Ejecutar research",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        900,
-        200
+        816,
+        944
       ]
     },
     {
@@ -414,13 +439,13 @@
         },
         "options": {}
       },
-      "id": "c5ef6b66-e10c-5104-88ff-519421691836",
+      "id": "00a2f8d6-3994-4983-94a2-9bef01713093",
       "name": "Ejecutar redaccion",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        900,
-        400
+        816,
+        1152
       ]
     },
     {
@@ -474,40 +499,49 @@
         },
         "options": {}
       },
-      "id": "1f21f846-bd90-5b5e-ae34-f119cb16d09e",
+      "id": "27424a40-5a5a-4b4f-9fce-c880758969aa",
       "name": "Ejecutar revision",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        900,
-        600
+        816,
+        1344
       ]
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "",
-          "mode": "list"
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
+          "mode": "list",
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
-          "value": "",
+          "value": 1968038005,
           "mode": "list",
-          "cachedResultName": "feedback"
+          "cachedResultName": "feedback",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=1968038005"
         },
         "options": {}
       },
-      "id": "36f3b19e-71bb-559f-8a71-b063fae2a1a6",
+      "id": "5272db50-2978-4297-8ae3-a08722d94d14",
       "name": "Leer feedback",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1200,
-        -400
+        1120,
+        352
       ],
       "alwaysOutputData": true,
-      "executeOnce": true
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
@@ -516,13 +550,13 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "855b3ba7-64bb-5b47-b98e-14800a3db0b2",
+      "id": "1012ad4a-c7aa-4b7d-9e8e-f6bc82dede8f",
       "name": "Recibir feedback",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        0,
-        1000
+        -96,
+        1744
       ],
       "webhookId": "b7121500-84cd-5908-bbb2-6d5e076e6ec2"
     },
@@ -530,13 +564,13 @@
       "parameters": {
         "jsCode": "const b = $json.body || {};\nconst VEREDICTOS = ['aprobado', 'cambios_menores', 'cambios_mayores', 'rechazado'];\nconst borrador_id = String(b.borrador_id ?? '').trim();\nconst veredicto = String(b.veredicto ?? '').trim();\nconst motivo = String(b.motivo ?? '').trim();\nconst quien = String(b.quien ?? '').trim() || 'dueño';\nlet error = '';\nif (!borrador_id) error = 'Falta borrador_id.';\nelse if (!VEREDICTOS.includes(veredicto)) error = 'Veredicto no permitido.';\nelse if (veredicto !== 'aprobado' && !motivo) error = 'El motivo es obligatorio si el veredicto no es aprobado.';\nelse if (motivo.length > 1000) error = 'El motivo supera los 1000 caracteres.';\nreturn [{ json: { valido: !error, error, borrador_id, veredicto, motivo, quien } }];"
       },
-      "id": "51432d22-8a4b-5bac-9e7e-1fd2d1650408",
+      "id": "fdaf6de2-fb63-4f62-a145-17c643e0f5eb",
       "name": "Validar feedback",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        300,
-        1000
+        208,
+        1744
       ]
     },
     {
@@ -564,13 +598,13 @@
         },
         "options": {}
       },
-      "id": "2d9d437a-6356-58ae-ad3a-7deb98e15b3f",
+      "id": "f079c654-4f4c-442d-8579-a691b0eb07f6",
       "name": "¿Es válido el feedback?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        600,
-        1000
+        512,
+        1744
       ]
     },
     {
@@ -605,7 +639,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "veredicto",
@@ -614,7 +649,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "motivo",
@@ -623,7 +659,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "quien",
@@ -632,7 +669,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "fecha",
@@ -641,19 +679,21 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             }
-          ]
-        },
-        "options": {}
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
       },
-      "id": "62f28f95-5298-57fe-b13a-fd44599f33f3",
+      "id": "4747d446-e787-49cb-9c38-12af3b73ba25",
       "name": "Guardar feedback",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        900,
-        800
+        816,
+        1552
       ]
     },
     {
@@ -662,13 +702,13 @@
         "responseBody": "={{ { ok: true } }}",
         "options": {}
       },
-      "id": "734c7638-51f1-5f16-bb7e-8f7286ebc559",
+      "id": "07bb79d8-fb1b-4c28-8380-190d130602f9",
       "name": "Responder feedback guardado",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        1200,
-        800
+        1120,
+        1552
       ]
     },
     {
@@ -679,13 +719,13 @@
           "responseCode": 400
         }
       },
-      "id": "0b028197-c2f2-5b44-afbe-c9eba7ef840a",
+      "id": "078de7e7-05db-47fa-a02a-db7ce670a48a",
       "name": "Responder feedback inválido",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        900,
-        1200
+        816,
+        1952
       ]
     }
   ],
@@ -863,11 +903,20 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "errorWorkflow": "qd06m2Fh1jvL6jmf"
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "qd06m2Fh1jvL6jmf",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
+  "versionId": "9a3270d5-0c02-45e6-90c1-1b23e808c268",
+  "meta": {
+    "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"
+  },
+  "nodeGroups": [],
+  "id": "PanelApi0000000001",
   "tags": []
 }
