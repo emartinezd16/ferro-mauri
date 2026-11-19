@@ -94,3 +94,10 @@ def test_productos_que_no_son_iguales_se_rechazan(citados):
 def test_sin_reglas_cargadas_falla_en_vez_de_aprobar():
     (res,) = correr([{"titulo": "", "texto": "Texto limpio."}], reglas="# solo comentarios\n")
     assert not res["ok"] and "no tiene reglas" in res["error"]
+
+
+def test_la_correccion_incluye_la_frase_donde_aparece_el_termino():
+    (res,) = correr([{"titulo": "", "texto": "Un texto largo. Algunos usan arroz rojo para el colesterol según dicen. Otra frase."}])
+    v = next(x for x in res["r"]["violaciones"] if x["etiqueta"] == "Levadura de arroz rojo")
+    assert "arroz rojo" in v["contexto"] and "colesterol" in v["contexto"]
+    assert v["contexto"] in v["cambio"]

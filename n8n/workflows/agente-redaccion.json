@@ -419,17 +419,6 @@
       ]
     },
     {
-      "parameters": {},
-      "id": "f1000000-0000-4000-8000-000000000018",
-      "name": "Registrar sin tema propuesto",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        5100,
-        200
-      ]
-    },
-    {
       "parameters": {
         "content": "**[Agente] Redacción**\nObjetivo: escribir el borrador de un tema propuesto. Disparadores: llamada desde el ciclo semanal (categoria, tema_id) o manual (usa 'ojos'). Salida: fila en borradores (borrador o descartado_auto) y estado del tema actualizado. LLM local qwen2.5:7b. Datos simulados. Si recibe cambios_pedidos (y tema_id), reescribe el borrador ya guardado de ese tema aplicando esos cambios.",
         "height": 140,
@@ -1238,6 +1227,127 @@
         1800,
         0
       ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe7f90e8-0808-5792-a4bb-38da0ad1f2ed",
+              "name": "flujo",
+              "value": "[Agente] Redacción",
+              "type": "string"
+            },
+            {
+              "id": "d26cb665-7182-5710-9c39-110ecdfd35b6",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "b89bf9b0-9f72-5bab-aed6-e1a98579191a",
+              "name": "agente",
+              "value": "redaccion",
+              "type": "string"
+            },
+            {
+              "id": "5aac4597-288e-5895-9e71-d929bea0c88e",
+              "name": "ejecucion_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "fdd232a8-f03c-5128-9591-1d1eda790132",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $('Fijar categoría').first().json.ejecucion_padre_id }}",
+              "type": "string"
+            },
+            {
+              "id": "0c4cd5fb-c949-50ed-a68e-10f66bbb3971",
+              "name": "inicio",
+              "value": "={{ $('Fijar categoría').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "d491637f-d976-5816-af75-6ddc829743cb",
+              "name": "categoria",
+              "value": "={{ $('Fijar categoría').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "6cb96565-0958-5032-bb77-a6fc50723af8",
+              "name": "resultado",
+              "value": "sin_datos",
+              "type": "string"
+            },
+            {
+              "id": "2c5c186e-2266-5207-8a11-f1b95aad14bd",
+              "name": "motivo",
+              "value": "no hay un tema propuesto para redactar",
+              "type": "string"
+            },
+            {
+              "id": "1ed04534-ca95-564c-89d5-0e814dfe374c",
+              "name": "intento",
+              "value": "={{ $('Fijar categoría').first().json.intento }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5ac1ca45-a79c-590c-bf19-8935509b84a8",
+      "name": "Armar evento sin tema propuesto",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5100,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "f1000000-0000-4000-8000-000000000018",
+      "name": "Registrar sin tema propuesto",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        5400,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Elegir tema a redactar').all();"
+      },
+      "id": "881f34bd-f1db-535a-93b4-b94b8ed67ee2",
+      "name": "Devolver resultado sin tema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5700,
+        200
+      ]
     }
   ],
   "connections": {
@@ -1417,7 +1527,7 @@
         ],
         [
           {
-            "node": "Registrar sin tema propuesto",
+            "node": "Armar evento sin tema propuesto",
             "type": "main",
             "index": 0
           }
@@ -1743,6 +1853,28 @@
         [
           {
             "node": "Leer prompt de Redacción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento sin tema propuesto": {
+      "main": [
+        [
+          {
+            "node": "Registrar sin tema propuesto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar sin tema propuesto": {
+      "main": [
+        [
+          {
+            "node": "Devolver resultado sin tema",
             "type": "main",
             "index": 0
           }

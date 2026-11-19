@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cats = ['ojos', 'colesterol', 'cabello'];\nconst turno = $now.weekNumber * 2 + ($now.weekday >= 4 ? 1 : 0);\nconst categoria = $json.categoria || cats[turno % cats.length];\nreturn [{ json: { categoria, inicio: $now.toISO(), ciclo_id: $execution.id, entorno: $json.entorno || '' } }];"
+        "jsCode": "const cats = ['ojos', 'colesterol', 'cabello'];\nconst turno = $now.weekNumber * 2 + ($now.weekday >= 4 ? 1 : 0);\nconst categoria = $json.categoria || cats[turno % cats.length];\nreturn [{ json: { categoria, inicio: $now.toISO(), ciclo_id: $execution.id, entorno: $json.entorno || '', forzar: $json.forzar === true || $execution.mode === 'test' } }];"
       },
       "id": "b492dc2c-f69c-4eed-83ee-161276b819d3",
       "name": "Elegir categoría de hoy",
@@ -60,7 +60,8 @@
           "value": {
             "categoria": "={{ $json.categoria }}",
             "ejecucion_padre_id": "={{ $json.ciclo_id }}",
-            "entorno": "={{ $('Resolver entorno').first().json.entorno }}"
+            "entorno": "={{ $('Resolver entorno').first().json.entorno }}",
+            "forzar": "={{ String($json.forzar === true) }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -85,6 +86,15 @@
             {
               "id": "entorno",
               "displayName": "entorno",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "forzar",
+              "displayName": "forzar",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -878,7 +888,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const out = (n) => ($(n).isExecuted ? $(n).first().json : null);\nconst tema = $('Ejecutar Research').first().json;\nconst red2 = out('Ejecutar Redacción (reintento)');\nconst red = red2 || out('Ejecutar Redacción');\nconst rev = red2 ? out('Ejecutar Revisión (intento 2)') : out('Ejecutar Revisión (intento 1)');\nconst intentos = red2 ? 2 : 1;\nconst msg = (e) => String((e && e.message) || e);\nconst fin = (resultado, motivo) => [{ json: { entidad_id: `borrador-${tema.id}-${intentos}`, resultado, motivo, intentos } }];\nif (red.error) return fin('error', `Redacción falló: ${msg(red.error)}`);\nif (red.estado !== 'redactado') return fin('descartado', 'Redacción descartó el borrador por sus reglas');\nif (!rev || rev.error) return fin('error', `Revisión falló: ${msg(rev && rev.error)}`);\nif (rev.hay_borrador === false) return fin('error', 'Revisión no encontró el borrador');\nif (rev.aprobado) return fin('ok', '');\nreturn fin('revision_humana', `rechazado tras ${intentos} intento(s): ${(rev.motivos || []).join(' | ')}`);"
+        "jsCode": "const out = (n) => ($(n).isExecuted ? $(n).first().json : null);\nconst tema = $('Ejecutar Research').first().json;\nconst red2 = out('Ejecutar Redacción (reintento)');\nconst red = red2 || out('Ejecutar Redacción');\nconst rev = red2 ? out('Ejecutar Revisión (intento 2)') : out('Ejecutar Revisión (intento 1)');\nconst intentos = red2 ? 2 : 1;\nconst msg = (e) => String((e && e.message) || e);\nconst fin = (resultado, motivo) => [{ json: { entidad_id: `borrador-${tema.id}-${intentos}`, resultado, motivo, intentos } }];\nif (red.error) return fin('error', `Redacción falló: ${msg(red.error)}`);\nif (red.hay_tema === false) return fin('sin_tema', 'Redacción no encontró un tema propuesto');\nif (red.estado !== 'redactado') return fin('descartado', 'Redacción descartó el borrador por sus reglas');\nif (!rev || rev.error) return fin('error', `Revisión falló: ${msg(rev && rev.error)}`);\nif (rev.hay_borrador === false) return fin('error', 'Revisión no encontró el borrador');\nif (rev.aprobado) return fin('ok', '');\nreturn fin('revision_humana', `rechazado tras ${intentos} intento(s): ${(rev.motivos || []).join(' | ')}`);"
       },
       "id": "06c05fba-3a3d-5819-bc5e-b1be4c53cf0d",
       "name": "Resolver resultado final",
@@ -898,6 +908,9 @@
             },
             {
               "name": "entorno"
+            },
+            {
+              "name": "forzar"
             }
           ]
         }

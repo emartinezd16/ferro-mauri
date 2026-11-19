@@ -22,19 +22,20 @@
   "production": {
     "proveedor": "openrouter",
     "research": {
-      "modelo": null,
-      "temperatura": 0.1,
-      "max_tokens": 512
+      "modelo": "qwen/qwen-2.5-7b-instruct",
+      "temperatura": 0.3,
+      "max_tokens": 1024
     },
     "redaccion": {
-      "modelo": null,
+      "modelo": "google/gemma-3-12b-it",
       "temperatura": 0.4,
       "max_tokens": 2048
     },
     "revision": {
-      "modelo": null,
-      "temperatura": 0.3,
-      "max_tokens": 1024
-    }
+      "modelo": "qwen/qwen-2.5-7b-instruct",
+      "temperatura": 0.1,
+      "max_tokens": 512
+    },
+    "url": "https://openrouter.ai/api/v1"
   }
 }

@@ -13,6 +13,9 @@
             },
             {
               "name": "entorno"
+            },
+            {
+              "name": "forzar"
             }
           ]
         }
@@ -64,6 +67,12 @@
               "name": "entorno",
               "value": "={{ $json.entorno || '' }}",
               "type": "string"
+            },
+            {
+              "id": "cdf6473c-a343-5d1d-99c4-7ffac6d64ad9",
+              "name": "forzar",
+              "value": "={{ String($json.forzar) === 'true' }}",
+              "type": "boolean"
             }
           ]
         },
@@ -238,14 +247,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const categoria = $('Fijar categoría').first().json.categoria;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst consultas = $('Leer consultas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst ultima = consultas.map((c) => c.fecha_carga).sort().pop();\nconst candidatas = consultas\n  .filter((c) => c.fecha_carga === ultima && String(c.pagina).split('/')[1] === categoria)\n  .map((c) => ({ ...c, impresiones: Number(c.impresiones), ctr: Number(c.ctr) }))\n  .filter((c) => c.ctr < 0.03)\n  .sort((a, b) => b.impresiones - a.impresiones);\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nif (!candidatas.length || !prods.length) {\n  return [{ json: { hay_candidato: false, categoria, motivo: !candidatas.length ? 'sin consulta con CTR bajo' : 'sin productos con stock' } }];\n}\nconst consulta_base = candidatas[0].consulta;\nconst dato = { impresiones: candidatas[0].impresiones, ctr: candidatas[0].ctr, comparado_con: 'sin_base', fuente: 'Search Console' };\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{consulta_base}}', consulta_base)\n  .replaceAll('{{dato}}', `- impresiones: ${dato.impresiones}\\n- ctr: ${dato.ctr}\\n- comparado_con: ${dato.comparado_con}\\n- fuente: ${dato.fuente}`)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((t) => '- ' + t).join('\\n') : '(ninguno)');\nreturn [{ json: { hay_candidato: true, categoria, consulta_base, productos: prods, publicados: titulos, prompt, version_prompt: version, dato, formato: {\"type\": \"object\", \"properties\": {\"hay_tema\": {\"type\": \"boolean\"}, \"motivo\": {\"type\": \"string\"}, \"tema\": {\"type\": \"string\"}, \"enfoque\": {\"type\": \"string\"}, \"preguntas\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"productos\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"dato_usado\": {\"type\": \"object\", \"properties\": {\"metrica\": {\"type\": \"string\"}, \"valor\": {\"type\": \"number\"}, \"comparado_con\": {\"type\": \"string\"}, \"fuente\": {\"type\": \"string\"}}, \"required\": [\"metrica\", \"valor\", \"comparado_con\", \"fuente\"]}}, \"required\": [\"hay_tema\", \"motivo\", \"tema\", \"enfoque\", \"preguntas\", \"productos\", \"dato_usado\"]} } }];"
+        "jsCode": "const categoria = $('Fijar categoría').first().json.categoria;\nconst forzar = $('Fijar categoría').first().json.forzar === true;\nconst previo = $('Leer temas').all().map((i) => i.json).find((t) => t.id === `tema-${$now.toFormat('yyyy-MM-dd')}-${categoria}`);\nif (previo && previo.estado === 'redactado' && !forzar) return [{ json: { hay_candidato: false, categoria, motivo: 'ya hay un tema redactado hoy para esta categoría (usa forzar para repetirlo)' } }];\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst consultas = $('Leer consultas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst ultima = consultas.map((c) => c.fecha_carga).sort().pop();\nconst candidatas = consultas\n  .filter((c) => c.fecha_carga === ultima && String(c.pagina).split('/')[1] === categoria)\n  .map((c) => ({ ...c, impresiones: Number(c.impresiones), ctr: Number(c.ctr) }))\n  .filter((c) => c.ctr < 0.03)\n  .sort((a, b) => b.impresiones - a.impresiones);\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nif (!candidatas.length || !prods.length) {\n  return [{ json: { hay_candidato: false, categoria, motivo: !candidatas.length ? 'sin consulta con CTR bajo' : 'sin productos con stock' } }];\n}\nconst consulta_base = candidatas[0].consulta;\nconst dato = { impresiones: candidatas[0].impresiones, ctr: candidatas[0].ctr, comparado_con: 'sin_base', fuente: 'Search Console' };\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{consulta_base}}', consulta_base)\n  .replaceAll('{{dato}}', `- impresiones: ${dato.impresiones}\\n- ctr: ${dato.ctr}\\n- comparado_con: ${dato.comparado_con}\\n- fuente: ${dato.fuente}`)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((t) => '- ' + t).join('\\n') : '(ninguno)');\nreturn [{ json: { hay_candidato: true, categoria, consulta_base, productos: prods, publicados: titulos, prompt, version_prompt: version, dato, formato: {\"type\": \"object\", \"properties\": {\"hay_tema\": {\"type\": \"boolean\"}, \"motivo\": {\"type\": \"string\"}, \"tema\": {\"type\": \"string\"}, \"enfoque\": {\"type\": \"string\"}, \"preguntas\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"productos\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"dato_usado\": {\"type\": \"object\", \"properties\": {\"metrica\": {\"type\": \"string\"}, \"valor\": {\"type\": \"number\"}, \"comparado_con\": {\"type\": \"string\"}, \"fuente\": {\"type\": \"string\"}}, \"required\": [\"metrica\", \"valor\", \"comparado_con\", \"fuente\"]}}, \"required\": [\"hay_tema\", \"motivo\", \"tema\", \"enfoque\", \"preguntas\", \"productos\", \"dato_usado\"]} } }];"
       },
       "id": "bb37c03f-d6a6-4ce4-9c7b-258a272f0fa9",
       "name": "Elegir tema candidato",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        10532,
+        10832,
         -560
       ]
     },
@@ -279,7 +288,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        10836,
+        11136,
         -560
       ]
     },
@@ -299,7 +308,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        11140,
+        11440,
         -752
       ],
       "retryOnFail": true,
@@ -307,14 +316,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const c = $('Elegir tema candidato').first().json;\nconst e = $('Armar entrada de chequeo').first().json;\nconst chequeo = $json;\nconst p = e.propuesta;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nlet motivo = '';\nconst tema = p.hay_tema ? String(p.tema) : '';\nif (!p.hay_tema) motivo = `el modelo no propone tema: ${p.motivo}`;\nif (!motivo && (tema.length < 10 || tema.length > 120)) motivo = 'título fuera de rango';\nif (!motivo && !chequeo.reglas_ok) motivo = chequeo.motivos.join(' | ');\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === tema.toLowerCase())) motivo = 'tema repetido';\nif (!motivo) {\n  const permitido = [c.dato.impresiones, c.dato.ctr];\n  if (!permitido.includes(p.dato_usado.valor)) motivo = `dato_usado.valor (${p.dato_usado.valor}) no está en la entrada`;\n}\nreturn [{ json: {\n  id: `tema-${fecha}-${c.categoria}`, fecha, categoria: c.categoria, tema,\n  consulta_base: c.consulta_base, estado: motivo ? 'descartado_auto' : 'propuesto',\n  motivo, version_prompt: c.version_prompt } }];\n"
+        "jsCode": "const c = $('Elegir tema candidato').first().json;\nconst e = $('Armar entrada de chequeo').first().json;\nconst chequeo = $json;\nconst p = e.propuesta;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nlet motivo = '';\nconst tema = p.hay_tema ? String(p.tema) : '';\nif (!p.hay_tema) motivo = `el modelo no propone tema: ${p.motivo}`;\nif (!motivo && (tema.length < 10 || tema.length > 120)) motivo = 'título fuera de rango';\nif (!motivo && !chequeo.reglas_ok) motivo = chequeo.motivos.join(' | ');\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === tema.toLowerCase())) motivo = 'tema repetido';\nif (!motivo) {\n  const permitido = [c.dato.impresiones, c.dato.ctr];\n  if (!permitido.includes(p.dato_usado.valor)) motivo = `dato_usado.valor (${p.dato_usado.valor}) no está en la entrada`;\n}\nreturn [{ json: {\n  id: `tema-${fecha}-${c.categoria}`, fecha, categoria: c.categoria, tema,\n  consulta_base: c.consulta_base, estado: motivo ? 'descartado_auto' : 'propuesto',\n  motivo, version_prompt: c.version_prompt,\n  enfoque: String(p.enfoque || ''), dato_usado: JSON.stringify(p.dato_usado || {}) } }];\n"
       },
       "id": "caa72124-c0b8-4b51-a47f-edd15b1299f5",
       "name": "Validar propuesta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        13836,
+        14136,
         -752
       ]
     },
@@ -414,6 +423,26 @@
               "display": true,
               "type": "string",
               "canBeUsedToMatch": true
+            },
+            {
+              "id": "enfoque",
+              "displayName": "enfoque",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dato_usado",
+              "displayName": "dato_usado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
             }
           ],
           "attemptToConvertTypes": false,
@@ -426,7 +455,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        14140,
+        14440,
         -752
       ],
       "credentials": {
@@ -460,7 +489,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        11428,
+        11728,
         -352
       ],
       "retryOnFail": true,
@@ -507,7 +536,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        14732,
+        15032,
         -752
       ],
       "retryOnFail": true,
@@ -523,7 +552,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        15036,
+        15336,
         -752
       ]
     },
@@ -536,7 +565,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        11732,
+        12032,
         -352
       ]
     },
@@ -655,7 +684,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        14428,
+        14728,
         -752
       ]
     },
@@ -726,7 +755,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        11140,
+        11440,
         -352
       ]
     },
@@ -739,7 +768,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        11428,
+        11728,
         -752
       ]
     },
@@ -773,7 +802,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        11732,
+        12032,
         -752
       ]
     },
@@ -786,7 +815,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12036,
+        12336,
         -560
       ]
     },
@@ -806,7 +835,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        12340,
+        12640,
         -560
       ],
       "retryOnFail": true,
@@ -821,7 +850,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12628,
+        12928,
         -560
       ]
     },
@@ -855,7 +884,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        12932,
+        13232,
         -560
       ]
     },
@@ -980,7 +1009,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        13236,
+        13536,
         -352
       ]
     },
@@ -1008,7 +1037,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        13540,
+        13840,
         -352
       ],
       "retryOnFail": true,
@@ -1024,7 +1053,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        13828,
+        14128,
         -352
       ]
     },
@@ -1078,7 +1107,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        13236,
+        13536,
         -752
       ]
     },
@@ -1106,9 +1135,34 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        13536,
+        13836,
         -752
       ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "id": "910d609c-b399-5ab9-9ddb-8c9dcc6c0ebf",
+      "name": "Leer temas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        10528,
+        -560
+      ],
+      "executeOnce": true
     }
   ],
   "pinData": {},
@@ -1216,7 +1270,7 @@
       "main": [
         [
           {
-            "node": "Elegir tema candidato",
+            "node": "Leer temas",
             "type": "main",
             "index": 0
           }
@@ -1480,6 +1534,17 @@
         [
           {
             "node": "Validar propuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer temas": {
+      "main": [
+        [
+          {
+            "node": "Elegir tema candidato",
             "type": "main",
             "index": 0
           }
