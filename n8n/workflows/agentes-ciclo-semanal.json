@@ -923,6 +923,70 @@
         3376,
         1104
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ev = $('Armar evento de borrador').isExecuted ? $('Armar evento de borrador').first().json : $('Armar evento de ciclo sin tema').first().json;\nconst base = $('Elegir categoría de hoy').first().json;\nconst etiquetas = { ok: 'Borrador listo para revisar', revision_humana: 'Necesita revisión humana', error: 'Falló', descartado: 'Descartado por las reglas', sin_tema: 'Sin tema para redactar', sin_datos: 'Sin tema nuevo' };\nconst estado = etiquetas[ev.resultado] || ev.resultado;\nconst enlace = ['ok', 'revision_humana', 'descartado'].includes(ev.resultado) ? `http://localhost:8080/borrador?ciclo=${base.ciclo_id}` : 'http://localhost:8080/historial';\nconst mensaje = `Ciclo de ${base.categoria}: ${estado}.` + (ev.motivo ? `\\nMotivo: ${ev.motivo}` : '') + `\\nPanel: ${enlace}`;\nreturn [{ json: { mensaje, asunto: `Ferro Mauri: ${estado} (${base.categoria})` } }];\n"
+      },
+      "id": "c78fe621-d9b8-52d2-9671-c11507cf66ec",
+      "name": "Armar aviso de fin de ciclo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8796,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "56233577-c516-5b71-95bc-196ba8cd66a0",
+      "name": "Avisar fin de ciclo por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        9096,
+        396
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "={{ $json.asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ea65f48d-cb33-50de-b690-1163f51cb1d4",
+      "name": "Avisar fin de ciclo por Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        9096,
+        596
+      ],
+      "onError": "continueRegularOutput",
+      "disabled": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -1176,6 +1240,44 @@
         [
           {
             "node": "Elegir categoría de hoy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar borrador generado": {
+      "main": [
+        [
+          {
+            "node": "Armar aviso de fin de ciclo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar ciclo sin tema": {
+      "main": [
+        [
+          {
+            "node": "Armar aviso de fin de ciclo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar aviso de fin de ciclo": {
+      "main": [
+        [
+          {
+            "node": "Avisar fin de ciclo por Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar fin de ciclo por Gmail",
             "type": "main",
             "index": 0
           }
