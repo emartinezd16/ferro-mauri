@@ -37,6 +37,10 @@
             {
               "name": "intento",
               "type": "number"
+            },
+            {
+              "name": "entorno",
+              "type": "string"
             }
           ]
         }
@@ -94,6 +98,12 @@
               "name": "intento",
               "value": "={{ $json.intento || 1 }}",
               "type": "number"
+            },
+            {
+              "id": "39a38189-1e91-51b7-b6ac-2d7296eaf8e9",
+              "name": "entorno",
+              "value": "={{ $json.entorno || '' }}",
+              "type": "string"
             }
           ]
         },
@@ -118,7 +128,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        600,
+        1500,
         0
       ]
     },
@@ -132,7 +142,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        900,
+        1800,
         0
       ]
     },
@@ -146,7 +156,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        1200,
+        2100,
         0
       ]
     },
@@ -160,7 +170,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        1500,
+        2400,
         0
       ]
     },
@@ -184,7 +194,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2400,
+        3300,
         0
       ],
       "executeOnce": true
@@ -209,21 +219,21 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2100,
+        3000,
         0
       ],
       "executeOnce": true
     },
     {
       "parameters": {
-        "jsCode": "const { categoria, tema_id } = $('Fijar categoría').first().json;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst pendientes = borradores\n  .filter((b) => b.categoria === categoria && b.estado === 'borrador' && (!tema_id || b.tema_id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_borrador: false, categoria } }];\nconst b = pendientes[0];\nconst nombres = productos.filter((p) => p.categoria === categoria).map((p) => p.nombre);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{titulo}}', b.titulo)\n  .replaceAll('{{texto}}', b.texto);\nreturn [{ json: { hay_borrador: true, categoria, id: b.id, tema_id: b.tema_id, titulo: b.titulo, texto: String(b.texto), productos: nombres, prompt, version_prompt: version } }];"
+        "jsCode": "const { categoria, tema_id, intento } = $('Fijar categoría').first().json;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst pendientes = borradores\n  .filter((b) => b.categoria === categoria && b.estado === 'borrador' && (tema_id ? (b.id === `borrador-${tema_id}-${intento}` || (intento === 1 && b.id === `borrador-${tema_id}`)) : true))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_borrador: false, categoria } }];\nconst b = pendientes[0];\nconst nombres = productos.filter((p) => p.categoria === categoria).map((p) => p.nombre);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{titulo}}', b.titulo)\n  .replaceAll('{{texto}}', b.texto);\nreturn [{ json: { hay_borrador: true, categoria, id: b.id, tema_id: b.tema_id, titulo: b.titulo, texto: String(b.texto), productos: nombres, prompt, version_prompt: version } }];"
       },
       "id": "f2000000-0000-4000-8000-000000000011",
       "name": "Elegir borrador a revisar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3000,
+        3900,
         0
       ]
     },
@@ -257,7 +267,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3300,
+        4200,
         0
       ]
     },
@@ -285,7 +295,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        3900,
+        4800,
         200
       ],
       "retryOnFail": true,
@@ -294,14 +304,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const c = $('Elegir borrador a revisar').first().json;\nconst texto = c.texto;\nlet motivo = '';\nconst reglas = $('Extraer prohibidas').first().json.data.split('\\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => {\n  const [etiqueta, ...resto] = l.split('|');\n  let patron = resto.join('|').trim();\n  const crudo = patron.startsWith('~');\n  if (crudo) patron = patron.slice(1);\n  try { return { etiqueta: etiqueta.trim(), re: new RegExp(crudo ? patron : `(?<![\\\\p{L}\\\\p{N}])(?:${patron})(?![\\\\p{L}\\\\p{N}])`, 'iu') }; }\n  catch (e) { throw new Error(`prohibidas.md: patrón inválido en \"${etiqueta.trim()}\"`); }\n});\nfor (const r of reglas) {\n  const m = (c.titulo + ' ' + texto).match(r.re);\n  if (m) { motivo = `término prohibido (${r.etiqueta}: ${m[0]})`; break; }\n}\nif (!motivo && /^(TITULO|PRODUCTOS):|despu[eé]s, el texto en markdown/im.test(texto)) motivo = 'quedaron marcas del formato de redacción';\nconst palabras = texto.split(/\\s+/).filter(Boolean).length;\nif (!motivo && (palabras < 550 || palabras > 900)) motivo = `cuerpo fuera de 550-900 palabras (${palabras})`;\nif (!motivo && (texto.match(/^##\\s/gm) || []).length < 3) motivo = 'menos de 3 secciones con subtítulo';\nif (!motivo && !/no sustituye/i.test(texto)) motivo = 'falta el aviso de que no sustituye la consulta profesional';\nreturn [{ json: { ...c, reglas_ok: !motivo, motivo_reglas: motivo } }];"
+        "jsCode": "const c = $('Elegir borrador a revisar').first().json;\nconst texto = c.texto;\nlet motivo = '';\nconst reglas = $('Extraer prohibidas').first().json.data.split('\\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => {\n  const [etiqueta, ...resto] = l.split('|');\n  let patron = resto.join('|').trim();\n  const crudo = patron.startsWith('~');\n  if (crudo) patron = patron.slice(1);\n  try { return { etiqueta: etiqueta.trim(), re: new RegExp(crudo ? patron : `(?<![\\\\p{L}\\\\p{N}])(?:${patron})(?![\\\\p{L}\\\\p{N}])`, 'iu') }; }\n  catch (e) { throw new Error(`prohibidas.md: patrón inválido en \"${etiqueta.trim()}\"`); }\n});\nconst violaciones = [];\nfor (const r of reglas) {\n  const m = (c.titulo + ' ' + texto).match(r.re);\n  if (m) violaciones.push({ motivo: `término prohibido (${r.etiqueta}: ${m[0]})`, cambio: `Elimina por completo cualquier mención de «${m[0]}» (${r.etiqueta}); no la sustituyas por una palabra parecida.` });\n}\nif (/^(TITULO|PRODUCTOS):|despu[eé]s, el texto en markdown/im.test(texto)) violaciones.push({ motivo: 'quedaron marcas del formato de redacción', cambio: 'Quita del texto las marcas de formato como TITULO: y PRODUCTOS:.' });\nconst palabras = texto.split(/\\s+/).filter(Boolean).length;\nif (palabras < 550 || palabras > 900) violaciones.push({ motivo: `cuerpo fuera de 550-900 palabras (${palabras})`, cambio: palabras < 550 ? `Amplía el texto: tiene ${palabras} palabras y debe tener entre 700 y 900.` : `Acorta el texto: tiene ${palabras} palabras y debe tener entre 700 y 900.` });\nif ((texto.match(/^##\\s/gm) || []).length < 3) violaciones.push({ motivo: 'menos de 3 secciones con subtítulo', cambio: 'Organiza el texto en al menos 3 secciones, cada una con un subtítulo que empiece con ##.' });\nif (!/no sustituye/i.test(texto)) violaciones.push({ motivo: 'falta el aviso de que no sustituye la consulta profesional', cambio: 'Agrega al final el aviso de que el contenido no sustituye la consulta con un profesional sanitario.' });\nreturn [{ json: { ...c, reglas_ok: !violaciones.length, motivo_reglas: violaciones.map((v) => v.motivo).join(' | '), motivos_reglas: violaciones.map((v) => v.motivo), cambios_reglas: violaciones.map((v) => v.cambio) } }];\n"
       },
       "id": "f2000000-0000-4000-8000-000000000014",
       "name": "Aplicar reglas fijas",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3600,
+        4500,
         -200
       ]
     },
@@ -335,17 +345,17 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3900,
+        4800,
         -200
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:11434/api/chat",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, format: 'json', options: { temperature: 0.1, num_ctx: 4096, num_predict: 512 }, messages: [{ role: 'user', content: $('Aplicar reglas fijas').first().json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, format: 'json', options: { temperature: $('Resolver modelo').first().json.temperatura, num_ctx: 4096, num_predict: $('Resolver modelo').first().json.max_tokens }, messages: [{ role: 'user', content: $('Aplicar reglas fijas').first().json.prompt }] }) }}",
         "options": {
           "timeout": 600000
         }
@@ -355,20 +365,20 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4200,
+        5100,
         -400
       ]
     },
     {
       "parameters": {
-        "jsCode": "const c = $('Aplicar reglas fijas').first().json;\nconst p = $json.propuesta;\nconst motivos = p.motivos.join(' | ');\nconst cambios = p.cambios_pedidos.join(' | ');\nreturn [{ json: {\n  id: c.id,\n  estado: p.aprobado ? 'revisado_auto' : 'descartado_auto',\n  comentario_revision: p.aprobado ? (motivos || 'Sin observaciones.') : `${motivos} | Cambios pedidos: ${cambios}`,\n  motivo_descarte: p.aprobado ? '-' : motivos } }];"
+        "jsCode": "const c = $('Aplicar reglas fijas').first().json;\nconst p = $json.propuesta;\nconst motivos = p.motivos.join(' | ');\nconst cambios = p.cambios_pedidos.join(' | ');\nreturn [{ json: {\n  id: c.id,\n  estado: p.aprobado ? 'revisado_auto' : 'descartado_auto',\n  comentario_revision: p.aprobado ? (motivos || 'Sin observaciones.') : `${motivos} | Cambios pedidos: ${cambios}`,\n  cambios_pedidos: p.aprobado ? '' : p.cambios_pedidos.join('\\n'),\n  motivo_descarte: p.aprobado ? '-' : motivos } }];"
       },
       "id": "f2000000-0000-4000-8000-000000000017",
       "name": "Interpretar lectura del LLM",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6000,
+        6900,
         -400
       ]
     },
@@ -399,6 +409,12 @@
               "name": "motivo_descarte",
               "value": "={{ $json.motivo_reglas }}",
               "type": "string"
+            },
+            {
+              "id": "f2000000-0000-4000-8000-000000000108",
+              "name": "cambios_pedidos",
+              "value": "={{ $json.cambios_reglas.join('\\n') }}",
+              "type": "string"
             }
           ]
         },
@@ -409,7 +425,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4200,
+        5100,
         0
       ]
     },
@@ -441,7 +457,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        6300,
+        7200,
         -200
       ]
     },
@@ -454,7 +470,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4500,
+        5400,
         -400
       ]
     },
@@ -488,7 +504,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4800,
+        5700,
         -400
       ]
     },
@@ -501,17 +517,17 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5100,
+        6000,
         -200
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:11434/api/chat",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, format: 'json', options: { temperature: 0.1, num_ctx: 4096, num_predict: 512 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, format: 'json', options: { temperature: $('Resolver modelo').first().json.temperatura, num_ctx: 4096, num_predict: $('Resolver modelo').first().json.max_tokens }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 600000
         }
@@ -521,7 +537,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5400,
+        6300,
         -200
       ],
       "retryOnFail": true,
@@ -536,7 +552,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5700,
+        6600,
         -200
       ]
     },
@@ -570,7 +586,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        6000,
+        6900,
         -200
       ]
     },
@@ -707,7 +723,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        6000,
+        6900,
         0
       ]
     },
@@ -735,7 +751,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        6300,
+        7200,
         0
       ],
       "retryOnFail": true,
@@ -751,7 +767,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        6600,
+        7500,
         0
       ]
     },
@@ -876,7 +892,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        6600,
+        7500,
         -200
       ]
     },
@@ -904,7 +920,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        6900,
+        7800,
         -200
       ],
       "retryOnFail": true,
@@ -913,14 +929,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const g = $('Guardar revisión (upsert)').first().json;\nconst c = $('Aplicar reglas fijas').first().json;\nconst aprobado = g.estado === 'revisado_auto';\nlet motivos = [];\nlet cambios = [];\nif (!aprobado) {\n  if (!c.reglas_ok) {\n    motivos = [c.motivo_reglas];\n    cambios = [`Corrige este problema detectado por las reglas fijas: ${c.motivo_reglas}`];\n  } else {\n    const p = ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.propuesta;\n    motivos = p.motivos;\n    cambios = p.cambios_pedidos;\n  }\n}\nreturn [{ json: { hay_borrador: true, id: g.id, tema_id: c.tema_id, categoria: c.categoria, aprobado, estado: g.estado, motivos, cambios_pedidos: cambios, comentario_revision: g.comentario_revision } }];"
+        "jsCode": "const g = $('Guardar revisión (upsert)').first().json;\nconst c = $('Aplicar reglas fijas').first().json;\nconst aprobado = g.estado === 'revisado_auto';\nlet motivos = [];\nlet cambios = [];\nif (!aprobado) {\n  if (!c.reglas_ok) {\n    motivos = c.motivos_reglas;\n    cambios = c.cambios_reglas;\n  } else {\n    const p = ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.propuesta;\n    motivos = p.motivos;\n    cambios = p.cambios_pedidos;\n  }\n}\nreturn [{ json: { hay_borrador: true, id: g.id, tema_id: c.tema_id, categoria: c.categoria, aprobado, estado: g.estado, motivos, cambios_pedidos: cambios, comentario_revision: g.comentario_revision } }];"
       },
       "id": "4f43d2f9-390b-5cc8-8747-b1057bc564f7",
       "name": "Devolver resultado de la revisión",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7200,
+        8100,
         -200
       ]
     },
@@ -997,7 +1013,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3600,
+        4500,
         200
       ]
     },
@@ -1010,7 +1026,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4200,
+        5100,
         200
       ]
     },
@@ -1024,7 +1040,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        1800,
+        2700,
         0
       ]
     },
@@ -1038,7 +1054,48 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        2100,
+        3000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/config/modelos.json",
+        "options": {}
+      },
+      "id": "463fc67a-821c-5829-8ee2-f64281971dd3",
+      "name": "Leer config de modelos",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "id": "9576964e-aa67-56d0-ba77-900ef9948693",
+      "name": "Extraer config",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.revision;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para revision en ${entorno}`);\nif (bloque.proveedor !== 'ollama') throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nreturn [{ json: { entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + '/api/chat' } }];"
+      },
+      "id": "6cc65773-6403-5c28-ab0a-1e3e17b24f22",
+      "name": "Resolver modelo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
         0
       ]
     }
@@ -1070,7 +1127,7 @@
       "main": [
         [
           {
-            "node": "Leer prompt de Revisión",
+            "node": "Leer config de modelos",
             "type": "main",
             "index": 0
           }
@@ -1407,6 +1464,39 @@
         [
           {
             "node": "Leer borradores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer config de modelos": {
+      "main": [
+        [
+          {
+            "node": "Extraer config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer config": {
+      "main": [
+        [
+          {
+            "node": "Resolver modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver modelo": {
+      "main": [
+        [
+          {
+            "node": "Leer prompt de Revisión",
             "type": "main",
             "index": 0
           }

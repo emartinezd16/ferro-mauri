@@ -21,6 +21,14 @@
             {
               "name": "cambios_pedidos",
               "type": "string"
+            },
+            {
+              "name": "intento",
+              "type": "number"
+            },
+            {
+              "name": "entorno",
+              "type": "string"
             }
           ]
         }
@@ -78,6 +86,18 @@
               "name": "cambios_pedidos",
               "value": "={{ Array.isArray($json.cambios_pedidos) ? $json.cambios_pedidos.join('\\n') : ($json.cambios_pedidos || '') }}",
               "type": "string"
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000102",
+              "name": "intento",
+              "value": "={{ $json.intento || 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "2de7e030-bd76-514e-ab40-c292ece3dde6",
+              "name": "entorno",
+              "value": "={{ $json.entorno || '' }}",
+              "type": "string"
             }
           ]
         },
@@ -102,7 +122,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        600,
+        1500,
         0
       ]
     },
@@ -116,7 +136,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        900,
+        1800,
         0
       ]
     },
@@ -130,7 +150,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        1200,
+        2100,
         0
       ]
     },
@@ -144,7 +164,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        1500,
+        2400,
         0
       ]
     },
@@ -168,7 +188,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1800,
+        2700,
         0
       ],
       "executeOnce": true
@@ -193,7 +213,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2100,
+        3000,
         0
       ],
       "executeOnce": true
@@ -218,21 +238,21 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2400,
+        3300,
         0
       ],
       "executeOnce": true
     },
     {
       "parameters": {
-        "jsCode": "const { categoria, tema_id, cambios_pedidos } = $('Fijar categoría').first().json;\nconst cambios = String(cambios_pedidos || '').split('\\n').map((x) => x.trim()).filter(Boolean);\nconst reescribe = cambios.length > 0;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst temas = $('Leer temas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst pendientes = temas\n  .filter((t) => t.categoria === categoria && (reescribe ? ['propuesto', 'redactado'].includes(t.estado) && tema_id : t.estado === 'propuesto') && (!tema_id || t.id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_tema: false, categoria } }];\nconst t = pendientes[0];\nconst previo = reescribe ? borradores.find((b) => b.id === `borrador-${t.id}`) : null;\nif (reescribe && !previo) return [{ json: { hay_tema: false, categoria } }];\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{tema}}', t.tema)\n  .replaceAll('{{consulta_base}}', t.consulta_base)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((x) => '- ' + x).join('\\n') : '(ninguno)')\n  + (reescribe ? `\\n\\nEl revisor rechazó el borrador anterior. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS), aplicando estos cambios y manteniendo todas las reglas anteriores:\\n${cambios.map((x) => '- ' + x).join('\\n')}\\n\\nBorrador anterior:\\n<datos>\\nTITULO: ${previo.titulo}\\n\\n${previo.texto}\\n</datos>` : '');\nreturn [{ json: { hay_tema: true, categoria, tema_id: t.id, tema: t.tema, productos: prods, publicados: titulos, prompt, version_prompt: reescribe ? version + '+revision' : version, reescritura: reescribe } }];"
+        "jsCode": "const { categoria, tema_id, cambios_pedidos, intento } = $('Fijar categoría').first().json;\nconst cambios = String(cambios_pedidos || '').split('\\n').map((x) => x.trim()).filter(Boolean);\nconst reescribe = cambios.length > 0;\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst temas = $('Leer temas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst pendientes = temas\n  .filter((t) => t.categoria === categoria && (reescribe ? ['propuesto', 'redactado'].includes(t.estado) && tema_id : t.estado === 'propuesto') && (!tema_id || t.id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_tema: false, categoria } }];\nconst t = pendientes[0];\nconst previo = reescribe ? borradores.find((b) => b.id === `borrador-${t.id}-${intento - 1}`) : null;\nif (reescribe && !previo) return [{ json: { hay_tema: false, categoria } }];\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{tema}}', t.tema)\n  .replaceAll('{{consulta_base}}', t.consulta_base)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((x) => '- ' + x).join('\\n') : '(ninguno)')\n  + (reescribe ? `\\n\\nEl revisor rechazó el borrador anterior. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS), aplicando estos cambios y manteniendo todas las reglas anteriores:\\n${cambios.map((x) => '- ' + x).join('\\n')}\\n\\nBorrador anterior:\\n<datos>\\nTITULO: ${previo.titulo}\\n\\n${previo.texto}\\n</datos>` : '');\nreturn [{ json: { hay_tema: true, categoria, tema_id: t.id, tema: t.tema, productos: prods, publicados: titulos, prompt, version_prompt: reescribe ? version + '+revision' : version, reescritura: reescribe, intento } }];"
       },
       "id": "f1000000-0000-4000-8000-000000000011",
       "name": "Elegir tema a redactar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3000,
+        3900,
         0
       ]
     },
@@ -266,17 +286,17 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3300,
+        4200,
         0
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:11434/api/chat",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'gemma3:12b', stream: false, options: { temperature: 0.4, num_ctx: 4096, num_predict: 2048 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: $('Resolver modelo').first().json.temperatura, num_ctx: 4096, num_predict: $('Resolver modelo').first().json.max_tokens }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 600000
         }
@@ -286,7 +306,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3600,
+        4500,
         -200
       ],
       "retryOnFail": true,
@@ -294,14 +314,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();\nconst c = $('Elegir tema a redactar').first().json;\nconst b = $json.borrador;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nconst AVISO = '\\n\\n*Este contenido es informativo y no sustituye la consulta con un profesional sanitario.*';\nconst titulo = b.titulo;\nlet cuerpo = b.cuerpo_md;\nlet motivo = '';\nif (/\\b(cura|curar|curan|curará|garantiza\\w*|milagro\\w*)\\b/i.test(titulo + ' ' + cuerpo)) motivo = 'término prohibido';\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === titulo.toLowerCase())) motivo = 'título repetido';\nif (!motivo) {\n  const validos = c.productos.map(norm);\n  const raro = b.productos.find((p) => !validos.some((v) => v === norm(p) || v.includes(norm(p)) || norm(p).includes(v)));\n  if (raro) motivo = `cita un producto que no existe o sin stock (${raro})`;\n}\nif (!motivo && !/no sustituye/i.test(cuerpo)) cuerpo += AVISO;\nreturn [{ json: {\n  id: `borrador-${c.tema_id}`, tema_id: c.tema_id, fecha, categoria: c.categoria, titulo,\n  meta_descripcion: b.meta_descripcion, texto: cuerpo, estado: motivo ? 'descartado_auto' : 'borrador',\n  version_prompt: c.version_prompt, motivo_descarte: motivo } }];\n"
+        "jsCode": "const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();\nconst c = $('Elegir tema a redactar').first().json;\nconst b = $json.borrador;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nconst AVISO = '\\n\\n*Este contenido es informativo y no sustituye la consulta con un profesional sanitario.*';\nconst titulo = b.titulo;\nlet cuerpo = b.cuerpo_md;\nlet motivo = '';\nif (/\\b(cura|curar|curan|curará|garantiza\\w*|milagro\\w*)\\b/i.test(titulo + ' ' + cuerpo)) motivo = 'término prohibido';\nif (!motivo && (titulo.length < 10 || titulo.length > 70)) motivo = `título fuera de rango (${titulo.length} caracteres)`;\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === titulo.toLowerCase())) motivo = 'título repetido';\nif (!motivo) {\n  const validos = c.productos.map(norm);\n  const raro = b.productos.find((p) => !validos.some((v) => v === norm(p) || v.includes(norm(p)) || norm(p).includes(v)));\n  if (raro) motivo = `cita un producto que no existe o sin stock (${raro})`;\n}\nif (!motivo && !/no sustituye/i.test(cuerpo)) cuerpo += AVISO;\nreturn [{ json: {\n  id: `borrador-${c.tema_id}-${c.intento}`, intento: c.intento, ciclo_id: $('Fijar categoría').first().json.ejecucion_padre_id, tema_id: c.tema_id, fecha, categoria: c.categoria, titulo,\n  meta_descripcion: b.meta_descripcion, texto: cuerpo, estado: motivo ? 'descartado_auto' : 'borrador',\n  version_prompt: c.version_prompt, motivo_descarte: motivo } }];\n"
       },
       "id": "f1000000-0000-4000-8000-000000000014",
       "name": "Validar borrador",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6900,
+        9000,
         -200
       ]
     },
@@ -333,7 +353,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        7200,
+        9300,
         -200
       ]
     },
@@ -362,7 +382,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        7500,
+        9600,
         -200
       ]
     },
@@ -394,7 +414,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        7800,
+        9900,
         -200
       ]
     },
@@ -405,7 +425,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        3600,
+        4500,
         200
       ]
     },
@@ -427,14 +447,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const llm = $json;\nconst previo = { llm_llamadas: 0, tokens_entrada: 0, tokens_salida: 0, duracion_llm_s: 0 };\n\nconst texto = String((llm.message && llm.message.content) || '').trim();\nconst errores = [];\nconst mTitulo = texto.match(/^TITULO:[ \\t]*(.+)$/m);\nconst mMeta = texto.match(/^META:[ \\t]*(.+)$/m);\nconst mProd = texto.match(/^PRODUCTOS:[ \\t]*(.+)$/m);\nconst iC = texto.search(/^CUERPO:/m);\nconst iP = texto.search(/^PRODUCTOS:/m);\nconst cuerpo = iC >= 0 ? texto.slice(iC, iP > iC ? iP : texto.length).replace(/^CUERPO:\\s*/, '').trim() : '';\nconst titulo = mTitulo ? mTitulo[1].replace(/[*\"]/g, '').trim() : '';\nconst meta = mMeta ? mMeta[1].replace(/[\"]/g, '').trim() : '';\nconst avisos = [];\nconst meta_ok = meta.length >= 120 && meta.length <= 155;\nconst citados = mProd ? mProd[1].trim() : '';\nconst productos = !mProd || /^ninguno\\.?$/i.test(citados) ? [] : citados.split(';').map((x) => x.trim()).filter(Boolean);\nconst palabras = cuerpo.replace(/[#*_>`|-]/g, ' ').split(/\\s+/).filter(Boolean).length;\nif (!mTitulo) errores.push('falta la línea TITULO:');\nelse if (titulo.length < 10 || titulo.length > 70) errores.push(`el título tiene ${titulo.length} caracteres y debe tener entre 10 y 70`);\nif (!mMeta) errores.push('falta la línea META:');\nif (!cuerpo) errores.push('falta la línea CUERPO: con el texto debajo');\nelse {\n  if (palabras < 550) errores.push(`faltan ${700 - palabras} palabras (el cuerpo tiene ${palabras}; objetivo 700, mínimo 550)`);\n  else if (palabras > 900) errores.push(`sobran ${palabras - 700} palabras (el cuerpo tiene ${palabras}; objetivo 700, máximo 900)`);\n  if ((cuerpo.match(/^##\\s+\\S/gm) || []).length < 3) errores.push('el cuerpo debe tener al menos 3 secciones con subtítulo ##');\n}\nif (!mProd) errores.push('falta la línea PRODUCTOS:');\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  avisos,\n  meta_ok,\n  borrador: { titulo, meta_descripcion: meta, cuerpo_md: cuerpo, productos },\n  intento_llm: 1,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'gemma3:12b',\n} }];\n"
+        "jsCode": "const llm = $json;\nconst previo = { llm_llamadas: 0, tokens_entrada: 0, tokens_salida: 0, duracion_llm_s: 0 };\n\nconst texto = String((llm.message && llm.message.content) || '').trim();\nconst errores = [];\nconst mTitulo = texto.match(/^TITULO:[ \\t]*(.+)$/m);\nconst mMeta = texto.match(/^META:[ \\t]*(.+)$/m);\nconst mProd = texto.match(/^PRODUCTOS:[ \\t]*(.+)$/m);\nconst iC = texto.search(/^CUERPO:/m);\nconst iP = texto.search(/^PRODUCTOS:/m);\nconst cuerpo = iC >= 0 ? texto.slice(iC, iP > iC ? iP : texto.length).replace(/^CUERPO:\\s*/, '').trim() : '';\nconst titulo = mTitulo ? mTitulo[1].replace(/[*\"]/g, '').trim() : '';\nconst meta = mMeta ? mMeta[1].replace(/[\"]/g, '').trim() : '';\nconst avisos = [];\nconst meta_ok = meta.length >= 120 && meta.length <= 155;\nconst citados = mProd ? mProd[1].trim() : '';\nconst productos = !mProd || /^ninguno\\.?$/i.test(citados) ? [] : citados.split(';').map((x) => x.trim()).filter(Boolean);\nconst palabras = cuerpo.replace(/[#*_>`|-]/g, ' ').split(/\\s+/).filter(Boolean).length;\nif (!mTitulo) errores.push('falta la línea TITULO:');\nif (!mMeta) errores.push('falta la línea META:');\nif (!cuerpo) errores.push('falta la línea CUERPO: con el texto debajo');\nelse {\n  if (palabras < 550) errores.push(`faltan ${700 - palabras} palabras (el cuerpo tiene ${palabras}; objetivo 700, mínimo 550)`);\n  else if (palabras > 900) errores.push(`sobran ${palabras - 700} palabras (el cuerpo tiene ${palabras}; objetivo 700, máximo 900)`);\n  if ((cuerpo.match(/^##\\s+\\S/gm) || []).length < 3) errores.push('el cuerpo debe tener al menos 3 secciones con subtítulo ##');\n}\nif (!mProd) errores.push('falta la línea PRODUCTOS:');\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  avisos,\n  meta_ok,\n  titulo_ok: titulo.length >= 10 && titulo.length <= 70,\n  borrador: { titulo, meta_descripcion: meta, cuerpo_md: cuerpo, productos },\n  intento_llm: 1,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'gemma3:12b',\n} }];\n"
       },
       "id": "e7e8a437-831e-5702-a2ab-c1c5c1d33512",
       "name": "Validar esquema",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3900,
+        4800,
         -200
       ]
     },
@@ -468,7 +488,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4200,
+        5100,
         -200
       ]
     },
@@ -481,17 +501,17 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4500,
+        5400,
         0
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:11434/api/chat",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'gemma3:12b', stream: false, options: { temperature: 0.4, num_ctx: 4096, num_predict: 2048 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: $('Resolver modelo').first().json.temperatura, num_ctx: 4096, num_predict: $('Resolver modelo').first().json.max_tokens }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 600000
         }
@@ -501,7 +521,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4800,
+        5700,
         0
       ],
       "retryOnFail": true,
@@ -509,14 +529,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const llm = $json;\nconst previo = $('Armar reintento').first().json.acumulado;\n\nconst texto = String((llm.message && llm.message.content) || '').trim();\nconst errores = [];\nconst mTitulo = texto.match(/^TITULO:[ \\t]*(.+)$/m);\nconst mMeta = texto.match(/^META:[ \\t]*(.+)$/m);\nconst mProd = texto.match(/^PRODUCTOS:[ \\t]*(.+)$/m);\nconst iC = texto.search(/^CUERPO:/m);\nconst iP = texto.search(/^PRODUCTOS:/m);\nconst cuerpo = iC >= 0 ? texto.slice(iC, iP > iC ? iP : texto.length).replace(/^CUERPO:\\s*/, '').trim() : '';\nconst titulo = mTitulo ? mTitulo[1].replace(/[*\"]/g, '').trim() : '';\nconst meta = mMeta ? mMeta[1].replace(/[\"]/g, '').trim() : '';\nconst avisos = [];\nconst meta_ok = meta.length >= 120 && meta.length <= 155;\nconst citados = mProd ? mProd[1].trim() : '';\nconst productos = !mProd || /^ninguno\\.?$/i.test(citados) ? [] : citados.split(';').map((x) => x.trim()).filter(Boolean);\nconst palabras = cuerpo.replace(/[#*_>`|-]/g, ' ').split(/\\s+/).filter(Boolean).length;\nif (!mTitulo) errores.push('falta la línea TITULO:');\nelse if (titulo.length < 10 || titulo.length > 70) errores.push(`el título tiene ${titulo.length} caracteres y debe tener entre 10 y 70`);\nif (!mMeta) errores.push('falta la línea META:');\nif (!cuerpo) errores.push('falta la línea CUERPO: con el texto debajo');\nelse {\n  if (palabras < 550) errores.push(`faltan ${700 - palabras} palabras (el cuerpo tiene ${palabras}; objetivo 700, mínimo 550)`);\n  else if (palabras > 900) errores.push(`sobran ${palabras - 700} palabras (el cuerpo tiene ${palabras}; objetivo 700, máximo 900)`);\n  if ((cuerpo.match(/^##\\s+\\S/gm) || []).length < 3) errores.push('el cuerpo debe tener al menos 3 secciones con subtítulo ##');\n}\nif (!mProd) errores.push('falta la línea PRODUCTOS:');\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  avisos,\n  meta_ok,\n  borrador: { titulo, meta_descripcion: meta, cuerpo_md: cuerpo, productos },\n  intento_llm: 2,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'gemma3:12b',\n} }];\n"
+        "jsCode": "const llm = $json;\nconst previo = $('Armar reintento').first().json.acumulado;\n\nconst texto = String((llm.message && llm.message.content) || '').trim();\nconst errores = [];\nconst mTitulo = texto.match(/^TITULO:[ \\t]*(.+)$/m);\nconst mMeta = texto.match(/^META:[ \\t]*(.+)$/m);\nconst mProd = texto.match(/^PRODUCTOS:[ \\t]*(.+)$/m);\nconst iC = texto.search(/^CUERPO:/m);\nconst iP = texto.search(/^PRODUCTOS:/m);\nconst cuerpo = iC >= 0 ? texto.slice(iC, iP > iC ? iP : texto.length).replace(/^CUERPO:\\s*/, '').trim() : '';\nconst titulo = mTitulo ? mTitulo[1].replace(/[*\"]/g, '').trim() : '';\nconst meta = mMeta ? mMeta[1].replace(/[\"]/g, '').trim() : '';\nconst avisos = [];\nconst meta_ok = meta.length >= 120 && meta.length <= 155;\nconst citados = mProd ? mProd[1].trim() : '';\nconst productos = !mProd || /^ninguno\\.?$/i.test(citados) ? [] : citados.split(';').map((x) => x.trim()).filter(Boolean);\nconst palabras = cuerpo.replace(/[#*_>`|-]/g, ' ').split(/\\s+/).filter(Boolean).length;\nif (!mTitulo) errores.push('falta la línea TITULO:');\nif (!mMeta) errores.push('falta la línea META:');\nif (!cuerpo) errores.push('falta la línea CUERPO: con el texto debajo');\nelse {\n  if (palabras < 550) errores.push(`faltan ${700 - palabras} palabras (el cuerpo tiene ${palabras}; objetivo 700, mínimo 550)`);\n  else if (palabras > 900) errores.push(`sobran ${palabras - 700} palabras (el cuerpo tiene ${palabras}; objetivo 700, máximo 900)`);\n  if ((cuerpo.match(/^##\\s+\\S/gm) || []).length < 3) errores.push('el cuerpo debe tener al menos 3 secciones con subtítulo ##');\n}\nif (!mProd) errores.push('falta la línea PRODUCTOS:');\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  avisos,\n  meta_ok,\n  titulo_ok: titulo.length >= 10 && titulo.length <= 70,\n  borrador: { titulo, meta_descripcion: meta, cuerpo_md: cuerpo, productos },\n  intento_llm: 2,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'gemma3:12b',\n} }];\n"
       },
       "id": "23d5ee32-41c3-5707-b9fb-a0b1a531fb8e",
       "name": "Validar esquema (reintento)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5100,
+        6000,
         0
       ]
     },
@@ -550,7 +570,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5400,
+        6300,
         0
       ]
     },
@@ -584,7 +604,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5700,
+        6600,
         -200
       ]
     },
@@ -597,17 +617,17 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6000,
+        6900,
         0
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:11434/api/chat",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'gemma3:12b', stream: false, options: { temperature: 0.2, num_ctx: 2048, num_predict: 120 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: 0.2, num_ctx: 2048, num_predict: 120 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 300000
         }
@@ -617,7 +637,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6300,
+        7200,
         0
       ],
       "retryOnFail": true,
@@ -632,7 +652,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6600,
+        7500,
         0
       ]
     },
@@ -753,6 +773,12 @@
               "name": "entidad_id",
               "value": "={{ $('Elegir tema a redactar').first().json.tema_id }}",
               "type": "string"
+            },
+            {
+              "id": "e941e071-ee83-5a37-be95-dd9bad2c7ef6",
+              "name": "intento",
+              "value": "={{ $('Fijar categoría').first().json.intento }}",
+              "type": "number"
             }
           ]
         },
@@ -763,7 +789,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        5700,
+        6600,
         200
       ]
     },
@@ -791,7 +817,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        6000,
+        6900,
         200
       ],
       "retryOnFail": true,
@@ -807,7 +833,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        6300,
+        7200,
         200
       ]
     },
@@ -847,10 +873,302 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2700,
+        3600,
         0
       ],
       "executeOnce": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bde2cfce-bfce-5ed1-ae1f-78aa2337fa4f",
+              "name": "flujo",
+              "value": "[Agente] Redacción",
+              "type": "string"
+            },
+            {
+              "id": "826cd98e-dd23-54a7-9fce-afecad6d8e66",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "33eb10bf-bdb8-55d7-b8e6-c117c216659e",
+              "name": "agente",
+              "value": "redaccion",
+              "type": "string"
+            },
+            {
+              "id": "9b635791-7ff2-5bfd-a4b4-d738a998bae0",
+              "name": "ejecucion_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "8a90d435-4857-572f-959c-813c28f71588",
+              "name": "ejecucion_padre_id",
+              "value": "={{ $('Fijar categoría').first().json.ejecucion_padre_id }}",
+              "type": "string"
+            },
+            {
+              "id": "7ed3694f-987c-535b-a5e9-039074da3970",
+              "name": "inicio",
+              "value": "={{ $('Fijar categoría').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "832bcf2c-9b24-55c1-b14b-38e2f6b2cedb",
+              "name": "categoria",
+              "value": "={{ $('Fijar categoría').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "e941e071-ee83-5a37-be95-dd9bad2c7ef6",
+              "name": "intento",
+              "value": "={{ $('Fijar categoría').first().json.intento }}",
+              "type": "number"
+            },
+            {
+              "id": "21c5da72-1203-5713-b58c-88433698f3e8",
+              "name": "entidad_id",
+              "value": "={{ $('Validar borrador').first().json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "daa6d980-3551-5f02-9532-6de2e3a93c72",
+              "name": "resultado",
+              "value": "={{ $('Validar borrador').first().json.estado === 'borrador' ? 'ok' : 'rechazado' }}",
+              "type": "string"
+            },
+            {
+              "id": "d347f7bf-a84c-5b09-9ccf-99c8123315b2",
+              "name": "motivo",
+              "value": "={{ $('Validar borrador').first().json.motivo_descarte || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "4302f688-6568-55d6-9420-e24190a32d1d",
+              "name": "proveedor",
+              "value": "local",
+              "type": "string"
+            },
+            {
+              "id": "9ab14df7-1851-5e44-8030-c3e3315696ee",
+              "name": "modelo",
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.modelo }}",
+              "type": "string"
+            },
+            {
+              "id": "26b165a2-e685-54dc-938b-936f7d6d3e55",
+              "name": "version_prompt",
+              "value": "={{ $('Validar borrador').first().json.version_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "6d67ac0c-3a16-5f70-8d9a-046033df64dc",
+              "name": "llm_llamadas",
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.llm_llamadas }}",
+              "type": "number"
+            },
+            {
+              "id": "7395ee98-7805-582f-8e9d-5912898e7bb7",
+              "name": "tokens_entrada",
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.tokens_entrada }}",
+              "type": "number"
+            },
+            {
+              "id": "9887889e-a152-5350-8a53-c127a83de181",
+              "name": "tokens_salida",
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.tokens_salida }}",
+              "type": "number"
+            },
+            {
+              "id": "57b06aca-74c4-52e6-84a0-4a73c32b1fc5",
+              "name": "duracion_llm_s",
+              "value": "={{ ($('Validar esquema (reintento)').isExecuted ? $('Validar esquema (reintento)') : $('Validar esquema')).first().json.duracion_llm_s }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72a70b7c-fbf9-5b75-b44b-ea3beb6590ae",
+      "name": "Armar evento de Redacción",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        10200,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "1269def1-6736-5e2c-af86-e5557d9cbb9a",
+      "name": "Registrar evento de Redacción",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        10500,
+        -200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/config/modelos.json",
+        "options": {}
+      },
+      "id": "14c77cde-c4d6-5cc6-a334-b41d762e604e",
+      "name": "Leer config de modelos",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "id": "f76d494c-4f1f-5549-ae05-8ac230142ee8",
+      "name": "Extraer config",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.redaccion;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para redaccion en ${entorno}`);\nif (bloque.proveedor !== 'ollama') throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nreturn [{ json: { entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + '/api/chat' } }];"
+      },
+      "id": "f91320a2-72ac-526e-b122-014c42784460",
+      "name": "Resolver modelo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Actualizar estado del tema (upsert)').all();"
+      },
+      "id": "36f2b7bb-8d31-5d3d-8bfe-8c202581bf05",
+      "name": "Devolver resultado de Redacción",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10800,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7fdf7009-66c3-5828-af01-d86f08397c1c",
+              "leftValue": "={{ $json.titulo_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "282c0bfb-9c88-53a5-845d-e6f288ad0282",
+      "name": "¿El TÍTULO está en rango?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        7800,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.borrador;\nconst prompt = 'Acorta este título de un artículo de una farmacia online, en español de España, a un máximo de 65 caracteres. Mantén el tema y la idea principal. No uses comillas ni punto final. Responde solo con el título.\\n\\nTítulo actual (' + b.titulo.length + ' caracteres): ' + b.titulo;\nreturn [{ json: { prompt, previo: $json } }];\n"
+      },
+      "id": "fc9ce35e-b5e6-57a8-a464-7091ec38ddaa",
+      "name": "Armar pedido de TÍTULO",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8100,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: 0.2, num_ctx: 2048, num_predict: 60 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "7ebe793c-a4ed-5f64-8ac2-9b1a01eceda5",
+      "name": "Pedir TÍTULO al LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        8400,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Armar pedido de TÍTULO').first().json.previo;\nconst avisos = [...(p.avisos || [])];\nconst nueva = String(($json.message && $json.message.content) || '').split('\\n')[0].replace(/[\"*]/g, '').trim();\nconst titulo = nueva.length >= 10 && nueva.length <= 70 ? nueva : p.borrador.titulo;\nif (titulo === nueva) avisos.push('Título reescrito por el modelo (' + titulo.length + ' caracteres)');\nreturn [{ json: { ...p, borrador: { ...p.borrador, titulo }, avisos, titulo_ok: titulo.length >= 10 && titulo.length <= 70 } }];\n"
+      },
+      "id": "eb4698f1-eef7-5349-a7e5-3bf3b7e42fc9",
+      "name": "Ajustar TÍTULO",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8700,
+        400
+      ]
     }
   ],
   "connections": {
@@ -880,7 +1198,7 @@
       "main": [
         [
           {
-            "node": "Leer prompt de Redacción",
+            "node": "Leer config de modelos",
             "type": "main",
             "index": 0
           }
@@ -1121,7 +1439,7 @@
       "main": [
         [
           {
-            "node": "Validar borrador",
+            "node": "¿El TÍTULO está en rango?",
             "type": "main",
             "index": 0
           }
@@ -1161,7 +1479,7 @@
       "main": [
         [
           {
-            "node": "Validar borrador",
+            "node": "¿El TÍTULO está en rango?",
             "type": "main",
             "index": 0
           }
@@ -1195,6 +1513,123 @@
         [
           {
             "node": "Elegir tema a redactar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar estado del tema (upsert)": {
+      "main": [
+        [
+          {
+            "node": "Armar evento de Redacción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento de Redacción": {
+      "main": [
+        [
+          {
+            "node": "Registrar evento de Redacción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer config de modelos": {
+      "main": [
+        [
+          {
+            "node": "Extraer config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer config": {
+      "main": [
+        [
+          {
+            "node": "Resolver modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver modelo": {
+      "main": [
+        [
+          {
+            "node": "Leer prompt de Redacción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar evento de Redacción": {
+      "main": [
+        [
+          {
+            "node": "Devolver resultado de Redacción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿El TÍTULO está en rango?": {
+      "main": [
+        [
+          {
+            "node": "Validar borrador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Armar pedido de TÍTULO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar pedido de TÍTULO": {
+      "main": [
+        [
+          {
+            "node": "Pedir TÍTULO al LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir TÍTULO al LLM": {
+      "main": [
+        [
+          {
+            "node": "Ajustar TÍTULO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajustar TÍTULO": {
+      "main": [
+        [
+          {
+            "node": "Validar borrador",
             "type": "main",
             "index": 0
           }

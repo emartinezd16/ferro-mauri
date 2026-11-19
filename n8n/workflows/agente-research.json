@@ -10,6 +10,9 @@
             },
             {
               "name": "ejecucion_padre_id"
+            },
+            {
+              "name": "entorno"
             }
           ]
         }
@@ -55,6 +58,12 @@
               "name": "ejecucion_padre_id",
               "value": "={{ $json.ejecucion_padre_id || '' }}",
               "type": "string"
+            },
+            {
+              "id": "803d1ac1-6826-5080-9f6f-441294fb5962",
+              "name": "entorno",
+              "value": "={{ $json.entorno || '' }}",
+              "type": "string"
             }
           ]
         },
@@ -79,7 +88,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        7536,
+        8436,
         -560
       ]
     },
@@ -93,7 +102,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        7840,
+        8740,
         -560
       ]
     },
@@ -107,7 +116,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        8128,
+        9028,
         -560
       ]
     },
@@ -121,7 +130,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        8432,
+        9332,
         -560
       ]
     },
@@ -148,7 +157,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        8736,
+        9636,
         -560
       ],
       "executeOnce": true,
@@ -182,7 +191,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        9040,
+        9940,
         -560
       ],
       "executeOnce": true,
@@ -216,7 +225,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        9328,
+        10228,
         -560
       ],
       "executeOnce": true,
@@ -236,7 +245,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        9632,
+        10532,
         -560
       ]
     },
@@ -270,17 +279,17 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        9936,
+        10836,
         -560
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:11434/api/chat",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, format: $json.formato, options: { temperature: 0.3 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, format: $json.formato, options: { temperature: $('Resolver modelo').first().json.temperatura, num_predict: $('Resolver modelo').first().json.max_tokens }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 300000
         }
@@ -290,7 +299,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        10240,
+        11140,
         -752
       ],
       "retryOnFail": true,
@@ -305,7 +314,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12336,
+        13236,
         -752
       ]
     },
@@ -417,7 +426,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        12640,
+        13540,
         -752
       ],
       "credentials": {
@@ -451,7 +460,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        10528,
+        11428,
         -352
       ],
       "retryOnFail": true,
@@ -498,7 +507,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        13232,
+        14132,
         -752
       ],
       "retryOnFail": true,
@@ -514,7 +523,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        13536,
+        14436,
         -752
       ]
     },
@@ -527,7 +536,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        10832,
+        11732,
         -352
       ]
     },
@@ -646,7 +655,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        12928,
+        13828,
         -752
       ]
     },
@@ -717,7 +726,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        10240,
+        11140,
         -352
       ]
     },
@@ -730,7 +739,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        10528,
+        11428,
         -752
       ]
     },
@@ -764,7 +773,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        10832,
+        11732,
         -752
       ]
     },
@@ -777,17 +786,17 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        11136,
+        12036,
         -560
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:11434/api/chat",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:7b', stream: false, format: $json.formato, options: { temperature: 0.3 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, format: $json.formato, options: { temperature: $('Resolver modelo').first().json.temperatura, num_predict: $('Resolver modelo').first().json.max_tokens }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 300000
         }
@@ -797,7 +806,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        11440,
+        12340,
         -560
       ],
       "retryOnFail": true,
@@ -812,7 +821,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        11728,
+        12628,
         -560
       ]
     },
@@ -846,7 +855,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        12032,
+        12932,
         -560
       ]
     },
@@ -971,7 +980,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        12336,
+        13236,
         -352
       ]
     },
@@ -999,7 +1008,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        12640,
+        13540,
         -352
       ],
       "retryOnFail": true,
@@ -1015,8 +1024,49 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        12928,
+        13828,
         -352
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/config/modelos.json",
+        "options": {}
+      },
+      "id": "c2408f7b-fd53-5751-b453-0f60143834b1",
+      "name": "Leer config de modelos",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        7532,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "id": "8fb3f8fa-3e81-56b5-8d71-ee3b2c45fb6f",
+      "name": "Extraer config",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        7832,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.research;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para research en ${entorno}`);\nif (bloque.proveedor !== 'ollama') throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nreturn [{ json: { entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + '/api/chat' } }];"
+      },
+      "id": "77989447-49b1-5869-867c-7115ec6f312d",
+      "name": "Resolver modelo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8132,
+        -560
       ]
     }
   ],
@@ -1048,7 +1098,7 @@
       "main": [
         [
           {
-            "node": "Leer prompt de Research",
+            "node": "Leer config de modelos",
             "type": "main",
             "index": 0
           }
@@ -1334,6 +1384,39 @@
         [
           {
             "node": "Detener Research con error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer config de modelos": {
+      "main": [
+        [
+          {
+            "node": "Extraer config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer config": {
+      "main": [
+        [
+          {
+            "node": "Resolver modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver modelo": {
+      "main": [
+        [
+          {
+            "node": "Leer prompt de Research",
             "type": "main",
             "index": 0
           }

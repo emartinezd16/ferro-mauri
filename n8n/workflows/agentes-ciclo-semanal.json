@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cats = ['ojos', 'colesterol', 'cabello'];\nconst turno = $now.weekNumber * 2 + ($now.weekday >= 4 ? 1 : 0);\nconst categoria = $json.categoria || cats[turno % cats.length];\nreturn [{ json: { categoria, inicio: $now.toISO(), ciclo_id: $execution.id } }];"
+        "jsCode": "const cats = ['ojos', 'colesterol', 'cabello'];\nconst turno = $now.weekNumber * 2 + ($now.weekday >= 4 ? 1 : 0);\nconst categoria = $json.categoria || cats[turno % cats.length];\nreturn [{ json: { categoria, inicio: $now.toISO(), ciclo_id: $execution.id, entorno: $json.entorno || '' } }];"
       },
       "id": "b492dc2c-f69c-4eed-83ee-161276b819d3",
       "name": "Elegir categoría de hoy",
@@ -59,7 +59,8 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "={{ $json.categoria }}",
-            "ejecucion_padre_id": "={{ $json.ciclo_id }}"
+            "ejecucion_padre_id": "={{ $json.ciclo_id }}",
+            "entorno": "={{ $('Resolver entorno').first().json.entorno }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -75,6 +76,15 @@
             {
               "id": "ejecucion_padre_id",
               "displayName": "ejecucion_padre_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "entorno",
+              "displayName": "entorno",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -143,7 +153,9 @@
           "value": {
             "categoria": "={{ $json.categoria }}",
             "tema_id": "={{ $json.id }}",
-            "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}"
+            "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
+            "intento": 1,
+            "entorno": "={{ $('Resolver entorno').first().json.entorno }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -168,6 +180,24 @@
             {
               "id": "ejecucion_padre_id",
               "displayName": "ejecucion_padre_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "intento",
+              "displayName": "intento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "entorno",
+              "displayName": "entorno",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -214,7 +244,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        8488,
+        8496,
         496
       ],
       "retryOnFail": true,
@@ -341,8 +371,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        8188,
-        496
+        8272,
+        608
       ]
     },
     {
@@ -472,7 +502,8 @@
             "categoria": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
             "tema_id": "={{ $('Ejecutar Research').first().json.id }}",
             "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
-            "intento": 1
+            "intento": 1,
+            "entorno": "={{ $('Resolver entorno').first().json.entorno }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -511,6 +542,15 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "number"
+            },
+            {
+              "id": "entorno",
+              "displayName": "entorno",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
             }
           ],
           "attemptToConvertTypes": false,
@@ -523,8 +563,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        6088,
-        296
+        6096,
+        304
       ],
       "onError": "continueRegularOutput"
     },
@@ -543,7 +583,9 @@
             "categoria": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
             "tema_id": "={{ $('Ejecutar Research').first().json.id }}",
             "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
-            "cambios_pedidos": "={{ $('Ejecutar Revisión (intento 1)').first().json.cambios_pedidos.join('\\n') }}"
+            "cambios_pedidos": "={{ $('Ejecutar Revisión (intento 1)').first().json.cambios_pedidos.join('\\n') }}",
+            "intento": 2,
+            "entorno": "={{ $('Resolver entorno').first().json.entorno }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -582,6 +624,24 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "string"
+            },
+            {
+              "id": "intento",
+              "displayName": "intento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "entorno",
+              "displayName": "entorno",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
             }
           ],
           "attemptToConvertTypes": false,
@@ -594,8 +654,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        6988,
-        296
+        7024,
+        256
       ],
       "onError": "continueRegularOutput"
     },
@@ -614,7 +674,8 @@
             "categoria": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
             "tema_id": "={{ $('Ejecutar Research').first().json.id }}",
             "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
-            "intento": 2
+            "intento": 2,
+            "entorno": "={{ $('Resolver entorno').first().json.entorno }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -653,6 +714,15 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "number"
+            },
+            {
+              "id": "entorno",
+              "displayName": "entorno",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
             }
           ],
           "attemptToConvertTypes": false,
@@ -665,7 +735,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        7588,
+        7600,
         96
       ],
       "onError": "continueRegularOutput"
@@ -700,7 +770,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5788,
+        5792,
         496
       ]
     },
@@ -734,8 +804,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        6388,
-        296
+        6400,
+        304
       ]
     },
     {
@@ -768,8 +838,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        6688,
-        496
+        6720,
+        656
       ]
     },
     {
@@ -802,21 +872,43 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        7288,
-        296
+        7296,
+        304
       ]
     },
     {
       "parameters": {
-        "jsCode": "const out = (n) => ($(n).isExecuted ? $(n).first().json : null);\nconst tema = $('Ejecutar Research').first().json;\nconst red2 = out('Ejecutar Redacción (reintento)');\nconst red = red2 || out('Ejecutar Redacción');\nconst rev = red2 ? out('Ejecutar Revisión (intento 2)') : out('Ejecutar Revisión (intento 1)');\nconst intentos = red2 ? 2 : 1;\nconst msg = (e) => String((e && e.message) || e);\nconst fin = (resultado, motivo) => [{ json: { entidad_id: `borrador-${tema.id}`, resultado, motivo, intentos } }];\nif (red.error) return fin('error', `Redacción falló: ${msg(red.error)}`);\nif (red.estado !== 'redactado') return fin('descartado', 'Redacción descartó el borrador por sus reglas');\nif (!rev || rev.error) return fin('error', `Revisión falló: ${msg(rev && rev.error)}`);\nif (rev.hay_borrador === false) return fin('error', 'Revisión no encontró el borrador');\nif (rev.aprobado) return fin('ok', '');\nreturn fin('revision_humana', `rechazado tras ${intentos} intento(s): ${(rev.motivos || []).join(' | ')}`);"
+        "jsCode": "const out = (n) => ($(n).isExecuted ? $(n).first().json : null);\nconst tema = $('Ejecutar Research').first().json;\nconst red2 = out('Ejecutar Redacción (reintento)');\nconst red = red2 || out('Ejecutar Redacción');\nconst rev = red2 ? out('Ejecutar Revisión (intento 2)') : out('Ejecutar Revisión (intento 1)');\nconst intentos = red2 ? 2 : 1;\nconst msg = (e) => String((e && e.message) || e);\nconst fin = (resultado, motivo) => [{ json: { entidad_id: `borrador-${tema.id}-${intentos}`, resultado, motivo, intentos } }];\nif (red.error) return fin('error', `Redacción falló: ${msg(red.error)}`);\nif (red.estado !== 'redactado') return fin('descartado', 'Redacción descartó el borrador por sus reglas');\nif (!rev || rev.error) return fin('error', `Revisión falló: ${msg(rev && rev.error)}`);\nif (rev.hay_borrador === false) return fin('error', 'Revisión no encontró el borrador');\nif (rev.aprobado) return fin('ok', '');\nreturn fin('revision_humana', `rechazado tras ${intentos} intento(s): ${(rev.motivos || []).join(' | ')}`);"
       },
       "id": "06c05fba-3a3d-5819-bc5e-b1be4c53cf0d",
       "name": "Resolver resultado final",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7888,
-        496
+        7824,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "categoria"
+            },
+            {
+              "name": "entorno"
+            }
+          ]
+        }
+      },
+      "id": "4f1d2b7e-6f0a-5d52-9a53-1c0a7e2b9a11",
+      "name": "Recibir ejecución",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        3376,
+        1104
       ]
     }
   ],
@@ -1065,15 +1157,29 @@
           }
         ]
       ]
+    },
+    "Recibir ejecución": {
+      "main": [
+        [
+          {
+            "node": "Elegir categoría de hoy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "errorWorkflow": "qd06m2Fh1jvL6jmf"
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "qd06m2Fh1jvL6jmf",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "c6d3e36f-4a72-4c05-8208-e06ee4690a45",
+  "versionId": "a86ee876-5c47-4c00-ab6c-75654cf6972e",
   "meta": {
     "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"
   },
