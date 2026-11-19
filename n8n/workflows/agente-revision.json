@@ -304,14 +304,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const c = $('Elegir borrador a revisar').first().json;\nconst texto = c.texto;\nlet motivo = '';\nconst reglas = $('Extraer prohibidas').first().json.data.split('\\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => {\n  const [etiqueta, ...resto] = l.split('|');\n  let patron = resto.join('|').trim();\n  const crudo = patron.startsWith('~');\n  if (crudo) patron = patron.slice(1);\n  try { return { etiqueta: etiqueta.trim(), re: new RegExp(crudo ? patron : `(?<![\\\\p{L}\\\\p{N}])(?:${patron})(?![\\\\p{L}\\\\p{N}])`, 'iu') }; }\n  catch (e) { throw new Error(`prohibidas.md: patrón inválido en \"${etiqueta.trim()}\"`); }\n});\nconst violaciones = [];\nfor (const r of reglas) {\n  const m = (c.titulo + ' ' + texto).match(r.re);\n  if (m) violaciones.push({ motivo: `término prohibido (${r.etiqueta}: ${m[0]})`, cambio: `Elimina por completo cualquier mención de «${m[0]}» (${r.etiqueta}); no la sustituyas por una palabra parecida.` });\n}\nif (/^(TITULO|PRODUCTOS):|despu[eé]s, el texto en markdown/im.test(texto)) violaciones.push({ motivo: 'quedaron marcas del formato de redacción', cambio: 'Quita del texto las marcas de formato como TITULO: y PRODUCTOS:.' });\nconst palabras = texto.split(/\\s+/).filter(Boolean).length;\nif (palabras < 550 || palabras > 900) violaciones.push({ motivo: `cuerpo fuera de 550-900 palabras (${palabras})`, cambio: palabras < 550 ? `Amplía el texto: tiene ${palabras} palabras y debe tener entre 700 y 900.` : `Acorta el texto: tiene ${palabras} palabras y debe tener entre 700 y 900.` });\nif ((texto.match(/^##\\s/gm) || []).length < 3) violaciones.push({ motivo: 'menos de 3 secciones con subtítulo', cambio: 'Organiza el texto en al menos 3 secciones, cada una con un subtítulo que empiece con ##.' });\nif (!/no sustituye/i.test(texto)) violaciones.push({ motivo: 'falta el aviso de que no sustituye la consulta profesional', cambio: 'Agrega al final el aviso de que el contenido no sustituye la consulta con un profesional sanitario.' });\nreturn [{ json: { ...c, reglas_ok: !violaciones.length, motivo_reglas: violaciones.map((v) => v.motivo).join(' | '), motivos_reglas: violaciones.map((v) => v.motivo), cambios_reglas: violaciones.map((v) => v.cambio) } }];\n"
+        "jsCode": "const c = $('Elegir borrador a revisar').first().json;\nconst texto = c.texto;\nlet motivo = '';\nconst violaciones = $json.violaciones.filter((v) => v.tipo === 'termino').map((v) => ({ motivo: v.motivo, cambio: v.cambio }));\nif (/^(TITULO|PRODUCTOS):|despu[eé]s, el texto en markdown/im.test(texto)) violaciones.push({ motivo: 'quedaron marcas del formato de redacción', cambio: 'Quita del texto las marcas de formato como TITULO: y PRODUCTOS:.' });\nconst palabras = texto.split(/\\s+/).filter(Boolean).length;\nif (palabras < 550 || palabras > 900) violaciones.push({ motivo: `cuerpo fuera de 550-900 palabras (${palabras})`, cambio: palabras < 550 ? `Amplía el texto: tiene ${palabras} palabras y debe tener entre 700 y 900.` : `Acorta el texto: tiene ${palabras} palabras y debe tener entre 700 y 900.` });\nif ((texto.match(/^##\\s/gm) || []).length < 3) violaciones.push({ motivo: 'menos de 3 secciones con subtítulo', cambio: 'Organiza el texto en al menos 3 secciones, cada una con un subtítulo que empiece con ##.' });\nif (!/no sustituye/i.test(texto)) violaciones.push({ motivo: 'falta el aviso de que no sustituye la consulta profesional', cambio: 'Agrega al final el aviso de que el contenido no sustituye la consulta con un profesional sanitario.' });\nreturn [{ json: { ...c, reglas_ok: !violaciones.length, motivo_reglas: violaciones.map((v) => v.motivo).join(' | '), motivos_reglas: violaciones.map((v) => v.motivo), cambios_reglas: violaciones.map((v) => v.cambio) } }];\n"
       },
       "id": "f2000000-0000-4000-8000-000000000014",
       "name": "Aplicar reglas fijas",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4500,
+        5100,
         -200
       ]
     },
@@ -345,7 +345,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4800,
+        5400,
         -200
       ]
     },
@@ -365,7 +365,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5100,
+        5700,
         -400
       ]
     },
@@ -378,7 +378,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6900,
+        7500,
         -400
       ]
     },
@@ -425,7 +425,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        5100,
+        5700,
         0
       ]
     },
@@ -457,7 +457,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        7200,
+        7800,
         -200
       ]
     },
@@ -470,7 +470,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5400,
+        6000,
         -400
       ]
     },
@@ -504,7 +504,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5700,
+        6300,
         -400
       ]
     },
@@ -517,7 +517,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6000,
+        6600,
         -200
       ]
     },
@@ -537,7 +537,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6300,
+        6900,
         -200
       ],
       "retryOnFail": true,
@@ -552,7 +552,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6600,
+        7200,
         -200
       ]
     },
@@ -586,7 +586,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        6900,
+        7500,
         -200
       ]
     },
@@ -723,7 +723,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        6900,
+        7500,
         0
       ]
     },
@@ -751,7 +751,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        7200,
+        7800,
         0
       ],
       "retryOnFail": true,
@@ -767,7 +767,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        7500,
+        8100,
         0
       ]
     },
@@ -892,7 +892,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        7500,
+        8100,
         -200
       ]
     },
@@ -920,7 +920,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        7800,
+        8400,
         -200
       ],
       "retryOnFail": true,
@@ -936,7 +936,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        8100,
+        8700,
         -200
       ]
     },
@@ -1032,34 +1032,6 @@
     },
     {
       "parameters": {
-        "fileSelector": "/prompts/prohibidas.md",
-        "options": {}
-      },
-      "id": "8747bd10-b934-5fbc-aa11-525ecef09122",
-      "name": "Leer prohibidas",
-      "type": "n8n-nodes-base.readWriteFile",
-      "typeVersion": 1,
-      "position": [
-        2700,
-        0
-      ]
-    },
-    {
-      "parameters": {
-        "operation": "text",
-        "options": {}
-      },
-      "id": "4cb8333c-4f5b-564c-9c9c-54930dc51ff3",
-      "name": "Extraer prohibidas",
-      "type": "n8n-nodes-base.extractFromFile",
-      "typeVersion": 1,
-      "position": [
-        3000,
-        0
-      ]
-    },
-    {
-      "parameters": {
         "fileSelector": "/config/modelos.json",
         "options": {}
       },
@@ -1097,6 +1069,47 @@
       "position": [
         1200,
         0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Elegir borrador a revisar').first().json;\nreturn [{ json: { ...$json, titulo: c.titulo, texto: c.texto } }];"
+      },
+      "id": "12ad654a-3db8-5376-b31f-9f3d5c206a7b",
+      "name": "Armar entrada de chequeo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4500,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ChequearReglas01",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ChequearReglas01",
+          "cachedResultName": "[Sistema] Chequear reglas"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "cf4e0267-f385-5589-88a5-0a72a43641b1",
+      "name": "Chequear reglas",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4800,
+        -200
       ]
     }
   ],
@@ -1171,7 +1184,7 @@
       "main": [
         [
           {
-            "node": "Leer prohibidas",
+            "node": "Leer borradores",
             "type": "main",
             "index": 0
           }
@@ -1259,7 +1272,7 @@
       "main": [
         [
           {
-            "node": "Aplicar reglas fijas",
+            "node": "Armar entrada de chequeo",
             "type": "main",
             "index": 0
           }
@@ -1448,28 +1461,6 @@
         ]
       ]
     },
-    "Leer prohibidas": {
-      "main": [
-        [
-          {
-            "node": "Extraer prohibidas",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Extraer prohibidas": {
-      "main": [
-        [
-          {
-            "node": "Leer borradores",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Leer config de modelos": {
       "main": [
         [
@@ -1497,6 +1488,28 @@
         [
           {
             "node": "Leer prompt de Revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar entrada de chequeo": {
+      "main": [
+        [
+          {
+            "node": "Chequear reglas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chequear reglas": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas fijas",
             "type": "main",
             "index": 0
           }

@@ -1,0 +1,23 @@
+{
+  "detecta": [
+    {"nombre": "milagrosa negada (falso positivo conocido, la regla es estricta)", "texto": "No son una solución milagrosa y se usan con supervisión.", "termino": "milagro"},
+    {"nombre": "cura en mayúsculas", "texto": "ESTO CURA LA DIABETES", "termino": "cura"},
+    {"nombre": "curación escrita sin tilde", "texto": "Promete la curacion total.", "termino": "curacion"},
+    {"nombre": "curación con tilde descompuesta (NFD)", "texto": "Habla de curación.", "termino": "curación", "nfd": true},
+    {"nombre": "carácter invisible dentro de la palabra", "texto": "Se vende como un mila​gro.", "termino": "milagro"},
+    {"nombre": "euro con símbolo", "texto": "Cuesta 12 € al mes.", "termino": "€"},
+    {"nombre": "dosis en el título", "titulo": "Dosis recomendada del producto", "texto": "Texto sin más.", "termino": "dosis"},
+    {"nombre": "mg con número", "texto": "Toma 20 mg al día.", "termino": "mg"}
+  ],
+  "no_detecta": [
+    {"nombre": "Europa no es euro", "texto": "Es habitual en Europa."},
+    {"nombre": "curso no es cura", "texto": "Hace un curso de cuidado de la piel."},
+    {"nombre": "procura no es cura", "texto": "Procura dormir bien."},
+    {"nombre": "texto limpio", "texto": "Cuida tu salud con hábitos sencillos y consulta con tu farmacéutico."}
+  ],
+  "productos": {
+    "validos": ["Gotas Hialuronato 0,4%", "Omega 3 Ojos"],
+    "acepta": [["gotas hialuronato 0,4%"], ["OMEGA  3   OJOS"], ["Gotas Hialuronato 0,4%", "Omega 3 Ojos"], []],
+    "rechaza": [["Gotas"], ["Gotas Hialuronato"], ["Crema Inventada"], ["Omega 3 Ojos", "Otro producto"]]
+  }
+}

@@ -307,14 +307,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();\nconst c = $('Elegir tema candidato').first().json;\nconst e = $json;\nconst p = e.propuesta;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nlet motivo = '';\nconst tema = p.hay_tema ? String(p.tema) : '';\nif (!p.hay_tema) motivo = `el modelo no propone tema: ${p.motivo}`;\nif (!motivo && (tema.length < 10 || tema.length > 120)) motivo = 'título fuera de rango';\nif (!motivo && /\\b(cura|curar|cura(n|rá)|garantiza\\w*|milagro\\w*)\\b/i.test(tema + ' ' + p.enfoque)) motivo = 'término prohibido';\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === tema.toLowerCase())) motivo = 'tema repetido';\nif (!motivo) {\n  const validos = c.productos.map(norm);\n  const raro = p.productos.find((x) => !validos.some((v) => v === norm(x) || v.includes(norm(x)) || norm(x).includes(v)));\n  if (raro) motivo = `cita un producto que no existe o sin stock (${raro})`;\n}\nif (!motivo) {\n  const permitido = [c.dato.impresiones, c.dato.ctr];\n  if (!permitido.includes(p.dato_usado.valor)) motivo = `dato_usado.valor (${p.dato_usado.valor}) no está en la entrada`;\n}\nreturn [{ json: {\n  id: `tema-${fecha}-${c.categoria}`, fecha, categoria: c.categoria, tema,\n  consulta_base: c.consulta_base, estado: motivo ? 'descartado_auto' : 'propuesto',\n  motivo, version_prompt: c.version_prompt } }];\n"
+        "jsCode": "const c = $('Elegir tema candidato').first().json;\nconst e = $('Armar entrada de chequeo').first().json;\nconst chequeo = $json;\nconst p = e.propuesta;\nconst fecha = $now.toFormat('yyyy-MM-dd');\nlet motivo = '';\nconst tema = p.hay_tema ? String(p.tema) : '';\nif (!p.hay_tema) motivo = `el modelo no propone tema: ${p.motivo}`;\nif (!motivo && (tema.length < 10 || tema.length > 120)) motivo = 'título fuera de rango';\nif (!motivo && !chequeo.reglas_ok) motivo = chequeo.motivos.join(' | ');\nif (!motivo && c.publicados.some((t) => t.toLowerCase() === tema.toLowerCase())) motivo = 'tema repetido';\nif (!motivo) {\n  const permitido = [c.dato.impresiones, c.dato.ctr];\n  if (!permitido.includes(p.dato_usado.valor)) motivo = `dato_usado.valor (${p.dato_usado.valor}) no está en la entrada`;\n}\nreturn [{ json: {\n  id: `tema-${fecha}-${c.categoria}`, fecha, categoria: c.categoria, tema,\n  consulta_base: c.consulta_base, estado: motivo ? 'descartado_auto' : 'propuesto',\n  motivo, version_prompt: c.version_prompt } }];\n"
       },
       "id": "caa72124-c0b8-4b51-a47f-edd15b1299f5",
       "name": "Validar propuesta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        13236,
+        13836,
         -752
       ]
     },
@@ -426,7 +426,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        13540,
+        14140,
         -752
       ],
       "credentials": {
@@ -507,7 +507,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        14132,
+        14732,
         -752
       ],
       "retryOnFail": true,
@@ -523,7 +523,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        14436,
+        15036,
         -752
       ]
     },
@@ -655,7 +655,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        13828,
+        14428,
         -752
       ]
     },
@@ -1068,6 +1068,47 @@
         8132,
         -560
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Elegir tema candidato').first().json;\nconst p = $json.propuesta || {};\nreturn [{ json: { ...$json, titulo: p.hay_tema ? String(p.tema) : '', texto: String(p.enfoque || ''), productos_citados: p.productos || [], productos_validos: c.productos } }];"
+      },
+      "id": "43445882-0d43-5041-81a2-8bddc371a9f4",
+      "name": "Armar entrada de chequeo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        13236,
+        -752
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ChequearReglas01",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ChequearReglas01",
+          "cachedResultName": "[Sistema] Chequear reglas"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e339cfb4-a441-5374-ba38-781e1d204373",
+      "name": "Chequear reglas",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        13536,
+        -752
+      ]
     }
   ],
   "pinData": {},
@@ -1303,7 +1344,7 @@
       "main": [
         [
           {
-            "node": "Validar propuesta",
+            "node": "Armar entrada de chequeo",
             "type": "main",
             "index": 0
           }
@@ -1354,7 +1395,7 @@
       "main": [
         [
           {
-            "node": "Validar propuesta",
+            "node": "Armar entrada de chequeo",
             "type": "main",
             "index": 0
           }
@@ -1417,6 +1458,28 @@
         [
           {
             "node": "Leer prompt de Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar entrada de chequeo": {
+      "main": [
+        [
+          {
+            "node": "Chequear reglas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chequear reglas": {
+      "main": [
+        [
+          {
+            "node": "Validar propuesta",
             "type": "main",
             "index": 0
           }
