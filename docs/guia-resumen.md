@@ -12,18 +12,19 @@ Una hoja nueva de Google Sheets, `resumen_diagnostico`, cargada a mano (formato 
 |---|---|---|
 | ventas | ventas_12m | 287447 |
 | ventas | pedidos_mes | 556 |
-| margen | margen_medicamentos | 4080 |
-| margen | margen_parafarmacia | 7200 |
 | costes | Agencia iSocialWeb | 2619 |
 | costes | Resto | 4354 |
-| comparativa | Margen bruto | 11280 |
+| comparativa | Margen con 17 % | 4080 |
+| comparativa | Margen con 30 % | 7200 |
 | comparativa | Coste digital | 6973 |
 | roas | ROAS real | 3 |
 | roas | ROAS octubre | 1,7 |
 
 - `valor` como número. Si la hoja está en configuración regional española, el decimal va con coma (`1,7`); con punto queda como texto.
 - Sin fechas: esta página no lleva selector de fechas.
-- Campo calculado `margen_restante` = `SUM(CASE WHEN concepto = 'Margen bruto' THEN valor END) - SUM(CASE WHEN concepto = 'Coste digital' THEN valor END)`.
+- Cada concepto aparece una sola vez en la hoja: repetirlo en dos bloques duplica la suma en las tarjetas filtradas por `concepto`.
+- Los dos márgenes son escenarios sobre las mismas ventas (≈24.000 €/mes), no se suman: 17 % = piso (todo medicamentos), 30 % = techo (todo parafarmacia).
+- Campos calculados: `margen_restante_17` = `SUM(CASE WHEN concepto = 'Margen con 17 %' THEN valor END) - SUM(CASE WHEN concepto = 'Coste digital' THEN valor END)` (−2.893 €) y `margen_restante_30` con `'Margen con 30 %'` (+227 €).
 
 ## Estilo de la página
 
@@ -34,15 +35,22 @@ Igual que las otras: fondo `#F6F7F9`, recuadros blancos con borde `#E2E6EB`, car
 1. **Cuatro tarjetas** (Scorecard, métrica `valor` suma; cada una con su filtro en Setup → Add a filter → Include):
    - **Ventas online, 12 meses:** `concepto` = `ventas_12m`. Formato número con símbolo € al final. Nota: "sin IVA (PrestaShop)".
    - **Pedidos al mes:** `concepto` = `pedidos_mes`. Nota: "5.564 de enero a octubre".
-   - **Margen bruto estimado:** `bloque` = `margen` (suma 11.280 €/mes). Nota: "17 % medicamentos · 30 % parafarmacia".
+   - **Margen bruto estimado:** dos tarjetas, una por escenario: `concepto` = `Margen con 17 %` (4.080 €/mes) y `concepto` = `Margen con 30 %` (7.200 €/mes). Nota: "rango mensual según mezcla de ventas".
    - **Coste digital:** `bloque` = `costes` (suma 6.973 €/mes). Número en rojo `#B42318`. Nota: "agencia: 2.619 €".
 2. **Coste digital frente al margen** (recuadro con título y subtítulo "La métrica central del diagnóstico: cuánto del margen se va en el coste digital"):
-   - Gráfico de barras horizontales, dimensión `concepto`, métrica `valor`, filtro `bloque` = `comparativa`. Margen en `#0F766E`, coste en `#B42318`.
-   - Debajo, una tarjeta con `margen_restante` (4.307 €/mes) y el texto "Margen que queda tras el coste digital".
+   - Gráfico de barras horizontales, dimensión `concepto`, métrica `valor`, filtro `bloque` = `comparativa`. Márgenes en `#0F766E` (17 %) y `#5EAA9F` (30 %), coste en `#B42318`.
+   - Debajo, dos tarjetas con `margen_restante_17` (−2.893 €/mes) y `margen_restante_30` (+227 €/mes) y el texto "Margen que queda tras el coste digital".
 3. **ROAS de Google Ads:**
    - Barras horizontales, dimensión `concepto`, métrica `valor`, filtro `bloque` = `roas`. Eje X de 0 a 7. Línea de referencia constante en 6 ("Equilibrio 6x").
+   - Sin leyenda (Style → Legend: None): la serie "valor" no aporta.
    - Texto: "Equilibrio: 6x (con 17 % de margen). Por debajo de esa línea cada euro de anuncio pierde plata."
-4. **A dónde va el coste digital:** barra apilada al 100 %. Dimensión: un campo constante `todo` = `'Coste'`; desglose: `concepto`; métrica `valor`; filtro `bloque` = `costes`. Agencia en `#B42318`, Resto en `#9AA8B6`. Texto: "Agencia iSocialWeb · 2.619 € (38 %) · Resto · 4.354 € (62 %). Pendientes de cuantificar: transporte, Opiniones Verificadas, Mailjet, módulos."
+4. **A dónde va el coste digital:** barras agrupadas (no apiladas), una barra por partida. Dimensión: un campo constante `todo` = `'Coste'`; desglose: `concepto`; métrica `valor`; filtro `bloque` = `costes`. Style → Show data labels, formato Moneda € sin decimales (4.354 € y 2.619 €); se mantiene la leyenda (Resto, Agencia iSocialWeb). Texto: "Agencia iSocialWeb · 2.619 € (38 %) · Resto · 4.354 € (62 %). Pendientes de cuantificar: transporte, Opiniones Verificadas, Mailjet, módulos."
+
+## Formato (ajustes del revisor, 20-nov-2026)
+
+- Todas las tarjetas y gráficos en € van con precisión 0 (métrica → lápiz → Tipo: Moneda → Euro, 0 decimales).
+- El aviso amarillo cumple de línea de origen: no lleva pie "Fuente" aparte.
+- La configuración regional no se puede forzar en Looker: separadores de miles y decimales (`2,185 €`, `8.75%`) dependen del idioma del navegador de quien mira.
 
 ## Trampas
 

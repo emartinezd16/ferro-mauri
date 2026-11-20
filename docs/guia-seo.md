@@ -33,6 +33,13 @@ Igual que las otras páginas: fondo `#F6F7F9`, recuadros blancos con borde `#E2E
 4. **Bloque de texto "Tráfico orgánico frente al caso de éxito de la agencia":** Text box con: "La agencia publica +59 % de transacciones y +34 % de tráfico orgánico en 12 meses. Hipótesis por validar: esas cifras salen de GA4, que mide solo una parte de las ventas. Aquí se contrastan con PrestaShop y Search Console."
 5. **Opcional, transacciones orgánicas de GA4:** línea por mes con `transacciones` de `ga4_diario`, filtro `fuente_medio = google / organic`. Rango Custom (12 meses). El boceto no lo incluye.
 
+
+## Formato y origen (ajustes del revisor, 20-nov-2026)
+
+- Pie de página: "Fuente: Google Search Console."
+- Encabezados de la tabla en español: Página, Impresiones, Clics en url, URL CTR, Posición media (renombrar la métrica en Setup).
+- Fijar el orden en Setup → Sort: `Impresiones` descendente. Al renombrar o hacer clic en un encabezado puede quedar el orden por Página; el export a PDF toma el orden guardado en Setup, no el de la vista.
+
 ## Trampas
 
 - Desactivar Cross-filtering en cada gráfico: Setup → Chart interactions.

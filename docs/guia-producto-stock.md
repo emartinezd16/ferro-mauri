@@ -16,7 +16,6 @@ Objetivo: ver en qué productos conviene invertir más en Ads, cuáles recortar 
   - `que_hacer` (por fila, no agregado):
     ```
     CASE
-      WHEN categoria = 'medicamentos' THEN 'Pausar: medicamentos'
       WHEN stock = 0 AND inversion > 0 THEN 'Sin stock con pauta'
       WHEN valor_conversion / inversion < ventas_sin_iva / (ventas_sin_iva - unidades * coste_unitario) THEN 'Recortar o revisar'
       WHEN valor_conversion / inversion >= 1.25 * ventas_sin_iva / (ventas_sin_iva - unidades * coste_unitario) THEN 'Más inversión'
@@ -41,9 +40,16 @@ Igual que Pauta: ancho 1280, fondo `#F6F7F9`, recuadros blancos con borde `#E2E6
    - Dimensiones: `producto`, `categoria`, `que_hacer` (no agregar `mes`).
    - Métricas: `ventas_sin_iva` (renombrar "Ventas del mes"), `margen_pct` ("Margen"), `equilibrio`, `roas`, `stock` (agregado Máx.).
    - Orden: `que_hacer` o `roas` descendente. Rango Auto.
-   - Formato condicional sobre `que_hacer`: "Más inversión" verde (`#DDF3E6`), "Recortar o revisar" rojo (`#FDE7E4`), "Sin stock con pauta" ámbar (`#FDEFC9`), "Pausar: medicamentos" rojo.
+   - Formato condicional sobre `que_hacer`: "Más inversión" verde (`#DDF3E6`), "Recortar o revisar" rojo (`#FDE7E4`), "Sin stock con pauta" ámbar (`#FDEFC9`).
    - Pie de texto: "Más inversión: ROAS al menos 25 % sobre el equilibrio y con stock. El ROAS histórico no garantiza el mismo retorno al gastar más: sirve para decidir qué probar."
 4. **Peso de los productos para los ojos:** una sola barra, tipo Stacked bar 100 % (o barra horizontal apilada), dimensión de desglose `grupo_ojos`, métrica `ventas_sin_iva`. Rango Custom (12 meses). Nota: "35 % de las ventas (cifra del deck)".
+
+
+## Formato y origen (ajustes del revisor, 20-nov-2026)
+
+- Pie de página: "Fuente: ventas y stock de PrestaShop (cifras simuladas); inversión y conversión de Google Ads."
+- Ventas del mes en € sin decimales.
+- `que_hacer` ya no tiene la regla "Pausar: medicamentos": los medicamentos se evalúan por ROAS como el resto. Pendiente validar con legal.
 
 ## Trampas
 

@@ -22,6 +22,7 @@ Al conectar cada hoja, fijar `fecha` como tipo **Fecha (AAAA-MM-DD)**. Con fecha
    - `pedidos`: **Record Count**, renombrado `Pedidos`, e `importe_sin_iva` (suma).
    - `ga4_diario`: `transacciones` (suma) e `ingresos` (suma).
    - `ads_diario`: `conversiones` (suma) y `valor_conversion` (suma).
+   - Con datos reales de Google Ads: en la tabla de Ads agregar la dimensión `Segment Conversion Category` y, **dentro de la tabla del blend** (no en el gráfico), el filtro Include `Segment Conversion Category` = `Purchase`. Sin él, `Conversions` cuenta también engagement, indicaciones y otras acciones (en 2026 solo el 20 % son compras). Desmarcar la categoría en "Included dimensions and metrics". Poner el filtro en el gráfico en vez de en la tabla multiplica los pedidos por ≈3,5.
 4. Uniones: **Left outer** por `fecha` (tabla 1 con tabla 2, y tabla 1 con tabla 3). Nombre: `Calidad_medicion`.
 5. El `Record count` en minúscula que aparece en el panel lo agrega Looker Studio solo (filas de la combinación). No usarlo.
 
@@ -54,6 +55,11 @@ Formato de los tres primeros: **Porcentaje**.
 
 - Con datos reales, la fase 1 se cierra cuando las **ventas del tablero cuadran con PrestaShop**. Esta página mide cuánto falta para eso.
 - Con datos simulados, solo se valida que las fórmulas y los gráficos funcionan. La cobertura simulada es aleatoria (30–75 % por mes) y no representa la realidad.
+
+
+## Formato y origen (ajustes del revisor, 20-nov-2026)
+
+- Pie de página: "Fuente: pedidos de PrestaShop, GA4 y Google Ads."
 
 ## Pendiente con datos reales
 

@@ -65,6 +65,12 @@ Tabla **"Rotura inminente"**: filtro `rotura_inminente = Sí`; columnas `product
 - Una tabla sin filtro de `rotura_inminente` muestra las 1.226 filas con cobertura vacía.
 - `pct_*` en formato porcentaje, o se ve `0,23` en lugar de `22,78 %`.
 
+
+## Formato y origen (ajustes del revisor, 20-nov-2026)
+
+- Pie de página: "Fuente: export de PrestaShop, 1-ene a 15-nov-2026. Stock al 15-11-2026."
+- Los datos salen de un CSV simulado: el cartel "Provisorio" se mantiene.
+
 ## Para cuando llegue la API
 
 Reemplazar por la versión con fechas: ventas por producto y mes, stock real (con foto diaria), margen con el coste de Farmatic y Ads por producto (`Offer ID`). Ver `docs/guia-producto-stock.md`.

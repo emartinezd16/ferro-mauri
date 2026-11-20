@@ -8,6 +8,7 @@ Objetivo: ver si la pauta de Google Ads rinde por encima del equilibrio (ROAS 6x
 
 - Fuente: `ads_diario`. `fecha` como Fecha (AAAA-MM-DD).
 - Campo calculado `roas` = `SUM(valor_conversion) / SUM(inversion)`, 2 decimales.
+- Siempre cociente de sumas, nunca promedio ni suma de ratios por fila. Tipo Número (no Porcentaje), mostrado como `1,8x`.
 
 ## Estilo de la página
 
@@ -24,6 +25,13 @@ Objetivo: ver si la pauta de Google Ads rinde por encima del equilibrio (ROAS 6x
 4. **ROAS por mes:** línea con `roas`, eje Y de 4 a 7, línea de referencia constante en 6 ("Equilibrio 6x"). Default date range Custom (12 meses) para que el selector no la filtre.
 5. **Tabla por campaña:** Campaña, Inversión, Valor de conversión, ROAS. Formato condicional solo en ROAS: < 6 rojo claro, ≥ 6 verde claro.
 6. **Barras de ROAS por campaña:** barras horizontales, eje 0 a 10, línea de referencia constante en 6.
+
+
+## Formato y origen (ajustes del revisor, 20-nov-2026)
+
+- Pie de página con la fuente: "Fuente: Google Ads." (texto chico, abajo a la izquierda).
+- € sin decimales en tarjetas y en la columna Costo de la tabla (precisión 0; no usar formato compacto `2.08K`).
+- Tabla por campaña: las 5 filas deben verse enteras. Si la última sale cortada, estirar la tabla hacia abajo y revisar que no pise el pie.
 
 ## Trampas
 
