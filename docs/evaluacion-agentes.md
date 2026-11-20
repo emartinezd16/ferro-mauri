@@ -65,6 +65,23 @@ Un script `scripts/evaluar_agentes.py` que:
 
 Sirve para decidir entre modelos: la misma corrida con `entorno=local` y `entorno=production` en `config/modelos.json`.
 
+## 5b. Comparar proveedores de producción (OpenRouter vs SiliconFlow)
+
+Mismo set de casos, mismo prompt y modelo equivalente, un proveedor por columna. Ambos usan API compatible con OpenAI, así que `config/modelos.json` solo suma una entrada de producción por proveedor (`url`, `proveedor`, modelo por agente) y n8n una credencial más.
+
+| Métrica | Fuente |
+|---|---|
+| Costo por artículo (USD) | `usage` de la respuesta × precio vigente |
+| % que pasa los chequeos de código | script de evaluación |
+| % de trampas detectadas | script de evaluación |
+| Palabras promedio y latencia | script de evaluación |
+| Errores 429/5xx y reintentos | `registro_agentes` |
+| Devuelve `usage` y modelo real | prueba de una llamada |
+
+Chequeos fuera de la corrida, antes de elegir: dónde procesa y retiene los datos cada proveedor, y si el modelo equivalente existe en ambos (si no, la comparación mezcla modelo y proveedor).
+
+Criterio: elegir el más barato que cumpla el umbral de la sección 6. Si la diferencia de costo por artículo es chica, gana el que ya está integrado (OpenRouter).
+
 ## 6. Decisiones
 
 1. **Casos:** 10 por categoría (30), con corrida rápida completa y Redacción en muestra rotativa. Se alimenta del feedback de los borradores.

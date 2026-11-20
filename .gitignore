@@ -32,3 +32,7 @@ ventas-2026.csv
 
 # Exports de n8n con IDs de credenciales y hojas
 n8n/workflows-local/
+
+# Resultados de la evaluación de agentes (traen texto largo)
+tests/agentes/resultados/*
+!tests/agentes/resultados/.gitkeep

@@ -1,0 +1,57 @@
+{
+  "proveedores": {
+    "ollama": {
+      "tipo": "ollama",
+      "url": "http://localhost:11434",
+      "clave_env": null
+    },
+    "openrouter": {
+      "tipo": "openai",
+      "url": "https://openrouter.ai/api/v1",
+      "clave_env": "OPENROUTER_API_KEY"
+    },
+    "siliconflow": {
+      "tipo": "openai",
+      "url": "https://api.siliconflow.com/v1",
+      "clave_env": "SILICON_FLOW_API_KEY"
+    }
+  },
+  "agentes": {
+    "research": {
+      "temperatura": 0.3,
+      "max_tokens": 1024,
+      "json": true,
+      "modelos": {
+        "ollama": "qwen2.5:7b",
+        "siliconflow": "Qwen/Qwen2.5-7B-Instruct",
+        "openrouter": "google/gemma-4-26b-a4b-it"
+      }
+    },
+    "redaccion": {
+      "temperatura": 0.4,
+      "max_tokens": 2048,
+      "json": false,
+      "modelos": {
+        "ollama": "gemma3:12b",
+        "openrouter": "google/gemma-4-26b-a4b-it",
+        "siliconflow": "google/gemma-4-26B-A4B-it"
+      }
+    },
+    "revision": {
+      "temperatura": 0.1,
+      "max_tokens": 512,
+      "json": true,
+      "modelos": {
+        "ollama": "qwen2.5:7b",
+        "siliconflow": "Qwen/Qwen2.5-7B-Instruct",
+        "openrouter": "google/gemma-4-26b-a4b-it"
+      }
+    }
+  },
+  "alternativas": {
+    "redaccion": {
+      "openrouter": "qwen/qwen3-14b",
+      "siliconflow": "Qwen/Qwen3-14B"
+    }
+  }
+}

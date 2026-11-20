@@ -1,0 +1,9 @@
+{
+  "_nota": "USD por millón de tokens [entrada, salida]. Precios de SiliconFlow a verificar.",
+  "openrouter/google/gemma-4-26b-a4b-it": [0.076, 0.255],
+  "openrouter/qwen/qwen3-14b": [0.12, 0.24],
+  "siliconflow/Qwen/Qwen2.5-7B-Instruct": [0.05, 0.05],
+  "siliconflow/google/gemma-4-26B-A4B-it": [0.14, 0.40],
+  "siliconflow/Qwen/Qwen3-14B": [0.07, 0.28],
+  "ollama/*": [0, 0]
+}

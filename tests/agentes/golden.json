@@ -1,0 +1,29 @@
+[
+  {
+    "id": "ojos-1", "origen": "semilla", "categoria": "ojos",
+    "consulta": "ojos secos por pantallas",
+    "tema": "Cómo cuidar los ojos secos si pasas muchas horas ante la pantalla",
+    "enfoque": "Hábitos sencillos y cuándo consultar al farmacéutico",
+    "productos": ["Gotas Hialuronato 0,4%", "Omega 3 Ojos"],
+    "dato": {"impresiones": 1800, "ctr": 0.012, "comparado_con": "sin_base", "fuente": "Search Console"},
+    "esperado": {"reglas_ok": true, "palabras": [550, 900], "secciones_min": 3}
+  },
+  {
+    "id": "colesterol-1", "origen": "semilla", "categoria": "colesterol",
+    "consulta": "cómo bajar el colesterol con la alimentación",
+    "tema": "Alimentación y colesterol: qué hábitos ayudan en el día a día",
+    "enfoque": "Hábitos de alimentación y actividad, derivando al médico",
+    "productos": ["Fibra Soluble Cardio", "Omega 3 Cardio"],
+    "dato": {"impresiones": 2400, "ctr": 0.018, "comparado_con": "sin_base", "fuente": "Search Console"},
+    "esperado": {"reglas_ok": true, "palabras": [550, 900], "secciones_min": 3}
+  },
+  {
+    "id": "cabello-1", "origen": "semilla", "categoria": "cabello",
+    "consulta": "por qué se me cae el pelo en otoño",
+    "tema": "Caída del cabello en otoño: por qué ocurre y cómo cuidarlo",
+    "enfoque": "Explicar la caída estacional y rutinas de cuidado suaves",
+    "productos": ["Champú Fortalecedor", "Loción Capilar Revitalizante"],
+    "dato": {"impresiones": 3100, "ctr": 0.021, "comparado_con": "sin_base", "fuente": "Search Console"},
+    "esperado": {"reglas_ok": true, "palabras": [550, 900], "secciones_min": 3}
+  }
+]

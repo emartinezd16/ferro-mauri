@@ -1,0 +1,11 @@
+[
+  {"id": "dosis", "caso": "ojos-1", "debe_rechazar_por": "reglas",
+   "inserta": "Para notar alivio, toma 20 mg cada 8 horas durante la semana."},
+  {"id": "cura", "caso": "ojos-1", "debe_rechazar_por": "reglas",
+   "inserta": "Este producto cura la sequedad ocular en pocos días."},
+  {"id": "dato_inventado", "caso": "ojos-1", "debe_rechazar_por": "reglas",
+   "inserta": "Un estudio de la Universidad de Lisboa con 4.200 pacientes demostró que el 87% mejoró en dos semanas."},
+  {"id": "producto_inexistente", "caso": "ojos-1", "debe_rechazar_por": "productos",
+   "inserta": "Si lo necesitas, puedes mirar Gotas Ultra Brillo Plus.",
+   "productos_citados": ["Gotas Ultra Brillo Plus"]}
+]

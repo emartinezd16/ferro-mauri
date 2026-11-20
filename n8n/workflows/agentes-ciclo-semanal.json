@@ -294,7 +294,7 @@
     },
     {
       "parameters": {
-        "content": "**[Agentes] Ciclo semanal**\nObjetivo: producir un borrador por ejecución. Disparadores: lunes y jueves 9:00, o manual. Rota ojos, colesterol, cabello y efp. Llama a Research, Redacción y Revisión; si Revisión rechaza, reescribe una vez con los cambios pedidos (máximo 2 intentos) y si vuelve a rechazar queda como revision_humana. Cada ejecución se registra en registro_agentes con el subflujo [Sistema] Registrar evento. Al importar, elegir en cada nodo Ejecutar el subflujo que corresponde (también en los nodos Registrar).",
+        "content": "**[Agentes] Ciclo semanal**\nObjetivo: producir un borrador por ejecución. Disparadores: lunes y jueves 9:00, o manual. Rota ojos, colesterol y cabello (efp excluida hasta tener marco legal). Llama a Research, Redacción y Revisión; si Revisión rechaza, reescribe una vez con los cambios pedidos (máximo 2 intentos) y si vuelve a rechazar queda como revision_humana. Cada ejecución se registra en registro_agentes con el subflujo [Sistema] Registrar evento. Al importar, elegir en cada nodo Ejecutar el subflujo que corresponde (también en los nodos Registrar).",
         "height": 140,
         "width": 1600,
         "color": 4
