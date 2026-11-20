@@ -346,6 +346,10 @@ def llamar(prov_cfg, modelo, prompt, temperatura, max_tokens, json_mode, cliente
         url = prov_cfg["url"].rstrip("/") + "/chat/completions"
         cuerpo = {"model": modelo, "messages": [{"role": "user", "content": prompt}],
                   "temperature": temperatura, "max_tokens": max_tokens}
+        if "openrouter" in prov_cfg["url"]:
+            cuerpo["provider"] = {"data_collection": "deny"}
+            if "qwen3" in modelo:
+                cuerpo["reasoning"] = {"enabled": False}
         if json_mode:
             cuerpo["response_format"] = {"type": "json_object"}
         headers = {"Authorization": f"Bearer {clave}"}

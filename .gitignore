@@ -36,3 +36,5 @@ n8n/workflows-local/
 # Resultados de la evaluación de agentes (traen texto largo)
 tests/agentes/resultados/*
 !tests/agentes/resultados/.gitkeep
+
+client_secret_*.json

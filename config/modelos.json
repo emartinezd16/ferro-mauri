@@ -22,17 +22,17 @@
   "production": {
     "proveedor": "openrouter",
     "research": {
-      "modelo": "qwen/qwen-2.5-7b-instruct",
+      "modelo": "google/gemma-4-26b-a4b-it",
       "temperatura": 0.3,
       "max_tokens": 1024
     },
     "redaccion": {
-      "modelo": "google/gemma-3-12b-it",
+      "modelo": "google/gemma-4-26b-a4b-it",
       "temperatura": 0.4,
       "max_tokens": 2048
     },
     "revision": {
-      "modelo": "qwen/qwen-2.5-7b-instruct",
+      "modelo": "qwen/qwen3-14b",
       "temperatura": 0.1,
       "max_tokens": 512
     },
