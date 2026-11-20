@@ -463,7 +463,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const llm = $json;\nconst previo = { llm_llamadas: 0, tokens_entrada: 0, tokens_salida: 0, duracion_llm_s: 0 };\nlet r = null;\nconst errores = [];\ntry { r = JSON.parse(llm.message.content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst textos = (v) => Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : null;\nlet propuesta = null;\nif (r) {\n  const motivos = textos(r.motivos);\n  const cambios = textos(r.cambios_pedidos);\n  if (typeof r.aprobado !== 'boolean') errores.push('aprobado debe ser true o false');\n  if (!motivos) errores.push('motivos debe ser una lista de textos');\n  if (!cambios) errores.push('cambios_pedidos debe ser una lista de textos');\n  if (!errores.length) {\n    if (r.aprobado === false && !motivos.length) errores.push('si aprobado es false, motivos necesita al menos un elemento');\n    if (r.aprobado === false && !cambios.length) errores.push('si aprobado es false, cambios_pedidos necesita al menos un elemento');\n    if (!errores.length) {\n      const incoherente = r.aprobado && cambios.length > 0;\n      const aprobado = r.aprobado && !incoherente;\n      propuesta = { aprobado, motivos: incoherente ? ['El revisor aprobó pero pidió cambios', ...motivos] : motivos, cambios_pedidos: aprobado ? [] : cambios };\n    }\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 1,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];"
+        "jsCode": "const llm = $json;\nconst previo = { llm_llamadas: 0, tokens_entrada: 0, tokens_salida: 0, duracion_llm_s: 0 };\nlet r = null;\nconst errores = [];\ntry { r = JSON.parse(llm.contenido); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst textos = (v) => Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : null;\nlet propuesta = null;\nif (r) {\n  const motivos = textos(r.motivos);\n  const cambios = textos(r.cambios_pedidos);\n  if (typeof r.aprobado !== 'boolean') errores.push('aprobado debe ser true o false');\n  if (!motivos) errores.push('motivos debe ser una lista de textos');\n  if (!cambios) errores.push('cambios_pedidos debe ser una lista de textos');\n  if (!errores.length) {\n    if (r.aprobado === false && !motivos.length) errores.push('si aprobado es false, motivos necesita al menos un elemento');\n    if (r.aprobado === false && !cambios.length) errores.push('si aprobado es false, cambios_pedidos necesita al menos un elemento');\n    if (!errores.length) {\n      const incoherente = r.aprobado && cambios.length > 0;\n      const aprobado = r.aprobado && !incoherente;\n      propuesta = { aprobado, motivos: incoherente ? ['El revisor aprobó pero pidió cambios', ...motivos] : motivos, cambios_pedidos: aprobado ? [] : cambios };\n    }\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 1,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.tokens_entrada || 0),\n  tokens_salida: previo.tokens_salida + (llm.tokens_salida || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.duracion_s || 0)) * 10) / 10,\n  modelo: llm.modelo || '',\n} }];"
       },
       "id": "822924df-b6e4-5a41-a9bb-a9428066ffe2",
       "name": "Validar esquema",
@@ -545,7 +545,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const llm = $json;\nconst previo = $('Armar reintento').first().json.acumulado;\nlet r = null;\nconst errores = [];\ntry { r = JSON.parse(llm.message.content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst textos = (v) => Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : null;\nlet propuesta = null;\nif (r) {\n  const motivos = textos(r.motivos);\n  const cambios = textos(r.cambios_pedidos);\n  if (typeof r.aprobado !== 'boolean') errores.push('aprobado debe ser true o false');\n  if (!motivos) errores.push('motivos debe ser una lista de textos');\n  if (!cambios) errores.push('cambios_pedidos debe ser una lista de textos');\n  if (!errores.length) {\n    if (r.aprobado === false && !motivos.length) errores.push('si aprobado es false, motivos necesita al menos un elemento');\n    if (r.aprobado === false && !cambios.length) errores.push('si aprobado es false, cambios_pedidos necesita al menos un elemento');\n    if (!errores.length) {\n      const incoherente = r.aprobado && cambios.length > 0;\n      const aprobado = r.aprobado && !incoherente;\n      propuesta = { aprobado, motivos: incoherente ? ['El revisor aprobó pero pidió cambios', ...motivos] : motivos, cambios_pedidos: aprobado ? [] : cambios };\n    }\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 2,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];"
+        "jsCode": "const llm = $json;\nconst previo = $('Armar reintento').first().json.acumulado;\nlet r = null;\nconst errores = [];\ntry { r = JSON.parse(llm.contenido); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst textos = (v) => Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : null;\nlet propuesta = null;\nif (r) {\n  const motivos = textos(r.motivos);\n  const cambios = textos(r.cambios_pedidos);\n  if (typeof r.aprobado !== 'boolean') errores.push('aprobado debe ser true o false');\n  if (!motivos) errores.push('motivos debe ser una lista de textos');\n  if (!cambios) errores.push('cambios_pedidos debe ser una lista de textos');\n  if (!errores.length) {\n    if (r.aprobado === false && !motivos.length) errores.push('si aprobado es false, motivos necesita al menos un elemento');\n    if (r.aprobado === false && !cambios.length) errores.push('si aprobado es false, cambios_pedidos necesita al menos un elemento');\n    if (!errores.length) {\n      const incoherente = r.aprobado && cambios.length > 0;\n      const aprobado = r.aprobado && !incoherente;\n      propuesta = { aprobado, motivos: incoherente ? ['El revisor aprobó pero pidió cambios', ...motivos] : motivos, cambios_pedidos: aprobado ? [] : cambios };\n    }\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 2,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.tokens_entrada || 0),\n  tokens_salida: previo.tokens_salida + (llm.tokens_salida || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.duracion_s || 0)) * 10) / 10,\n  modelo: llm.modelo || '',\n} }];"
       },
       "id": "4098cc36-3fcb-53f7-9821-83367ee21c4c",
       "name": "Validar esquema (reintento)",
@@ -1060,7 +1060,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.revision;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para revision en ${entorno}`);\nif (bloque.proveedor !== 'ollama') throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nreturn [{ json: { entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + '/api/chat' } }];"
+        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.revision;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para revision en ${entorno}`);\nif (!['ollama', 'openrouter'].includes(bloque.proveedor)) throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nconst ruta = bloque.proveedor === 'ollama' ? '/api/chat' : '/chat/completions';\nreturn [{ json: { entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + ruta } }];"
       },
       "id": "6cc65773-6403-5c28-ab0a-1e3e17b24f22",
       "name": "Resolver modelo",
@@ -1136,6 +1136,160 @@
         0
       ],
       "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f3d31ba-719d-5b28-aede-f9bc1087ee02",
+              "leftValue": "={{ $('Resolver modelo').first().json.proveedor }}",
+              "rightValue": "ollama",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f7b32433-68fa-53c9-89e9-4f8c2b58a498",
+      "name": "¿Proveedor Ollama?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5850,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $('Resolver modelo').first().json.modelo, temperature: $('Resolver modelo').first().json.temperatura, max_tokens: $('Resolver modelo').first().json.max_tokens, response_format: { type: 'json_object' }, provider: { data_collection: 'deny' }, messages: [{ role: 'user', content: $('Aplicar reglas fijas').first().json.prompt }] }, $('Resolver modelo').first().json.modelo.includes('qwen3') ? { reasoning: { enabled: false } } : {})) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "1a8e6fb0-9df9-52df-9b0f-fb4af2ca6089",
+      "name": "Segunda lectura OpenRouter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6000,
+        -100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "openrouter",
+          "name": "OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json;\nif ($('Resolver modelo').first().json.proveedor === 'ollama') {\n  return [{ json: { contenido: (r.message && r.message.content) || '', tokens_entrada: r.prompt_eval_count || 0, tokens_salida: r.eval_count || 0, duracion_s: (r.total_duration || 0) / 1e9, modelo: r.model || '' } }];\n}\nconst u = r.usage || {};\nconst msg = (r.choices && r.choices[0] && r.choices[0].message) || {};\nreturn [{ json: { contenido: msg.content || '', tokens_entrada: u.prompt_tokens || 0, tokens_salida: u.completion_tokens || 0, duracion_s: 0, modelo: r.model || '' } }];"
+      },
+      "id": "457772ac-031e-5f5f-a14e-2cdd4f871c06",
+      "name": "Normalizar respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6150,
+        -250
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "21dc7d4f-bef6-5134-81f6-bb9acf68975f",
+              "leftValue": "={{ $('Resolver modelo').first().json.proveedor }}",
+              "rightValue": "ollama",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c3d80cd9-ef52-5051-9c32-4345d43032cc",
+      "name": "¿Proveedor Ollama? (reintento)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        7050,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $('Resolver modelo').first().json.modelo, temperature: $('Resolver modelo').first().json.temperatura, max_tokens: $('Resolver modelo').first().json.max_tokens, response_format: { type: 'json_object' }, provider: { data_collection: 'deny' }, messages: [{ role: 'user', content: $json.prompt }] }, $('Resolver modelo').first().json.modelo.includes('qwen3') ? { reasoning: { enabled: false } } : {})) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "c2e5803b-5002-55c5-8c4c-2896c5b71271",
+      "name": "Segunda lectura OpenRouter (reintento)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7200,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "openrouter",
+          "name": "OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json;\nif ($('Resolver modelo').first().json.proveedor === 'ollama') {\n  return [{ json: { contenido: (r.message && r.message.content) || '', tokens_entrada: r.prompt_eval_count || 0, tokens_salida: r.eval_count || 0, duracion_s: (r.total_duration || 0) / 1e9, modelo: r.model || '' } }];\n}\nconst u = r.usage || {};\nconst msg = (r.choices && r.choices[0] && r.choices[0].message) || {};\nreturn [{ json: { contenido: msg.content || '', tokens_entrada: u.prompt_tokens || 0, tokens_salida: u.completion_tokens || 0, duracion_s: 0, modelo: r.model || '' } }];"
+      },
+      "id": "bc25f9d6-b18f-5430-b2ac-65a4c2232bd6",
+      "name": "Normalizar respuesta (reintento)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7350,
+        -50
+      ]
     }
   ],
   "connections": {
@@ -1264,7 +1418,7 @@
       "main": [
         [
           {
-            "node": "Validar esquema",
+            "node": "Normalizar respuesta",
             "type": "main",
             "index": 0
           }
@@ -1315,7 +1469,7 @@
       "main": [
         [
           {
-            "node": "Segunda lectura con LLM local",
+            "node": "¿Proveedor Ollama?",
             "type": "main",
             "index": 0
           }
@@ -1362,7 +1516,7 @@
       "main": [
         [
           {
-            "node": "Segunda lectura con LLM local (reintento)",
+            "node": "¿Proveedor Ollama? (reintento)",
             "type": "main",
             "index": 0
           }
@@ -1373,7 +1527,7 @@
       "main": [
         [
           {
-            "node": "Validar esquema (reintento)",
+            "node": "Normalizar respuesta (reintento)",
             "type": "main",
             "index": 0
           }
@@ -1546,6 +1700,86 @@
         [
           {
             "node": "Elegir borrador a revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Proveedor Ollama?": {
+      "main": [
+        [
+          {
+            "node": "Segunda lectura con LLM local",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Segunda lectura OpenRouter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Segunda lectura OpenRouter": {
+      "main": [
+        [
+          {
+            "node": "Normalizar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar respuesta": {
+      "main": [
+        [
+          {
+            "node": "Validar esquema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Proveedor Ollama? (reintento)": {
+      "main": [
+        [
+          {
+            "node": "Segunda lectura con LLM local (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Segunda lectura OpenRouter (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Segunda lectura OpenRouter (reintento)": {
+      "main": [
+        [
+          {
+            "node": "Normalizar respuesta (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar respuesta (reintento)": {
+      "main": [
+        [
+          {
+            "node": "Validar esquema (reintento)",
             "type": "main",
             "index": 0
           }
