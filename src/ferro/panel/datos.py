@@ -31,7 +31,10 @@ def _base() -> str:
 
 def _pedir(metodo: str, ruta: str, cuerpo: dict | None = None, espera: int = 60) -> dict:
     datos = None if cuerpo is None else json.dumps(cuerpo).encode()
-    req = urllib.request.Request(f"{_base()}{ruta}", data=datos, method=metodo, headers={"Content-Type": "application/json"})
+    cabeceras = {"Content-Type": "application/json"}
+    if os.environ.get("PANEL_TOKEN"):
+        cabeceras["X-Panel-Token"] = os.environ["PANEL_TOKEN"]
+    req = urllib.request.Request(f"{_base()}{ruta}", data=datos, method=metodo, headers=cabeceras)
     try:
         with urllib.request.urlopen(req, timeout=espera) as r:
             return json.loads(r.read() or b"{}")

@@ -19,6 +19,7 @@ services:
       - PROMPTS_DIR=/app/prompts
       - DATA_DIR=/app/data
       - N8N_URL=http://n8n:5678
+      - PANEL_TOKEN=${PANEL_TOKEN:-}
     volumes:
       - .:/app
     working_dir: /app
