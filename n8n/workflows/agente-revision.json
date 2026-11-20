@@ -365,8 +365,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6000,
-        -400
+        6300,
+        -600
       ]
     },
     {
@@ -378,8 +378,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7800,
-        -400
+        9300,
+        -200
       ]
     },
     {
@@ -457,7 +457,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        8100,
+        9600,
         -200
       ]
     },
@@ -470,7 +470,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6300,
+        6900,
         -400
       ]
     },
@@ -504,7 +504,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        6600,
+        7200,
         -400
       ]
     },
@@ -517,7 +517,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6900,
+        7500,
         -200
       ]
     },
@@ -537,7 +537,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        7200,
+        8100,
         -200
       ],
       "retryOnFail": true,
@@ -552,8 +552,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7500,
-        -200
+        8700,
+        0
       ]
     },
     {
@@ -586,8 +586,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        7800,
-        -200
+        9000,
+        0
       ]
     },
     {
@@ -723,8 +723,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        7800,
-        0
+        9300,
+        200
       ]
     },
     {
@@ -751,8 +751,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        8100,
-        0
+        9600,
+        200
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -767,8 +767,8 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        8400,
-        0
+        9900,
+        200
       ]
     },
     {
@@ -892,7 +892,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        8400,
+        9900,
         -200
       ]
     },
@@ -920,7 +920,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        8700,
+        10200,
         -200
       ],
       "retryOnFail": true,
@@ -936,7 +936,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        9000,
+        10500,
         -200
       ]
     },
@@ -1166,8 +1166,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5850,
-        -100
+        6000,
+        -400
       ]
     },
     {
@@ -1188,8 +1188,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6000,
-        -100
+        6300,
+        -200
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1210,8 +1210,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6150,
-        -250
+        6600,
+        -400
       ]
     },
     {
@@ -1243,8 +1243,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        7050,
-        100
+        7800,
+        0
       ]
     },
     {
@@ -1265,8 +1265,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        7200,
-        100
+        8100,
+        200
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1287,8 +1287,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7350,
-        -50
+        8400,
+        0
       ]
     }
   ],
