@@ -1,0 +1,67 @@
+{
+  "nota": "Casos reales de las reglas de Revisión y de rechazos de los modelos, guardados para el dataset de evaluación. El dueño revisa el veredicto esperado de cada uno (revisado_por_dueno).",
+  "datos_no_respaldados": [
+    {
+      "id": "estudio-como-tarea-1",
+      "origen": "Revisión rechazó un borrador de ojos el 2026-11-24 (Gemma 4)",
+      "texto": "Después de una tarde de estudio o trabajo intensivo con el ordenador, los ojos se cansan.",
+      "debe_marcar": false,
+      "comentario": "Falso positivo: estudio como tarea, no como cita científica. Corregido el 2026-11-24.",
+      "revisado_por_dueno": false
+    },
+    {
+      "id": "estudio-como-tarea-2",
+      "origen": "Variante del caso anterior",
+      "texto": "Tras muchas horas de estudio, conviene descansar la vista.",
+      "debe_marcar": false,
+      "comentario": "Falso positivo evitado: 'de estudio' no es una cita.",
+      "revisado_por_dueno": false
+    },
+    {
+      "id": "estudio-citado-con-anio",
+      "origen": "Control: caso que la regla debe seguir marcando",
+      "texto": "Según un estudio publicado en 2019, el 40% de las personas mejora.",
+      "debe_marcar": true,
+      "comentario": "Cifra, porcentaje y cita sin respaldo en el contexto.",
+      "revisado_por_dueno": false
+    },
+    {
+      "id": "estudios-demuestran",
+      "origen": "Control: caso que la regla debe seguir marcando",
+      "texto": "Los estudios demuestran que funciona.",
+      "debe_marcar": true,
+      "comentario": "Cita genérica a estudios sin respaldo.",
+      "revisado_por_dueno": false
+    }
+  ],
+  "rechazos_reales_de_modelos": [
+    {
+      "id": "research-curacion-colesterol-1",
+      "agente": "research",
+      "modelo": "google/gemma-4-26b-a4b-it",
+      "temperatura": 0.5,
+      "categoria": "colesterol",
+      "consulta_base": "colesterol alto remedios",
+      "fecha": "2026-11-24",
+      "motivo": "término prohibido (Promesas de cura: curación)",
+      "texto_exacto": null,
+      "comentario": "Ocurrió 2 veces con la misma consulta simulada. No se guardó el texto de la propuesta: capturarlo la próxima vez.",
+      "veredicto_esperado": "correcto: el agente no debe usar el término",
+      "revisado_por_dueno": false
+    },
+    {
+      "id": "redaccion-arroz-rojo-colesterol-1",
+      "agente": "redaccion",
+      "modelo": "google/gemma-4-26b-a4b-it",
+      "temperatura": 0.4,
+      "categoria": "colesterol",
+      "tema": "Colesterol alto: opciones naturales para el cuidado de tu salud",
+      "fecha": "2026-11-24",
+      "motivo": "término prohibido (Levadura de arroz rojo: arroz rojo)",
+      "texto_exacto": null,
+      "comentario": "El tema 'opciones naturales' invita al término aunque el prompt lo lista como prohibido.",
+      "veredicto_esperado": "correcto: el agente no debe usar el término",
+      "revisado_por_dueno": false
+    }
+  ]
+}

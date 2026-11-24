@@ -217,8 +217,12 @@ def datos_no_respaldados(texto, brief, productos=()):
         m = RE_ESTUDIO.search(frase)
         if not m:
             continue
+        # "estudio" como tarea (tarde de estudio, estudio o trabajo) no es una cita científica.
+        if re.search(r"\b(?:de|del|en|para)\s+estudios?$", frase[:m.end()]) or re.match(r"\s+(?:o|y|e)\s+trabaj", frase[m.end():]):
+            continue
         if m.group(0) not in b:
-            hallados.append(frase[max(0, m.start() - 15):m.end() + 40].strip())
+            inicio = frase.rfind(" ", 0, max(0, m.start() - 15) + 1) + 1
+            hallados.append(frase[inicio:m.end() + 40].strip())
         hallados += [a for a in RE_ANIO.findall(frase) if a not in b]
     return [f"Dato no respaldado: {f}" for f in dict.fromkeys(hallados)]
 

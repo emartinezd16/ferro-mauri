@@ -200,3 +200,17 @@ def test_variedad_de_temas():
     assert ev.variedad_temas(iguales) == pytest.approx(33.3, abs=0.1)
     assert ev.variedad_temas(distintos) == 100.0
     assert ev.variedad_temas([_reg("a", "Ojo seco", 0.1)]) is None
+
+
+FALSOS_POSITIVOS = json.loads((RAIZ / "tests/agentes/falsos_positivos.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("caso", FALSOS_POSITIVOS["datos_no_respaldados"], ids=lambda c: c["id"])
+def test_datos_no_respaldados_casos_guardados(caso):
+    assert bool(ev.datos_no_respaldados(caso["texto"], "")) is caso["debe_marcar"]
+
+
+def test_fragmento_del_motivo_no_empieza_a_mitad_de_palabra():
+    motivo = ev.datos_no_respaldados("Los resultados de un estudio publicado en 2019 mejoran.", "")[0]
+    assert motivo.startswith("Dato no respaldado: ")
+    assert not motivo.removeprefix("Dato no respaldado: ").startswith(("s ", "e "))
