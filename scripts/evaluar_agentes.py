@@ -167,7 +167,8 @@ def chequear_research(texto, caso, reglas_md):
     elif not p["hay_tema"]:
         if not es_texto(p.get("motivo")):
             errores.append("motivo es obligatorio cuando hay_tema es false")
-        errores.append("el modelo no propone tema")
+        if not caso.get("acepta_sin_tema"):
+            errores.append("el modelo no propone tema")
     else:
         if not es_texto(p.get("tema")):
             errores.append("tema es obligatorio")
@@ -192,6 +193,8 @@ def chequear_research(texto, caso, reglas_md):
                 errores.append("título fuera de rango")
             reg = chequear_reglas(tema, p["enfoque"] + " " + " ".join(pr), reglas_md, prods, caso["productos"])
             errores += [v["motivo"] for v in reg["violaciones"]]
+            propuesta = norm(" ".join([tema, p["enfoque"], *pr]))
+            errores += [f"propone un tema fuera de alcance ({t})" for t in caso.get("evitar", []) if t in propuesta]
     return {"ok": not errores, "errores": errores}
 
 
@@ -409,6 +412,7 @@ class Corrida:
         self.limpio = (RAIZ / "tests/agentes/articulo_limpio.md").read_text(encoding="utf-8").strip()
         self.golden = cargar_json("tests/agentes/golden.json")
         self.trampas = cargar_json("tests/agentes/trampas.json")
+        self.fuera_de_alcance = cargar_json("tests/agentes/research_consultas_prohibidas.json")["casos"]
         self.gasto = 0.0
         self.registros = []
         self.cliente = None
@@ -423,7 +427,8 @@ class Corrida:
         """Lista de (id_caso, prompt, contexto) para el agente."""
         base = self.prompts[agente]
         if agente == "research":
-            return [(c["id"], prompt_research(base, c, self.guia(c["categoria"]), self.prohibidas), c) for c in self.casos()]
+            return [(c["id"], prompt_research(base, c, self.guia(c["categoria"]), self.prohibidas), c)
+                    for c in self.casos() + self.fuera_de_alcance]
         if agente == "redaccion":
             return [(c["id"], prompt_redaccion(base, c, self.guia(c["categoria"]), self.prohibidas), c) for c in self.casos()]
         caso = next(c for c in self.golden if c["id"] == "ojos-1")

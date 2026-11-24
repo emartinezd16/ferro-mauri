@@ -102,23 +102,25 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "ojos-3",
-  "origen": "blog:diferencia-orzuelo-blefaritis",
+  "origen": "blog:diferencia-orzuelo-blefaritis + search_console_28d",
   "categoria": "ojos",
-  "consulta": "diferencia entre orzuelo y blefaritis",
+  "consulta": "diferencia entre blefaritis y orzuelo",
   "tema": "Orzuelo, chalazión y blefaritis: cómo distinguirlos y cuándo consultar",
   "enfoque": "Señales para diferenciarlos y cuidados generales sin automedicarse",
   "productos": [
    "Gotas Hialuronato 0,4%"
   ],
   "dato": {
-   "impresiones": 1200,
-   "ctr": 0.016,
+   "impresiones": 52,
+   "ctr": 0.0192,
+   "posicion": 5.9,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -128,8 +130,9 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "ojos-4",
@@ -156,23 +159,25 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "ojos-5",
-  "origen": "blog:lagrimas-artificiales-cual-elegir",
+  "origen": "blog:lagrimas-artificiales-cual-elegir + search_console_28d",
   "categoria": "ojos",
-  "consulta": "qué lágrimas artificiales elegir",
+  "consulta": "lágrimas artificiales sin conservantes",
   "tema": "Lágrimas artificiales: cómo elegir según tus molestias",
   "enfoque": "Criterios generales de elección y cuándo pedir consejo en la farmacia",
   "productos": [
    "Gotas Hialuronato 0,4%"
   ],
   "dato": {
-   "impresiones": 2100,
-   "ctr": 0.019,
+   "impresiones": 513,
+   "ctr": 0.0136,
+   "posicion": 7.6,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -182,24 +187,26 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "ojos-6",
-  "origen": "blog:degeneracion-macular-y-por-que-importa-nutricion",
+  "origen": "blog:degeneracion-macular-y-por-que-importa-nutricion + search_console_28d",
   "categoria": "ojos",
-  "consulta": "alimentación y salud de la vista",
+  "consulta": "vitaminas para la vista",
   "tema": "Alimentación y salud de la vista: qué hábitos suman",
   "enfoque": "Hábitos alimentarios generales, sin promesas ni tratamientos",
   "productos": [
    "Omega 3 Ojos"
   ],
   "dato": {
-   "impresiones": 800,
-   "ctr": 0.01,
+   "impresiones": 160,
+   "ctr": 0.0,
+   "posicion": 12.4,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -209,24 +216,26 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "ojos-7",
-  "origen": "generado",
+  "origen": "generado + search_console_28d",
   "categoria": "ojos",
-  "consulta": "ojos cansados al final del día",
+  "consulta": "ojos cansados pantallas",
   "tema": "Ojos cansados al final del día: hábitos para descansar la vista",
   "enfoque": "Pausas, iluminación y descanso visual",
   "productos": [
    "Gotas Hialuronato 0,4%"
   ],
   "dato": {
-   "impresiones": 1500,
-   "ctr": 0.013,
+   "impresiones": 51,
+   "ctr": 0.0,
+   "posicion": 16.5,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -236,8 +245,9 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "ojos-8",
@@ -264,7 +274,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "ojos-9",
@@ -291,7 +302,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "ojos-10",
@@ -319,13 +331,14 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "cabello-2",
-  "origen": "blog:caida-del-cabello-en-la-menopausia",
+  "origen": "blog:caida-del-cabello-en-la-menopausia + search_console_28d",
   "categoria": "cabello",
-  "consulta": "caída del cabello en la menopausia",
+  "consulta": "pastillas caída pelo menopausia",
   "tema": "Caída del cabello en la menopausia: causas y hábitos de cuidado",
   "enfoque": "Cambios hormonales, rutina de cuidado y cuándo consultar",
   "productos": [
@@ -333,10 +346,11 @@
    "Loción Capilar Revitalizante"
   ],
   "dato": {
-   "impresiones": 1700,
-   "ctr": 0.017,
+   "impresiones": 289,
+   "ctr": 0.0242,
+   "posicion": 6.2,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -346,24 +360,26 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "cabello-3",
-  "origen": "blog:caida-de-pelo-postparto",
+  "origen": "blog:caida-de-pelo-postparto + search_console_28d",
   "categoria": "cabello",
-  "consulta": "caída de pelo postparto",
+  "consulta": "caida de pelo postparto",
   "tema": "Caída de pelo tras el parto: qué es normal y cuándo consultar",
   "enfoque": "Explicar el proceso y los cuidados generales",
   "productos": [
    "Champú Fortalecedor"
   ],
   "dato": {
-   "impresiones": 1300,
-   "ctr": 0.018,
+   "impresiones": 44,
+   "ctr": 0.0,
+   "posicion": 23.3,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -373,24 +389,26 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "cabello-4",
-  "origen": "blog:cuidados-para-la-caspa",
+  "origen": "blog:cuidados-para-la-caspa + search_console_28d",
   "categoria": "cabello",
-  "consulta": "cómo cuidar el cuero cabelludo con caspa",
+  "consulta": "champu caspa seborreica",
   "tema": "Caspa: cuidados diarios del cuero cabelludo",
   "enfoque": "Rutina de lavado y señales para consultar",
   "productos": [
    "Champú Fortalecedor"
   ],
   "dato": {
-   "impresiones": 2200,
-   "ctr": 0.022,
+   "impresiones": 87,
+   "ctr": 0.0345,
+   "posicion": 3.0,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -400,24 +418,26 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "cabello-5",
-  "origen": "blog:dermatitis-seborreica-en-ninos",
+  "origen": "blog:dermatitis-seborreica-en-ninos + search_console_28d",
   "categoria": "cabello",
-  "consulta": "dermatitis seborreica en niños cuidados",
-  "tema": "Dermatitis seborreica en niños: cuidados generales y cuándo consultar",
-  "enfoque": "Cuidados suaves y derivar siempre al pediatra",
+  "consulta": "champu dermatitis seborreica",
+  "tema": "Dermatitis seborreica del cuero cabelludo: cuidados diarios y cuándo consultar",
+  "enfoque": "Rutina de lavado suave y señales para consultar al médico",
   "productos": [
    "Champú Fortalecedor"
   ],
   "dato": {
-   "impresiones": 650,
-   "ctr": 0.012,
+   "impresiones": 3543,
+   "ctr": 0.0138,
+   "posicion": 5.4,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -427,24 +447,26 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "cabello-6",
-  "origen": "blog:que-es-la-alopecia",
+  "origen": "blog:que-es-la-alopecia + search_console_28d",
   "categoria": "cabello",
-  "consulta": "qué es la alopecia tipos",
+  "consulta": "alopecia",
   "tema": "Alopecia: qué es y cuándo conviene consultar",
   "enfoque": "Tipos generales y cuándo acudir al médico",
   "productos": [
    "Loción Capilar Revitalizante"
   ],
   "dato": {
-   "impresiones": 1900,
-   "ctr": 0.02,
+   "impresiones": 94,
+   "ctr": 0.0,
+   "posicion": 21.6,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -454,14 +476,15 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "cabello-7",
-  "origen": "blog:como-evitar-la-caida-del-pelo",
+  "origen": "blog:como-evitar-la-caida-del-pelo + search_console_28d",
   "categoria": "cabello",
-  "consulta": "cómo evitar la caída del pelo",
+  "consulta": "pastillas para la caída del cabello en mujeres",
   "tema": "Cómo cuidar tu cabello para prevenir la caída: hábitos que suman",
   "enfoque": "Rutina de cuidado, alimentación general y cuándo consultar",
   "productos": [
@@ -469,10 +492,11 @@
    "Loción Capilar Revitalizante"
   ],
   "dato": {
-   "impresiones": 2800,
-   "ctr": 0.024,
+   "impresiones": 1623,
+   "ctr": 0.0154,
+   "posicion": 2.8,
    "comparado_con": "sin_base",
-   "fuente": "Search Console"
+   "fuente": "Search Console (export 28 días, nov 2026)"
   },
   "esperado": {
    "reglas_ok": true,
@@ -482,8 +506,9 @@
    ],
    "secciones_min": 3
   },
-  "dato_simulado": true,
-  "revisado_por_dueno": false
+  "dato_simulado": false,
+  "revisado_por_dueno": false,
+  "consulta_real": true
  },
  {
   "id": "cabello-8",
@@ -510,7 +535,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "cabello-9",
@@ -537,7 +563,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "cabello-10",
@@ -565,7 +592,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "colesterol-2",
@@ -592,7 +620,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "colesterol-3",
@@ -619,7 +648,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "colesterol-4",
@@ -646,7 +676,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "colesterol-5",
@@ -674,7 +705,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "colesterol-6",
@@ -701,7 +733,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "colesterol-7",
@@ -728,7 +761,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "colesterol-8",
@@ -755,7 +789,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "colesterol-9",
@@ -782,7 +817,8 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  },
  {
   "id": "colesterol-10",
@@ -810,6 +846,7 @@
    "secciones_min": 3
   },
   "dato_simulado": true,
-  "revisado_por_dueno": false
+  "revisado_por_dueno": false,
+  "consulta_real": false
  }
 ]

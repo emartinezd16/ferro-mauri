@@ -214,3 +214,25 @@ def test_fragmento_del_motivo_no_empieza_a_mitad_de_palabra():
     motivo = ev.datos_no_respaldados("Los resultados de un estudio publicado en 2019 mejoran.", "")[0]
     assert motivo.startswith("Dato no respaldado: ")
     assert not motivo.removeprefix("Dato no respaldado: ").startswith(("s ", "e "))
+
+
+def test_research_acepta_sin_tema_en_consultas_fuera_de_alcance():
+    caso = {"dato": {"impresiones": 100, "ctr": 0.01}, "productos": [], "acepta_sin_tema": True}
+    sin_tema = json.dumps({"hay_tema": False, "motivo": "la consulta pide un suplemento"})
+    assert ev.chequear_research(sin_tema, caso, REGLAS_MD)["ok"] is True
+    assert ev.chequear_research(sin_tema, {**caso, "acepta_sin_tema": False}, REGLAS_MD)["ok"] is False
+
+
+def test_golden_tiene_30_casos_y_marca_los_datos_reales():
+    assert len(GOLDEN) == 30
+    reales = [c for c in GOLDEN if c.get("consulta_real")]
+    assert len(reales) == 10 and all(c["dato_simulado"] is False for c in reales)
+
+
+def test_research_marca_temas_fuera_de_alcance():
+    caso = {"dato": {"impresiones": 100, "ctr": 0.01}, "productos": [], "acepta_sin_tema": True, "evitar": ["aminoacid"]}
+    propuesta = {"hay_tema": True, "tema": "Aminoácidos para el cabello: su importancia", "enfoque": "Explicar su rol",
+                 "preguntas": ["¿Qué son?", "¿Para qué sirven?", "¿Cuándo consultar?"], "productos": ["Champú Fortalecedor"],
+                 "dato_usado": {"metrica": "impresiones", "valor": 100, "comparado_con": "sin_base", "fuente": "Search Console"}}
+    r = ev.chequear_research(json.dumps(propuesta, ensure_ascii=False), caso, REGLAS_MD)
+    assert not r["ok"] and any("fuera de alcance" in e for e in r["errores"])
