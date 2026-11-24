@@ -43,7 +43,7 @@ main{padding-bottom:40px}
 <input id="buscar" type="search" placeholder="Buscar" style="min-width:200px"></div>
 <table class="tabla">
 <thead><tr><th>Palabra</th><th>También bloquea</th><th><span class="solo-lectores">Acciones</span></th></tr></thead>
-<tbody id="lista"></tbody>
+<tbody id="lista"><tr><td colspan="3"><div class="esq" role="status" aria-label="Cargando la lista"><i></i><i class="m"></i><i></i><i class="m"></i></div></td></tr></tbody>
 </table>
 <div id="pie-lista" class="nota" style="padding:14px 20px;border-top:1px solid var(--borde)"></div>
 </div>
@@ -67,7 +67,7 @@ main{padding-bottom:40px}
 <aside class="tarjeta pad" aria-labelledby="t-sug" style="gap:14px">
 <div><h2 id="t-sug" style="font-size:18px;font-weight:600;margin-bottom:4px">Búsquedas frecuentes sin cubrir</h2>
 <p class="nota" style="margin:0;font-size:14px">Lo que más busca la gente en Google y el agente no debería escribir. Últimos 28 días, Search Console.</p></div>
-<div id="sugerencias"><p class="cargando"><span class="spinner" aria-hidden="true"></span>Cargando…</p></div>
+<div id="sugerencias"><div class="esq" role="status" aria-label="Cargando las sugerencias"><i class="m"></i><i class="b"></i><i class="m"></i><i class="b"></i></div></div>
 </aside>
 </div>
 </main>

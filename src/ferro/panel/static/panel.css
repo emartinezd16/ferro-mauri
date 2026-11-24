@@ -82,3 +82,9 @@ input[type=text],input[type=email],input[type=search],textarea{padding:10px 12px
 .contador{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:999px;background:var(--marca);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
 .pend a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--borde);color:inherit;text-decoration:none}
 .pend a:first-of-type{border-top:0}
+.esq{display:flex;flex-direction:column;gap:12px;margin:8px 0}
+.esq i{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,#E9ECEF 25%,#F4F6F7 50%,#E9ECEF 75%);background-size:200% 100%;animation:brillo 1.4s linear infinite}
+.esq i.t{height:22px;width:60%}.esq i.m{width:85%}.esq i.c{width:40%}.esq i.b{height:44px;width:100%;border-radius:8px}
+@keyframes brillo{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.esq i{animation:none}}
+.desactivado{opacity:.55}

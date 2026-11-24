@@ -25,7 +25,7 @@
 </section>
 
 <section class="tarjeta pad" style="padding:28px;display:flex;flex-direction:column;gap:18px">
-<label class="interruptor"><input type="checkbox" id="t-activo">Enviar avisos por Telegram</label>
+<label class="interruptor"><input type="checkbox" id="t-activo">Enviar avisos por Telegram <span class="insignia revision_humana" id="t-pronto" hidden>Próximamente</span></label>
 <div class="campos" id="t-campos">
 <span style="font-weight:600">Chats que reciben los avisos</span>
 <div id="t-lista" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -53,7 +53,7 @@
 <script src="/static/comun.js"></script>
 <script>
 navegacion('/ajustes');
-let estadoAvisos = null, sucio = false;
+let estadoAvisos = null, sucio = false, telegramListo = false;
 
 function estado(t, tipo) { const e = $('estado'); e.textContent = t || ''; e.className = 'estado' + (tipo ? ' ' + tipo : ''); }
 function cambio() { sucio = true; $('guardar').disabled = false; $('descartar').disabled = false; estado('Hay cambios sin guardar'); }
@@ -71,7 +71,11 @@ function linea(valor, ph, etiqueta, tipo, onInput, onQuitar, extra) {
 function pintar() {
   const c = estadoAvisos.correo, t = estadoAvisos.telegram;
   $('c-activo').checked = c.activo; $('t-activo').checked = t.activo;
-  for (const [id, a] of [['c-campos', c.activo], ['t-campos', t.activo]]) { $(id).style.opacity = a ? '1' : '.55'; }
+  for (const [id, a] of [['c-campos', c.activo], ['t-campos', t.activo && telegramListo]]) { $(id).style.opacity = a ? '1' : '.55'; }
+  const bloque = $('t-campos');
+  bloque.querySelectorAll('input, button, summary').forEach((el) => { if (el.tagName !== 'SUMMARY') el.disabled = !telegramListo; });
+  $('t-activo').disabled = !telegramListo; $('t-pronto').hidden = telegramListo;
+  if (!telegramListo) { $('t-activo').checked = false; bloque.style.opacity = '.55'; }
   const cl = $('c-lista'); cl.innerHTML = '';
   c.destinatarios.forEach((v, i) => cl.appendChild(linea(v, 'otro@correo.com', `Correo ${i + 1}`, 'email', (x) => { c.destinatarios[i] = x; }, () => c.destinatarios.splice(i, 1))));
   const tl = $('t-lista'); tl.innerHTML = '';
@@ -80,6 +84,7 @@ function pintar() {
 
 async function cargar() {
   estadoAvisos = await api('/api/avisos');
+  telegramListo = !!estadoAvisos.telegram_disponible;
   if (!estadoAvisos.correo.destinatarios.length) estadoAvisos.correo.destinatarios.push('');
   if (!estadoAvisos.telegram.chats.length) estadoAvisos.telegram.chats.push({ id: '', nombre: '' });
   sucio = false; $('guardar').disabled = true; $('descartar').disabled = true; estado('');
@@ -104,7 +109,7 @@ $('probar').onclick = () => {
     try {
       const r = await post('/api/avisos/prueba', {});
       const partes = [];
-      if (r.telegram) partes.push(`${r.telegram} ${r.telegram === 1 ? 'chat de Telegram' : 'chats de Telegram'}`);
+      if (telegramListo && r.telegram) partes.push(`${r.telegram} ${r.telegram === 1 ? 'chat de Telegram' : 'chats de Telegram'}`);
       if (r.correo) partes.push(`${r.correo} ${r.correo === 1 ? 'correo' : 'correos'}`);
       if (partes.length) estado(`Prueba enviada a ${partes.join(' y ')}. Revisa que llegue.`, 'ok');
       else estado('No hay ningún canal activo con destinatarios guardados.', 'err');

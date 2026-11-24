@@ -9,6 +9,7 @@ from pathlib import Path
 
 CORREO = re.compile(r"^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$")
 CHAT = re.compile(r"^-?\d{5,20}$")
+TELEGRAM_HABILITADO = False
 VACIO = {"correo": {"activo": False, "destinatarios": []}, "telegram": {"activo": False, "chats": []}}
 
 
@@ -25,6 +26,7 @@ def leer() -> dict:
         return json.loads(json.dumps(VACIO))
     crudo = json.loads(ruta().read_text(encoding="utf-8"))
     return {
+        "telegram_disponible": TELEGRAM_HABILITADO,
         "correo": {"activo": bool(crudo.get("correo", {}).get("activo")), "destinatarios": [str(x) for x in crudo.get("correo", {}).get("destinatarios", [])]},
         "telegram": {
             "activo": bool(crudo.get("telegram", {}).get("activo")),
@@ -58,9 +60,9 @@ def validar(cuerpo: dict) -> dict:
         chats.append({"id": i, "nombre": nombre})
     if cuerpo["correo"]["activo"] and not correos:
         raise AvisosInvalidos("Activaste el correo pero no cargaste ningún destinatario.")
-    if cuerpo["telegram"]["activo"] and not chats:
+    if TELEGRAM_HABILITADO and cuerpo["telegram"]["activo"] and not chats:
         raise AvisosInvalidos("Activaste Telegram pero no cargaste ningún chat.")
-    return {"correo": {"activo": bool(cuerpo["correo"]["activo"]), "destinatarios": correos}, "telegram": {"activo": bool(cuerpo["telegram"]["activo"]), "chats": chats}}
+    return {"correo": {"activo": bool(cuerpo["correo"]["activo"]), "destinatarios": correos}, "telegram": {"activo": bool(cuerpo["telegram"]["activo"]) and TELEGRAM_HABILITADO, "chats": chats}}
 
 
 def guardar(cuerpo: dict) -> dict:

@@ -18,7 +18,8 @@ async function api(ruta, opciones) {
   return cuerpo;
 }
 
-const cargando = (texto) => `<p class="cargando" role="status"><span class="spinner" aria-hidden="true"></span>${esc(texto)}</p>`;
+const esqueleto = (texto, filas = ['t', 'm', 'c']) => `<div class="esq" role="status" aria-label="${esc(texto)}">${filas.map((f) => `<i class="${f}"></i>`).join('')}</div>`;
+const cargando = (texto) => esqueleto(texto);
 
 async function conCarga(boton, texto, tarea) {
   const original = boton.innerHTML;

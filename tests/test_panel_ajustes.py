@@ -28,7 +28,8 @@ def test_variantes_cubre_singular_y_plural_aunque_se_escriba_en_plural():
     assert reglas.raiz("dosis", False) == "dosis"
 
 
-def test_avisos_guardar_y_leer(entorno):
+def test_avisos_guardar_y_leer(entorno, monkeypatch):
+    monkeypatch.setattr("ferro.panel.avisos.TELEGRAM_HABILITADO", True)
     cliente = TestClient(app)
     assert cliente.get("/api/avisos").json()["correo"]["destinatarios"] == []
     cuerpo = {"correo": {"activo": True, "destinatarios": [" a@x.com ", "", "b@x.com"]}, "telegram": {"activo": True, "chats": [{"id": "-100123456", "nombre": "Grupo"}]}}
@@ -48,7 +49,8 @@ def test_avisos_guardar_y_leer(entorno):
         ({"activo": False, "destinatarios": []}, {"activo": True, "chats": []}),
     ],
 )
-def test_avisos_invalidos(entorno, correo, telegram):
+def test_avisos_invalidos(entorno, monkeypatch, correo, telegram):
+    monkeypatch.setattr("ferro.panel.avisos.TELEGRAM_HABILITADO", True)
     assert TestClient(app).put("/api/avisos", json={"correo": correo, "telegram": telegram}).status_code == 422
 
 
@@ -98,3 +100,11 @@ def test_pendientes_excluye_los_que_ya_tienen_feedback():
     bid = datos.borrador_de_ciclo(base, "158")["borrador_id"]
     base["feedback"] = [{"borrador_id": bid, "veredicto": "aprobado"}]
     assert datos.pendientes(base)["total"] == 0
+
+
+def test_telegram_deshabilitado_se_guarda_apagado(entorno):
+    cuerpo = {"correo": {"activo": True, "destinatarios": ["a@x.com"]}, "telegram": {"activo": True, "chats": []}}
+    cliente = TestClient(app)
+    assert cliente.put("/api/avisos", json=cuerpo).status_code == 200
+    leido = cliente.get("/api/avisos").json()
+    assert leido["telegram"]["activo"] is False and leido["telegram_disponible"] is False
