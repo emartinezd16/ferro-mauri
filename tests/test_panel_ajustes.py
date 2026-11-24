@@ -108,3 +108,11 @@ def test_telegram_deshabilitado_se_guarda_apagado(entorno):
     assert cliente.put("/api/avisos", json=cuerpo).status_code == 200
     leido = cliente.get("/api/avisos").json()
     assert leido["telegram"]["activo"] is False and leido["telegram_disponible"] is False
+
+
+def test_ciclo_en_curso_no_cuenta_como_terminado():
+    arranque = _ev("ciclo", "2026-11-21 08:59:59", "en_curso", id="c1")
+    previo = _ev("research", "2026-11-20 10:00:00")
+    res = datos.progreso({"eventos": [previo, arranque]}, "2026-11-20 10:00:00")
+    assert res["terminado"] is False
+    assert datos.listar_ciclos({"eventos": [arranque]})[0]["resultado_texto"] == "En curso"

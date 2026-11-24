@@ -18,6 +18,7 @@ RESULTADOS = {
     "descartado": "Descartado",
     "sin_tema": "Sin tema",
     "sin_datos": "Sin datos",
+    "en_curso": "En curso",
 }
 ACCIONES = {"ciclo", "research", "redaccion", "revision"}
 
@@ -283,7 +284,7 @@ def _marca(datos: dict) -> str:
 def progreso(datos: dict, desde: str = "") -> dict:
     """Estado de las 4 etapas de un ciclo lanzado después de la marca `desde`."""
     nuevos = [e for e in datos["eventos"] if desde and str(e.get("inicio") or "") > desde and e.get("resultado") != "sin_datos"]
-    ciclo = next((e for e in nuevos if e.get("agente") == "ciclo"), None)
+    ciclo = next((e for e in nuevos if e.get("agente") == "ciclo" and e.get("resultado") != "en_curso"), None)
     research = next((e for e in nuevos if e.get("agente") == "research"), None)
     revisiones = sorted((e for e in nuevos if e.get("agente") == "revision"), key=lambda e: str(e.get("inicio")))
     categoria = str((ciclo or research or {}).get("categoria") or "")

@@ -1110,6 +1110,114 @@
         496
       ],
       "id": "d4eb60d2-4dcd-8c1f-b706-abfa557b434f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "20e16080-09b8-ddbb-0e2d-dd89a850bab2",
+              "name": "flujo",
+              "value": "[Agentes] Ciclo semanal",
+              "type": "string"
+            },
+            {
+              "id": "e3179fac-4078-a8e8-3a3b-c92dddbe2266",
+              "name": "flujo_id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "4a981368-4663-f842-700a-adbd1206d57a",
+              "name": "agente",
+              "value": "ciclo",
+              "type": "string"
+            },
+            {
+              "id": "ed5c6337-e266-a380-7742-baf72326ccc7",
+              "name": "ejecucion_id",
+              "value": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
+              "type": "string"
+            },
+            {
+              "id": "9b18ed4c-d604-8c57-0f91-3ebb4d0e4391",
+              "name": "inicio",
+              "value": "={{ $('Elegir categoría de hoy').first().json.inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "2a19d0ec-c6e7-ae4d-a344-e0f65bfe365a",
+              "name": "categoria",
+              "value": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "89699acd-1064-66b9-aa5b-8fff1c7cbdf0",
+              "name": "resultado",
+              "value": "en_curso",
+              "type": "string"
+            },
+            {
+              "id": "c1d2b027-4c14-ac56-b71b-0b4d99ba7552",
+              "name": "entorno",
+              "value": "={{ $('Resolver entorno').first().json.entorno === 'production' ? 'produccion' : 'local' }}",
+              "type": "string"
+            },
+            {
+              "id": "d7ade0eb-c531-0838-1e39-bca741d3e3ff",
+              "name": "motivo",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "01c054b1-290e-a013-c96a-8dc5f818f08b",
+              "name": "entidad_id",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Armar evento de inicio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4576,
+        1004
+      ],
+      "id": "e79c72b8-2dc6-7b78-88e1-f0bf8376d2cb"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "18Rp0OTOK412aaeT",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/18Rp0OTOK412aaeT",
+          "cachedResultName": "[Sistema] Registrar evento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "71f10b39-53a4-0366-a693-7c15db5befb9",
+      "name": "Registrar inicio de ciclo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4876,
+        1004
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
     }
   ],
   "pinData": {},
@@ -1234,6 +1342,11 @@
     "Resolver entorno": {
       "main": [
         [
+          {
+            "node": "Armar evento de inicio",
+            "type": "main",
+            "index": 0
+          },
           {
             "node": "Ejecutar Research",
             "type": "main",
@@ -1476,6 +1589,17 @@
         [
           {
             "node": "Avisar fin de ciclo por Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar evento de inicio": {
+      "main": [
+        [
+          {
+            "node": "Registrar inicio de ciclo",
             "type": "main",
             "index": 0
           }
