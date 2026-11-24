@@ -308,7 +308,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        12040,
+        12340,
         -752
       ],
       "retryOnFail": true,
@@ -323,7 +323,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        14736,
+        15336,
         -752
       ]
     },
@@ -455,7 +455,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        15040,
+        15640,
         -752
       ],
       "credentials": {
@@ -489,7 +489,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        12328,
+        12628,
         -352
       ],
       "retryOnFail": true,
@@ -536,7 +536,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        15632,
+        16232,
         -752
       ],
       "retryOnFail": true,
@@ -552,7 +552,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        15936,
+        16536,
         -752
       ]
     },
@@ -565,7 +565,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12632,
+        12932,
         -352
       ]
     },
@@ -636,7 +636,7 @@
             {
               "id": "52632c71-12f4-4e29-9c38-6533ba9890ef",
               "name": "proveedor",
-              "value": "local",
+              "value": "={{ $('Resolver modelo').first().json.proveedor === 'ollama' ? 'local' : $('Resolver modelo').first().json.proveedor }}",
               "type": "string"
             },
             {
@@ -684,7 +684,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        15328,
+        15928,
         -752
       ]
     },
@@ -755,20 +755,20 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        12040,
+        12340,
         -352
       ]
     },
     {
       "parameters": {
-        "jsCode": "\nconst llm = $json;\nconst previo = { llm_llamadas: 0, tokens_entrada: 0, tokens_salida: 0, duracion_llm_s: 0 };\nlet propuesta = null;\nconst errores = [];\ntry { propuesta = JSON.parse(llm.message.content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst esTexto = (v) => typeof v === 'string' && v.trim().length > 0;\nconst listaTextos = (v) => Array.isArray(v) && v.every(esTexto);\nif (propuesta) {\n  if (typeof propuesta.hay_tema !== 'boolean') errores.push('hay_tema debe ser true o false');\n  else if (!propuesta.hay_tema) {\n    if (!esTexto(propuesta.motivo)) errores.push('motivo es obligatorio cuando hay_tema es false');\n  } else {\n    if (!esTexto(propuesta.tema)) errores.push('tema es obligatorio');\n    if (!esTexto(propuesta.enfoque)) errores.push('enfoque es obligatorio');\n    if (!Array.isArray(propuesta.preguntas) || propuesta.preguntas.length < 3 || propuesta.preguntas.length > 5 || !listaTextos(propuesta.preguntas)) errores.push('preguntas debe tener entre 3 y 5 textos');\n    if (!Array.isArray(propuesta.productos) || !propuesta.productos.length || !listaTextos(propuesta.productos)) errores.push('productos debe tener al menos un nombre');\n    const d = propuesta.dato_usado;\n    if (!d || typeof d !== 'object' || !esTexto(d.metrica) || typeof d.valor !== 'number' || !esTexto(d.comparado_con) || !esTexto(d.fuente)) errores.push('dato_usado debe tener metrica, valor (número), comparado_con y fuente');\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 1,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];\n"
+        "jsCode": "\nconst llm = $json;\nconst previo = { llm_llamadas: 0, tokens_entrada: 0, tokens_salida: 0, duracion_llm_s: 0 };\nlet propuesta = null;\nconst errores = [];\ntry { propuesta = JSON.parse((llm.message || (llm.choices && llm.choices[0] && llm.choices[0].message) || {}).content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst esTexto = (v) => typeof v === 'string' && v.trim().length > 0;\nconst listaTextos = (v) => Array.isArray(v) && v.every(esTexto);\nif (propuesta) {\n  if (typeof propuesta.hay_tema !== 'boolean') errores.push('hay_tema debe ser true o false');\n  else if (!propuesta.hay_tema) {\n    if (!esTexto(propuesta.motivo)) errores.push('motivo es obligatorio cuando hay_tema es false');\n  } else {\n    if (!esTexto(propuesta.tema)) errores.push('tema es obligatorio');\n    if (!esTexto(propuesta.enfoque)) errores.push('enfoque es obligatorio');\n    if (!Array.isArray(propuesta.preguntas) || propuesta.preguntas.length < 3 || propuesta.preguntas.length > 5 || !listaTextos(propuesta.preguntas)) errores.push('preguntas debe tener entre 3 y 5 textos');\n    if (!Array.isArray(propuesta.productos) || !propuesta.productos.length || !listaTextos(propuesta.productos)) errores.push('productos debe tener al menos un nombre');\n    const d = propuesta.dato_usado;\n    if (!d || typeof d !== 'object' || !esTexto(d.metrica) || typeof d.valor !== 'number' || !esTexto(d.comparado_con) || !esTexto(d.fuente)) errores.push('dato_usado debe tener metrica, valor (número), comparado_con y fuente');\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 1,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || (llm.usage && llm.usage.prompt_tokens) || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || (llm.usage && llm.usage.completion_tokens) || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];\n"
       },
       "id": "e2b2b572-6176-42ca-abf4-e2c2c45b29e9",
       "name": "Validar esquema",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12328,
+        12628,
         -752
       ]
     },
@@ -802,7 +802,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        12632,
+        12932,
         -752
       ]
     },
@@ -815,7 +815,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12936,
+        13236,
         -560
       ]
     },
@@ -835,7 +835,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        13240,
+        13840,
         -560
       ],
       "retryOnFail": true,
@@ -843,14 +843,14 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst llm = $json;\nconst previo = $('Armar reintento').first().json.acumulado;\nlet propuesta = null;\nconst errores = [];\ntry { propuesta = JSON.parse(llm.message.content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst esTexto = (v) => typeof v === 'string' && v.trim().length > 0;\nconst listaTextos = (v) => Array.isArray(v) && v.every(esTexto);\nif (propuesta) {\n  if (typeof propuesta.hay_tema !== 'boolean') errores.push('hay_tema debe ser true o false');\n  else if (!propuesta.hay_tema) {\n    if (!esTexto(propuesta.motivo)) errores.push('motivo es obligatorio cuando hay_tema es false');\n  } else {\n    if (!esTexto(propuesta.tema)) errores.push('tema es obligatorio');\n    if (!esTexto(propuesta.enfoque)) errores.push('enfoque es obligatorio');\n    if (!Array.isArray(propuesta.preguntas) || propuesta.preguntas.length < 3 || propuesta.preguntas.length > 5 || !listaTextos(propuesta.preguntas)) errores.push('preguntas debe tener entre 3 y 5 textos');\n    if (!Array.isArray(propuesta.productos) || !propuesta.productos.length || !listaTextos(propuesta.productos)) errores.push('productos debe tener al menos un nombre');\n    const d = propuesta.dato_usado;\n    if (!d || typeof d !== 'object' || !esTexto(d.metrica) || typeof d.valor !== 'number' || !esTexto(d.comparado_con) || !esTexto(d.fuente)) errores.push('dato_usado debe tener metrica, valor (número), comparado_con y fuente');\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 2,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];\n"
+        "jsCode": "\nconst llm = $json;\nconst previo = $('Armar reintento').first().json.acumulado;\nlet propuesta = null;\nconst errores = [];\ntry { propuesta = JSON.parse((llm.message || (llm.choices && llm.choices[0] && llm.choices[0].message) || {}).content); } catch (e) { errores.push('la respuesta no es JSON'); }\nconst esTexto = (v) => typeof v === 'string' && v.trim().length > 0;\nconst listaTextos = (v) => Array.isArray(v) && v.every(esTexto);\nif (propuesta) {\n  if (typeof propuesta.hay_tema !== 'boolean') errores.push('hay_tema debe ser true o false');\n  else if (!propuesta.hay_tema) {\n    if (!esTexto(propuesta.motivo)) errores.push('motivo es obligatorio cuando hay_tema es false');\n  } else {\n    if (!esTexto(propuesta.tema)) errores.push('tema es obligatorio');\n    if (!esTexto(propuesta.enfoque)) errores.push('enfoque es obligatorio');\n    if (!Array.isArray(propuesta.preguntas) || propuesta.preguntas.length < 3 || propuesta.preguntas.length > 5 || !listaTextos(propuesta.preguntas)) errores.push('preguntas debe tener entre 3 y 5 textos');\n    if (!Array.isArray(propuesta.productos) || !propuesta.productos.length || !listaTextos(propuesta.productos)) errores.push('productos debe tener al menos un nombre');\n    const d = propuesta.dato_usado;\n    if (!d || typeof d !== 'object' || !esTexto(d.metrica) || typeof d.valor !== 'number' || !esTexto(d.comparado_con) || !esTexto(d.fuente)) errores.push('dato_usado debe tener metrica, valor (número), comparado_con y fuente');\n  }\n}\nreturn [{ json: {\n  schema_ok: errores.length === 0,\n  errores,\n  propuesta,\n  intento_llm: 2,\n  llm_llamadas: previo.llm_llamadas + 1,\n  tokens_entrada: previo.tokens_entrada + (llm.prompt_eval_count || (llm.usage && llm.usage.prompt_tokens) || 0),\n  tokens_salida: previo.tokens_salida + (llm.eval_count || (llm.usage && llm.usage.completion_tokens) || 0),\n  duracion_llm_s: Math.round((previo.duracion_llm_s + (llm.total_duration || 0) / 1e9) * 10) / 10,\n  modelo: llm.model || 'qwen2.5:7b',\n} }];\n"
       },
       "id": "29c72b5b-e99a-4ea6-8c7c-d60cfbcbc0ee",
       "name": "Validar esquema (reintento)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        13528,
+        14128,
         -560
       ]
     },
@@ -884,7 +884,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        13832,
+        14432,
         -560
       ]
     },
@@ -961,7 +961,7 @@
             {
               "id": "e1000000-0000-4000-8000-000000000212",
               "name": "proveedor",
-              "value": "local",
+              "value": "={{ $('Resolver modelo').first().json.proveedor === 'ollama' ? 'local' : $('Resolver modelo').first().json.proveedor }}",
               "type": "string"
             },
             {
@@ -1009,7 +1009,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        14136,
+        14736,
         -352
       ]
     },
@@ -1037,7 +1037,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        14440,
+        15040,
         -352
       ],
       "retryOnFail": true,
@@ -1053,7 +1053,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        14728,
+        15328,
         -352
       ]
     },
@@ -1087,7 +1087,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.research;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para research en ${entorno}`);\nif (bloque.proveedor !== 'ollama') throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nreturn [{ json: { entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + '/api/chat' } }];"
+        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.research;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para research en ${entorno}`);\nif (!['ollama', 'openrouter'].includes(bloque.proveedor)) throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nreturn [{ json: { entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + (bloque.proveedor === 'ollama' ? '/api/chat' : '/chat/completions') } }];"
       },
       "id": "77989447-49b1-5869-867c-7115ec6f312d",
       "name": "Resolver modelo",
@@ -1107,7 +1107,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        14136,
+        14736,
         -752
       ]
     },
@@ -1135,7 +1135,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        14436,
+        15036,
         -752
       ]
     },
@@ -1191,6 +1191,134 @@
         8732,
         -560
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "40fdca3a-3fb7-52c9-b5b1-cc0ba8b02c12",
+              "leftValue": "={{ $('Resolver modelo').first().json.proveedor }}",
+              "rightValue": "ollama",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        12040,
+        -752
+      ],
+      "id": "e5940e11-bdc6-5c10-9302-fbcfaecc09f3",
+      "name": "¿Proveedor Ollama? (propuesta)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $('Resolver modelo').first().json.modelo, temperature: $('Resolver modelo').first().json.temperatura, max_tokens: $('Resolver modelo').first().json.max_tokens, response_format: { type: 'json_object' }, provider: { data_collection: 'deny' }, messages: [{ role: 'user', content: $json.prompt }] }, $('Resolver modelo').first().json.modelo.includes('qwen3') ? { reasoning: { enabled: false } } : {})) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        12340,
+        -552
+      ],
+      "id": "03767906-25af-55eb-9edc-58e31b41cce6",
+      "name": "Pedir propuesta a OpenRouter",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "openrouter",
+          "name": "OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c6475637-c734-5ba2-95b5-af41dc1bc972",
+              "leftValue": "={{ $('Resolver modelo').first().json.proveedor }}",
+              "rightValue": "ollama",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        13540,
+        -560
+      ],
+      "id": "45f9bb0d-80cf-591e-a88d-e177b0c4cc10",
+      "name": "¿Proveedor Ollama? (reintento)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Resolver modelo').first().json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $('Resolver modelo').first().json.modelo, temperature: $('Resolver modelo').first().json.temperatura, max_tokens: $('Resolver modelo').first().json.max_tokens, response_format: { type: 'json_object' }, provider: { data_collection: 'deny' }, messages: [{ role: 'user', content: $json.prompt }] }, $('Resolver modelo').first().json.modelo.includes('qwen3') ? { reasoning: { enabled: false } } : {})) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        13840,
+        -360
+      ],
+      "id": "bb6573d6-36de-538f-90ef-4a774ac814d9",
+      "name": "Pedir propuesta a OpenRouter (reintento)",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "openrouter",
+          "name": "OpenRouter"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -1320,7 +1448,7 @@
       "main": [
         [
           {
-            "node": "Pedir propuesta al LLM local",
+            "node": "¿Proveedor Ollama? (propuesta)",
             "type": "main",
             "index": 0
           }
@@ -1444,7 +1572,7 @@
       "main": [
         [
           {
-            "node": "Pedir propuesta al LLM (reintento)",
+            "node": "¿Proveedor Ollama? (reintento)",
             "type": "main",
             "index": 0
           }
@@ -1600,6 +1728,64 @@
           }
         ]
       ]
+    },
+    "¿Proveedor Ollama? (propuesta)": {
+      "main": [
+        [
+          {
+            "node": "Pedir propuesta al LLM local",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir propuesta a OpenRouter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir propuesta a OpenRouter": {
+      "main": [
+        [
+          {
+            "node": "Validar esquema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Proveedor Ollama? (reintento)": {
+      "main": [
+        [
+          {
+            "node": "Pedir propuesta al LLM (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir propuesta a OpenRouter (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir propuesta a OpenRouter (reintento)": {
+      "main": [
+        [
+          {
+            "node": "Validar esquema (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1608,7 +1794,7 @@
     "binaryMode": "separate",
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
-  "versionId": "6ddb0776-c745-4762-807d-4f0b1e318048",
+  "versionId": "a7bb9a13-0c2d-42d7-9141-b9ffd03f7779",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"

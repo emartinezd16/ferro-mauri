@@ -663,7 +663,7 @@
             {
               "id": "a0b220b8-22c7-5a6a-98b7-8dbb0d193d45",
               "name": "proveedor",
-              "value": "local",
+              "value": "={{ $('Resolver modelo').first().json.proveedor === 'ollama' ? 'local' : $('Resolver modelo').first().json.proveedor }}",
               "type": "string"
             },
             {
@@ -844,7 +844,7 @@
             {
               "id": "693364fe-a022-56cd-9848-5b054352bfc6",
               "name": "proveedor",
-              "value": "local",
+              "value": "={{ !$('Validar esquema').isExecuted || $('Resolver modelo').first().json.proveedor === 'ollama' ? 'local' : $('Resolver modelo').first().json.proveedor }}",
               "type": "string"
             },
             {
@@ -1792,5 +1792,6 @@
     "executionOrder": "v1",
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
-  "pinData": {}
+  "pinData": {},
+  "versionId": "43043a9d-7d14-4678-8970-9bff00d9f59b"
 }
