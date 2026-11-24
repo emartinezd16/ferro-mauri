@@ -1,0 +1,4 @@
+{
+  "correo": { "activo": true, "destinatarios": ["correo@ejemplo.com"] },
+  "telegram": { "activo": true, "chats": [{ "id": "123456789", "nombre": "Equipo de contenidos" }] }
+}

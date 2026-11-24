@@ -38,3 +38,6 @@ tests/agentes/resultados/*
 !tests/agentes/resultados/.gitkeep
 
 client_secret_*.json
+
+# Destinatarios de avisos (los edita el panel)
+config/avisos.json

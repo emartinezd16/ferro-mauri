@@ -53,3 +53,6 @@ Desde el 2026-11-24 salen de config (más las temperaturas, incluida `temperatur
 
 - Leer las categorías del ciclo desde config (hay que leer la config antes de elegir la categoría).
 - Usar variables de la instancia para las URL de n8n y del panel.
+
+## Avisos (actualizado 2026-11-24)
+Los destinatarios de los avisos de fin de ciclo y de error ya no están en los nodos: salen de `config/avisos.json`, que edita la pantalla Ajustes del panel. El archivo no se versiona (tiene correos y IDs de chat); `config/avisos.ejemplo.json` muestra el formato. Si el archivo falta o los dos canales están apagados, no se envía nada.

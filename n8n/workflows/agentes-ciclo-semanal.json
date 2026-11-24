@@ -939,7 +939,7 @@
     },
     {
       "parameters": {
-        "chatId": "",
+        "chatId": "={{ $json.destino }}",
         "text": "={{ $json.mensaje }}",
         "additionalFields": {
           "appendAttribution": false
@@ -950,7 +950,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        9096,
+        10296,
         396
       ],
       "onError": "continueRegularOutput",
@@ -963,7 +963,7 @@
     },
     {
       "parameters": {
-        "sendTo": "",
+        "sendTo": "={{ $json.destino }}",
         "subject": "={{ $json.asunto }}",
         "emailType": "text",
         "message": "={{ $json.mensaje }}",
@@ -976,7 +976,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        9096,
+        10296,
         596
       ],
       "onError": "continueRegularOutput",
@@ -1034,6 +1034,82 @@
       ],
       "id": "f4bb12e1-789d-54fc-a7bd-8484ef0291cd",
       "name": "Armar cambios por reglas"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/config/avisos.json",
+        "options": {}
+      },
+      "name": "Leer avisos",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        9096,
+        496
+      ],
+      "onError": "continueRegularOutput",
+      "id": "c6f695de-f94c-a136-bfe8-bc1c88f685fd"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "name": "Extraer avisos",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        9396,
+        496
+      ],
+      "onError": "continueRegularOutput",
+      "id": "31157a59-4212-5961-fedc-7d61bbb2f83a"
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Armar aviso de fin de ciclo').first().json;\nconst cfg = $input.first().json.data || {};\nconst salida = [];\nif (cfg.telegram && cfg.telegram.activo) {\n  for (const c of cfg.telegram.chats || []) if (c.id) salida.push({ json: { ...base, canal: 'telegram', destino: String(c.id) } });\n}\nif (cfg.correo && cfg.correo.activo) {\n  for (const m of cfg.correo.destinatarios || []) if (m) salida.push({ json: { ...base, canal: 'correo', destino: m } });\n}\nreturn salida;"
+      },
+      "name": "Repartir avisos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9696,
+        496
+      ],
+      "id": "d682efde-3847-dcd0-35a4-19fd8a2e4cea"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7496cee-54fc-8a48-e42b-3fcd6251d315",
+              "leftValue": "={{ $json.canal }}",
+              "rightValue": "telegram",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "¿Es Telegram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        9996,
+        496
+      ],
+      "id": "d4eb60d2-4dcd-8c1f-b706-abfa557b434f"
     }
   ],
   "pinData": {},
@@ -1319,12 +1395,7 @@
       "main": [
         [
           {
-            "node": "Avisar fin de ciclo por Telegram",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Avisar fin de ciclo por Gmail",
+            "node": "Leer avisos",
             "type": "main",
             "index": 0
           }
@@ -1354,6 +1425,57 @@
         [
           {
             "node": "Ejecutar Redacción (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer avisos": {
+      "main": [
+        [
+          {
+            "node": "Extraer avisos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer avisos": {
+      "main": [
+        [
+          {
+            "node": "Repartir avisos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repartir avisos": {
+      "main": [
+        [
+          {
+            "node": "¿Es Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Avisar fin de ciclo por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar fin de ciclo por Gmail",
             "type": "main",
             "index": 0
           }
