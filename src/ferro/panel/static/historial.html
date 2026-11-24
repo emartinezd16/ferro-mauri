@@ -20,11 +20,13 @@ td.f,td.d{color:var(--suave)}
 td.c{font-weight:600}
 td button{background:transparent;border:0;color:var(--boton);font-weight:600;cursor:pointer;padding:4px 0;min-height:36px}
 #detalle{margin-bottom:36px;padding:24px 28px}
-#detalle h2{font-size:18px;font-weight:600;margin-bottom:4px}
+#detalle h2{font-size:22px;font-weight:600;margin-bottom:6px;line-height:1.3}
+.eyebrow{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--boton)}
 .cita{margin:0 0 20px;padding:14px 16px;background:var(--fondo);border-left:3px solid var(--marca);border-radius:4px}
 .cita p{margin:0}
 dl{margin:0;display:grid;grid-template-columns:140px 1fr;gap:10px 16px;font-size:15px}
 dt{color:var(--suave)}dd{margin:0}
+.pend a:hover{background:var(--fondo)}.pend .ttl{color:var(--boton);font-weight:600}.flecha{font-size:24px;color:var(--suave);line-height:1}
 .acciones{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
 </style>
 </head>
@@ -35,8 +37,8 @@ dt{color:var(--suave)}dd{margin:0}
 <p class="intro">Arriba, el último ciclo con su borrador. Abajo, todos los anteriores. Los que quedaron en revisión humana necesitan que alguien mire el borrador.</p>
 <div id="aviso" role="status" hidden></div>
 <section class="tarjeta pad pend" id="pendientes" hidden style="margin-bottom:24px">
-<h2 style="font-size:18px;font-weight:600;margin-bottom:4px">Para revisar</h2>
-<p class="nota" style="margin:0 0 8px">Borradores que todavía esperan tu decisión.</p>
+<p class="eyebrow">Para revisar</p>
+<p class="nota" style="margin:0 0 8px">Borradores que esperan tu decisión. Haz clic en uno para abrirlo.</p>
 <div id="pend-lista"></div></section>
 <section class="tarjeta" id="detalle" hidden aria-live="polite"></section>
 <h2 style="font-size:18px;font-weight:600;margin-bottom:12px">Todos los ciclos</h2>
@@ -79,9 +81,11 @@ async function elegir(id) {
     const lineas = [];
     d.pasos.filter((p) => p.nombre === 'Revisar').forEach((p, i) => lineas.push([`Intento ${i + 1}`, p.detalle + '.']));
     if (d.motivo) lineas.unshift(['Motivo', d.motivo]);
-    caja.innerHTML = `<h2>${esc(nombreCategoria(d.categoria))} · ${esc(d.fecha)}</h2>
-      <p class="nota" style="margin:0 0 18px">${esc(d.resultado_texto)}${d.intentos > 1 ? ` tras ${d.intentos} intentos` : ''}.</p>
-      ${d.tiene_borrador ? `<div class="cita"><p style="font-weight:700;margin-bottom:4px">${esc(d.titulo)}</p><p class="nota">${esc(d.extracto)}</p></div>` : '<p class="nota">Este ciclo no dejó un borrador.</p>'}
+    const etiqueta = ciclos.length && d.id === ciclos[0].id ? 'Último ciclo' : 'Ciclo seleccionado';
+    caja.innerHTML = `<p class="eyebrow">${etiqueta}</p>
+      <h2>${esc(d.tiene_borrador ? d.titulo : 'Sin borrador')}</h2>
+      <p class="nota" style="margin:0 0 18px">${esc(nombreCategoria(d.categoria))} · ${esc(d.fecha)} · <span class="insignia ${esc(d.resultado)}">${esc(d.resultado_texto)}</span>${d.intentos > 1 ? ` tras ${d.intentos} intentos` : ''}</p>
+      ${d.tiene_borrador ? `<div class="cita"><p class="nota">${esc(d.extracto)}</p></div>` : '<p class="nota">Este ciclo no dejó un borrador.</p>'}
       <dl>${lineas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       <div class="acciones">${d.tiene_borrador ? `<a class="btn" href="/borrador?ciclo=${encodeURIComponent(d.id)}">Ver borrador completo</a>` : ''}
       <button class="btn neutro" type="button" id="repetir">Volver a ejecutar</button></div>`;
@@ -98,7 +102,7 @@ async function pendientes() {
   try {
     const d = await api('/api/pendientes');
     $('pendientes').hidden = !d.total;
-    $('pend-lista').innerHTML = d.items.slice(0, 5).map((i) => `<a href="/borrador?ciclo=${encodeURIComponent(i.ciclo_id)}"><span><b>${esc(i.titulo || nombreCategoria(i.categoria))}</b><br><span class="nota" style="font-size:14px">${esc(nombreCategoria(i.categoria))} · ${esc(i.fecha)}</span></span><span class="insignia ${esc(i.resultado)}">${esc(i.resultado_texto)}</span></a>`).join('') + (d.total > 5 ? `<p class="nota" style="margin:8px 0 0">Y ${d.total - 5} más en la lista de abajo.</p>` : '');
+    $('pend-lista').innerHTML = d.items.slice(0, 5).map((i) => `<a href="/borrador?ciclo=${encodeURIComponent(i.ciclo_id)}"><span><b class="ttl">${esc(i.titulo || nombreCategoria(i.categoria))}</b><br><span class="nota" style="font-size:14px">${esc(nombreCategoria(i.categoria))} · ${esc(i.fecha)}</span></span><span style="display:flex;align-items:center;gap:12px"><span class="insignia ${esc(i.resultado)}">${esc(i.resultado_texto)}</span><span class="flecha" aria-hidden="true">›</span></span></a>`).join('') + (d.total > 5 ? `<p class="nota" style="margin:8px 0 0">Y ${d.total - 5} más en la lista de abajo.</p>` : '');
   } catch (e) { $('pendientes').hidden = true; }
 }
 pendientes();
