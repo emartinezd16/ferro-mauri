@@ -4,13 +4,14 @@
     "proveedor": "ollama",
     "research": {
       "modelo": "qwen2.5:7b",
-      "temperatura": 0.3,
+      "temperatura": 0.5,
       "max_tokens": 1024
     },
     "redaccion": {
       "modelo": "gemma3:12b",
       "temperatura": 0.4,
-      "max_tokens": 2048
+      "max_tokens": 2048,
+      "temperatura_ajustes": 0.2
     },
     "revision": {
       "modelo": "qwen2.5:7b",
@@ -23,13 +24,14 @@
     "proveedor": "openrouter",
     "research": {
       "modelo": "google/gemma-4-26b-a4b-it",
-      "temperatura": 0.3,
+      "temperatura": 0.5,
       "max_tokens": 1024
     },
     "redaccion": {
       "modelo": "google/gemma-4-26b-a4b-it",
       "temperatura": 0.4,
-      "max_tokens": 2048
+      "max_tokens": 2048,
+      "temperatura_ajustes": 0.2
     },
     "revision": {
       "modelo": "qwen/qwen3-14b",

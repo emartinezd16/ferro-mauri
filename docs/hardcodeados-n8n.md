@@ -17,7 +17,7 @@ Auditoría del 2026-11-24 sobre `n8n/workflows/*.json`. Sirve para saber qué ha
 
 ## Límites en `config/modelos.json` (clave `limites`)
 
-Desde el 2026-11-24 salen de config: largo del cuerpo (mínimo, máximo, objetivo, rango que pide el prompt y meta del reintento), META, TÍTULO, título de tema y CTR máximo. Los nodos los leen de `Resolver modelo`, el prompt de Redacción usa `{{largo_min}}` y `{{largo_max}}`, y `scripts/evaluar_agentes.py` usa los mismos valores. Si falta la clave, `Resolver modelo` corta con un error claro. Se quedaron en `modelos.json` (y no en un archivo aparte) para no agregar nodos de lectura en cada flujo.
+Desde el 2026-11-24 salen de config (más las temperaturas, incluida `temperatura_ajustes` de META y TÍTULO en Redacción): largo del cuerpo (mínimo, máximo, objetivo, rango que pide el prompt y meta del reintento), META, TÍTULO, título de tema y CTR máximo. Los nodos los leen de `Resolver modelo`, el prompt de Redacción usa `{{largo_min}}` y `{{largo_max}}`, y `scripts/evaluar_agentes.py` usa los mismos valores. Si falta la clave, `Resolver modelo` corta con un error claro. Se quedaron en `modelos.json` (y no en un archivo aparte) para no agregar nodos de lectura en cada flujo.
 
 ## Reglas de negocio que siguen dentro de los nodos
 
@@ -35,7 +35,7 @@ Desde el 2026-11-24 salen de config: largo del cuerpo (mínimo, máximo, objetiv
 
 | Valor | Dónde |
 |---|---|
-| `num_ctx` 4096 / 6144 / 2048, `num_predict` 120 (META) y 60 (TÍTULO), temperatura 0,2 en META y TÍTULO | Redacción, llamadas a Ollama y a OpenRouter |
+| `num_ctx` 4096 / 6144 / 2048, `num_predict` 120 (META) y 60 (TÍTULO) | Redacción, llamadas a Ollama y a OpenRouter |
 | Timeouts: 120 s, 180 s, 300 s y 600 s según el nodo | Todos los nodos HTTP al LLM |
 | Reintentos 3 veces con 4 s de espera | Nodos OpenRouter |
 | `data_collection: deny` | Todas las llamadas a OpenRouter (se quiere fijo, por datos de salud) |

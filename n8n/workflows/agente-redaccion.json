@@ -616,7 +616,7 @@
         "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: 0.2, num_ctx: 2048, num_predict: 120 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: $('Resolver modelo').first().json.temperatura_ajustes, num_ctx: 2048, num_predict: 120 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 300000
         }
@@ -1053,7 +1053,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.redaccion;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para redaccion en ${entorno}`);\nif (!['ollama', 'openrouter'].includes(bloque.proveedor)) throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nconst limites = cfg.limites;\nif (!limites || !limites.cuerpo || !limites.meta || !limites.titulo) throw new Error('Falta limites en config/modelos.json');\nreturn [{ json: { limites, entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + (bloque.proveedor === 'ollama' ? '/api/chat' : '/chat/completions') } }];"
+        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.redaccion;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para redaccion en ${entorno}`);\nif (!['ollama', 'openrouter'].includes(bloque.proveedor)) throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nconst limites = cfg.limites;\nif (!limites || !limites.cuerpo || !limites.meta || !limites.titulo) throw new Error('Falta limites en config/modelos.json');\nif (typeof a.temperatura_ajustes !== 'number') throw new Error(`Falta temperatura_ajustes de redaccion en ${entorno}`);\nreturn [{ json: { limites, temperatura_ajustes: a.temperatura_ajustes, entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + (bloque.proveedor === 'ollama' ? '/api/chat' : '/chat/completions') } }];"
       },
       "id": "f91320a2-72ac-526e-b122-014c42784460",
       "name": "Resolver modelo",
@@ -1130,7 +1130,7 @@
         "url": "={{ $('Resolver modelo').first().json.url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: 0.2, num_ctx: 2048, num_predict: 60 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Resolver modelo').first().json.modelo, stream: false, options: { temperature: $('Resolver modelo').first().json.temperatura_ajustes, num_ctx: 2048, num_predict: 60 }, messages: [{ role: 'user', content: $json.prompt }] }) }}",
         "options": {
           "timeout": 300000
         }
@@ -1518,7 +1518,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $('Resolver modelo').first().json.modelo, temperature: 0.2, max_tokens: 120, provider: { data_collection: 'deny' }, messages: [{ role: 'user', content: $json.prompt }] }, $('Resolver modelo').first().json.modelo.includes('qwen3') ? { reasoning: { enabled: false } } : {})) }}",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $('Resolver modelo').first().json.modelo, temperature: $('Resolver modelo').first().json.temperatura_ajustes, max_tokens: 120, provider: { data_collection: 'deny' }, messages: [{ role: 'user', content: $json.prompt }] }, $('Resolver modelo').first().json.modelo.includes('qwen3') ? { reasoning: { enabled: false } } : {})) }}",
         "options": {
           "timeout": 180000
         }
@@ -1582,7 +1582,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $('Resolver modelo').first().json.modelo, temperature: 0.2, max_tokens: 60, provider: { data_collection: 'deny' }, messages: [{ role: 'user', content: $json.prompt }] }, $('Resolver modelo').first().json.modelo.includes('qwen3') ? { reasoning: { enabled: false } } : {})) }}",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ model: $('Resolver modelo').first().json.modelo, temperature: $('Resolver modelo').first().json.temperatura_ajustes, max_tokens: 60, provider: { data_collection: 'deny' }, messages: [{ role: 'user', content: $json.prompt }] }, $('Resolver modelo').first().json.modelo.includes('qwen3') ? { reasoning: { enabled: false } } : {})) }}",
         "options": {
           "timeout": 180000
         }
@@ -2260,5 +2260,5 @@
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
   "pinData": {},
-  "versionId": "ebb79e57-d0dd-48e5-8ab2-35dca996c0eb"
+  "versionId": "5171c52a-4f0e-488d-b133-c88e9a348d43"
 }

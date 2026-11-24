@@ -181,3 +181,22 @@ def test_tope_aborta(capsys):
 
 def test_error_no_expone_clave():
     assert "SECRETO" not in ev.limpiar_error("fallo con SECRETO adentro", ["SECRETO"])
+
+
+def test_barrido_agrupa_por_temperatura(capsys):
+    assert ev.main(["--dry-run", "--agente", "redaccion", "--proveedor", "openrouter", "--casos", "1",
+                    "--temperaturas", "0.1,0.5", "--repeticiones", "2"]) == 0
+    out = capsys.readouterr().out
+    assert "| 0.1 |" in out and "| 0.5 |" in out
+
+
+def _reg(caso, tema, temp):
+    return {"caso": caso, "temperatura": temp, "respuesta": json.dumps({"tema": tema}), "chequeos": {"ok": True}}
+
+
+def test_variedad_de_temas():
+    iguales = [_reg("a", "Ojo seco", 0.1), _reg("a", "ojo  SECO", 0.1), _reg("a", "Ojo seco", 0.1)]
+    distintos = [_reg("a", "Ojo seco", 0.7), _reg("a", "Lentillas", 0.7), _reg("a", "Pantallas", 0.7)]
+    assert ev.variedad_temas(iguales) == pytest.approx(33.3, abs=0.1)
+    assert ev.variedad_temas(distintos) == 100.0
+    assert ev.variedad_temas([_reg("a", "Ojo seco", 0.1)]) is None

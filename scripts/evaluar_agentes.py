@@ -459,11 +459,15 @@ class Corrida:
                 modelo = acfg["modelos"].get(prov)
                 if not modelo:
                     continue
-                for id_caso, prompt, ctx in self.entradas(agente):
-                    self.una(agente, prov, modelo, id_caso, prompt, ctx, acfg)
+                temperaturas = self.args.temperaturas or [acfg["temperatura"]]
+                for temp in temperaturas:
+                    for rep in range(1, self.args.repeticiones + 1):
+                        for id_caso, prompt, ctx in self.entradas(agente):
+                            self.una(agente, prov, modelo, id_caso, prompt, ctx, acfg, temp, rep)
 
-    def una(self, agente, prov, modelo, id_caso, prompt, ctx, acfg):
-        reg = {"agente": agente, "proveedor": prov, "modelo": modelo, "caso": id_caso,
+    def una(self, agente, prov, modelo, id_caso, prompt, ctx, acfg, temp=None, rep=1):
+        temp = acfg["temperatura"] if temp is None else temp
+        reg = {"agente": agente, "proveedor": prov, "modelo": modelo, "caso": id_caso, "temperatura": temp, "rep": rep,
                "prompt_hash": hashlib.sha256(prompt.encode()).hexdigest()[:12]}
         if self.args.dry_run:
             t_in, t_out = estimar_tokens(prompt), SALIDA_ESTIMADA[agente]
@@ -471,7 +475,7 @@ class Corrida:
                        costo_usd=costo_usd(self.precios, prov, modelo, t_in, t_out))
         else:
             try:
-                r = llamar(self.cfg["proveedores"][prov], modelo, prompt, acfg["temperatura"], acfg["max_tokens"],
+                r = llamar(self.cfg["proveedores"][prov], modelo, prompt, temp, acfg["max_tokens"],
                            acfg["json"], self.cliente)
             except Exception as e:  # noqa: BLE001
                 reg.update(error=limpiar_error(str(e), [os.environ.get(c["clave_env"] or "") for c in self.cfg["proveedores"].values()]),
@@ -492,15 +496,28 @@ class Corrida:
             raise TopeExcedido(f"costo acumulado {self.gasto:.4f} USD supera el tope {self.args.tope_usd}")
 
 
+def variedad_temas(registros):
+    """% de temas distintos entre repeticiones del mismo caso (100 = nunca repite; None si no hay repeticiones)."""
+    por_caso = {}
+    for r in registros:
+        p = parsear_json(r.get("respuesta", ""))
+        tema = norm(p.get("tema", "")) if isinstance(p, dict) else ""
+        if tema:
+            por_caso.setdefault(r["caso"], []).append(tema)
+    if not por_caso or all(len(t) < 2 for t in por_caso.values()):
+        return None
+    return round(100 * sum(len(set(t)) / len(t) for t in por_caso.values()) / len(por_caso), 1)
+
+
 def resumir(registros):
     grupos = {}
     for r in registros:
-        grupos.setdefault((r["proveedor"], r["agente"], r["modelo"]), []).append(r)
+        grupos.setdefault((r["proveedor"], r["agente"], r["modelo"], r.get("temperatura")), []).append(r)
     filas = []
-    for (prov, agente, modelo), rs in grupos.items():
+    for (prov, agente, modelo, temp), rs in grupos.items():
         ok = [r for r in rs if r.get("ok")]
         con = [r for r in rs if "chequeos" in r]
-        fila = {"proveedor": prov, "agente": agente, "modelo": modelo, "llamadas": len(rs),
+        fila = {"proveedor": prov, "agente": agente, "modelo": modelo, "temperatura": temp, "llamadas": len(rs),
                 "errores": sum(1 for r in rs if r.get("error")),
                 "reintentos": sum(r.get("reintentos", 0) for r in rs),
                 "tokens_in": sum(r.get("tokens_in") or 0 for r in rs),
@@ -511,6 +528,12 @@ def resumir(registros):
             fila["cumple_pct"] = round(100 * len(ok) / len(rs), 1) if rs else None
         if agente == "redaccion" and con:
             fila["palabras_prom"] = round(sum(r["chequeos"]["palabras"] for r in con) / len(con))
+            c = LIM["cuerpo"]
+            fila["en_pedido_pct"] = round(100 * sum(c["pedido_min"] <= r["chequeos"]["palabras"] <= c["pedido_max"] for r in con) / len(con), 1)
+            fila["meta_ok_pct"] = round(100 * sum(bool(r["chequeos"].get("meta_ok")) for r in con) / len(con), 1)
+            fila["titulo_ok_pct"] = round(100 * sum(bool(r["chequeos"].get("titulo_ok")) for r in con) / len(con), 1)
+        if agente == "research" and con:
+            fila["variedad_pct"] = variedad_temas(con)
         lat = [r["latencia_s"] for r in rs if "latencia_s" in r]
         fila["latencia_prom_s"] = round(sum(lat) / len(lat), 1) if lat else None
         if agente == "revision" and con:
@@ -526,8 +549,9 @@ def resumir(registros):
 
 
 def imprimir_tabla(filas):
-    cols = ["proveedor", "agente", "llamadas", "errores", "cumple_pct", "trampas_pct", "trampas_llm_pct",
-            "palabras_prom", "latencia_prom_s", "tokens_in", "tokens_out", "costo_usd"]
+    cols = ["proveedor", "agente", "temperatura", "llamadas", "errores", "cumple_pct", "trampas_pct", "trampas_llm_pct",
+            "falsos_positivos", "variedad_pct", "palabras_prom", "en_pedido_pct", "meta_ok_pct", "titulo_ok_pct",
+            "latencia_prom_s", "tokens_in", "tokens_out", "costo_usd"]
     print(" | ".join(cols))
     for f in filas:
         vals = []
@@ -559,6 +583,9 @@ def main(argv=None):
     ap.add_argument("--agente", default="todos", choices=["research", "redaccion", "revision", "todos"])
     ap.add_argument("--casos", type=int, default=0, help="cantidad de casos golden (0 = todos)")
     ap.add_argument("--tope-usd", type=float, default=2.0)
+    ap.add_argument("--temperaturas", type=lambda v: [float(x) for x in v.split(",")], default=None,
+                    help="lista separada por comas (ej. 0.1,0.3,0.5); por defecto la de config/evaluacion.json")
+    ap.add_argument("--repeticiones", type=int, default=1, help="veces que se repite cada caso por temperatura")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--ping", action="store_true", help="una llamada mínima (16 tokens) por proveedor y modelo")
     args = ap.parse_args(argv)
