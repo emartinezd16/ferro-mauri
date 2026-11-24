@@ -1,0 +1,112 @@
+{
+  "id": "ChequearTope01",
+  "name": "[Sistema] Chequear tope de costo",
+  "active": false,
+  "versionId": "1132494a-5f26-4472-9111-b3de10a458f7",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2ba3eb90-730f-582e-bce4-b37c189a4f3e",
+      "name": "Recibir parámetros"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8",
+          "mode": "list",
+          "cachedResultName": "Ferro Mauri - Prueba F0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 955120960,
+          "mode": "list",
+          "cachedResultName": "registro_agentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AO89AaOfhlPaVzvTOzxKkgMe4gspTjfYKFE5Ffkrj-8/edit#gid=955120960"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        300,
+        0
+      ],
+      "id": "f695e10a-975b-5eef-abc1-1ef307fbb259",
+      "name": "Leer registro",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oj4vk6ZOm9HSX5jF",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const costo = ($('Recibir parámetros').first().json.limites || {}).costo;\nif (!costo) throw new Error('Falta limites.costo en config/modelos.json');\nconst hoy = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst mes = hoy.slice(0, 7);\nlet dia = 0;\nlet acumMes = 0;\nfor (const it of $('Leer registro').all()) {\n  const e = it.json;\n  if (String(e.proveedor || '').toLowerCase() === 'local' || String(e.costo_usd ?? '') === '') continue;\n  const c = Number(String(e.costo_usd).replace(',', '.'));\n  if (!Number.isFinite(c)) continue;\n  const f = String(e.inicio || e.registrado_en || '').slice(0, 10);\n  if (f.slice(0, 7) === mes) acumMes += c;\n  if (f === hoy) dia += c;\n}\nconst r = (n) => Math.round(n * 1e6) / 1e6;\n// Corta la ejecución si el gasto con proveedores externos supera el tope diario o mensual.\nif (dia >= costo.tope_diario_usd) throw new Error(`Tope de costo diario superado (${r(dia)} de ${costo.tope_diario_usd} USD)`);\nif (acumMes >= costo.tope_mensual_usd) throw new Error(`Tope de costo mensual superado (${r(acumMes)} de ${costo.tope_mensual_usd} USD)`);\nreturn [{ json: { ...$('Recibir parámetros').first().json, gasto_dia_usd: r(dia), gasto_mes_usd: r(acumMes) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ],
+      "id": "b66f8ae3-a28b-567c-8319-7ceed268b4c6",
+      "name": "Sumar gasto y comparar con el tope"
+    },
+    {
+      "parameters": {
+        "content": "**[Sistema] Chequear tope de costo**\nObjetivo: cortar el agente si el gasto con proveedores externos (registro_agentes, sin filas local) supera el tope diario o mensual de limites.costo en config/modelos.json. Entrada: el item de Resolver modelo (con limites). Salida: el mismo item con gasto_dia_usd y gasto_mes_usd; si hay exceso, falla con un mensaje claro.",
+        "height": 140,
+        "width": 900,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ],
+      "id": "7f13c103-41c0-5417-9a49-fc962a6a6bf2",
+      "name": "Nota: objetivo"
+    }
+  ],
+  "connections": {
+    "Recibir parámetros": {
+      "main": [
+        [
+          {
+            "node": "Leer registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer registro": {
+      "main": [
+        [
+          {
+            "node": "Sumar gasto y comparar con el tope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

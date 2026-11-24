@@ -122,7 +122,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        2100,
+        2400,
         0
       ]
     },
@@ -136,7 +136,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        2400,
+        2700,
         0
       ]
     },
@@ -150,7 +150,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        2700,
+        3000,
         0
       ]
     },
@@ -164,7 +164,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        3000,
+        3300,
         0
       ]
     },
@@ -188,7 +188,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3300,
+        3600,
         0
       ],
       "executeOnce": true
@@ -213,7 +213,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3600,
+        3900,
         0
       ],
       "executeOnce": true
@@ -238,7 +238,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3900,
+        4200,
         0
       ],
       "executeOnce": true
@@ -252,7 +252,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4500,
+        4800,
         0
       ]
     },
@@ -286,7 +286,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4800,
+        5100,
         0
       ]
     },
@@ -306,7 +306,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5400,
+        5700,
         -200
       ],
       "retryOnFail": true,
@@ -321,7 +321,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        11400,
+        11700,
         -200
       ]
     },
@@ -353,7 +353,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        11700,
+        12000,
         -200
       ]
     },
@@ -382,7 +382,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        12000,
+        12300,
         -200
       ]
     },
@@ -414,7 +414,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        12300,
+        12600,
         -200
       ]
     },
@@ -443,7 +443,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5700,
+        6000,
         -200
       ]
     },
@@ -477,7 +477,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        6000,
+        6300,
         -200
       ]
     },
@@ -490,7 +490,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6300,
+        6600,
         0
       ]
     },
@@ -510,7 +510,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6900,
+        7200,
         0
       ],
       "retryOnFail": true,
@@ -525,7 +525,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7200,
+        7500,
         0
       ]
     },
@@ -559,7 +559,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        7500,
+        7800,
         0
       ]
     },
@@ -593,7 +593,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        7800,
+        8100,
         -200
       ]
     },
@@ -606,7 +606,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        8100,
+        8400,
         0
       ]
     },
@@ -626,7 +626,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        8700,
+        9000,
         0
       ],
       "retryOnFail": true,
@@ -641,7 +641,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        9000,
+        9300,
         0
       ]
     },
@@ -778,7 +778,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        7800,
+        8100,
         200
       ]
     },
@@ -806,7 +806,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        8100,
+        8400,
         200
       ],
       "retryOnFail": true,
@@ -822,7 +822,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        8700,
+        9000,
         200
       ]
     },
@@ -862,7 +862,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        4200,
+        4500,
         0
       ],
       "executeOnce": true
@@ -988,7 +988,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        12600,
+        12900,
         -200
       ]
     },
@@ -1016,7 +1016,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        12900,
+        13200,
         -200
       ],
       "retryOnFail": true,
@@ -1053,7 +1053,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.redaccion;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para redaccion en ${entorno}`);\nif (!['ollama', 'openrouter'].includes(bloque.proveedor)) throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nconst limites = cfg.limites;\nif (!limites || !limites.cuerpo || !limites.meta || !limites.titulo) throw new Error('Falta limites en config/modelos.json');\nif (typeof a.temperatura_ajustes !== 'number') throw new Error(`Falta temperatura_ajustes de redaccion en ${entorno}`);\nreturn [{ json: { limites, temperatura_ajustes: a.temperatura_ajustes, entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + (bloque.proveedor === 'ollama' ? '/api/chat' : '/chat/completions') } }];"
+        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.redaccion;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para redaccion en ${entorno}`);\nif (!['ollama', 'openrouter'].includes(bloque.proveedor)) throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nconst limites = cfg.limites;\nif (!limites || !limites.cuerpo || !limites.meta || !limites.titulo || !limites.costo) throw new Error('Falta limites en config/modelos.json');\nif (typeof a.temperatura_ajustes !== 'number') throw new Error(`Falta temperatura_ajustes de redaccion en ${entorno}`);\nreturn [{ json: { limites, temperatura_ajustes: a.temperatura_ajustes, entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + (bloque.proveedor === 'ollama' ? '/api/chat' : '/chat/completions') } }];"
       },
       "id": "f91320a2-72ac-526e-b122-014c42784460",
       "name": "Resolver modelo",
@@ -1073,7 +1073,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        13200,
+        13500,
         -200
       ]
     },
@@ -1107,7 +1107,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        9300,
+        9600,
         -200
       ]
     },
@@ -1120,7 +1120,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        9600,
+        9900,
         400
       ]
     },
@@ -1140,7 +1140,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        10200,
+        10500,
         400
       ],
       "retryOnFail": true,
@@ -1155,7 +1155,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        10500,
+        10800,
         400
       ]
     },
@@ -1168,7 +1168,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        10800,
+        11100,
         -200
       ]
     },
@@ -1196,7 +1196,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        11100,
+        11400,
         -200
       ]
     },
@@ -1210,7 +1210,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        1500,
+        1800,
         0
       ]
     },
@@ -1224,7 +1224,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        1800,
+        2100,
         0
       ]
     },
@@ -1301,7 +1301,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        5400,
+        5700,
         200
       ]
     },
@@ -1329,7 +1329,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        5700,
+        6000,
         200
       ],
       "retryOnFail": true,
@@ -1345,7 +1345,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6000,
+        6300,
         200
       ]
     },
@@ -1376,7 +1376,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5100,
+        5400,
         -200
       ],
       "id": "8f7d118d-7ba5-5d93-97b9-055de1e4a926",
@@ -1398,7 +1398,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5400,
+        5700,
         0
       ],
       "id": "fe33e3ac-6d1a-5935-bb7b-e1308e67a97d",
@@ -1440,7 +1440,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        6600,
+        6900,
         0
       ],
       "id": "c28166fc-34e0-599d-ba45-35ff70a5d2a3",
@@ -1462,7 +1462,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6900,
+        7200,
         200
       ],
       "id": "957685dc-dec9-5fc4-ba53-aae0ade49c5c",
@@ -1504,7 +1504,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        8400,
+        8700,
         0
       ],
       "id": "7d508b69-f1a9-562a-86b6-caebeaec764a",
@@ -1526,7 +1526,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        8700,
+        9000,
         400
       ],
       "id": "dc4b9986-904a-56c8-9605-5c862626e3e8",
@@ -1568,7 +1568,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        9900,
+        10200,
         400
       ],
       "id": "07feafb3-b682-5512-a560-aa93382da286",
@@ -1590,7 +1590,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        10200,
+        10500,
         600
       ],
       "id": "35d93a74-2359-5971-9fda-ce38543ddb0c",
@@ -1604,6 +1604,34 @@
           "name": "OpenRouter"
         }
       }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ChequearTope01",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ChequearTope01",
+          "cachedResultName": "[Sistema] Chequear tope de costo"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "379ca3d8-7797-5510-9cd8-865f50d18a21",
+      "name": "Chequear tope de costo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1500,
+        0
+      ]
     }
   ],
   "connections": {
@@ -2002,7 +2030,7 @@
       "main": [
         [
           {
-            "node": "Leer reglas",
+            "node": "Chequear tope de costo",
             "type": "main",
             "index": 0
           }
@@ -2252,6 +2280,17 @@
           }
         ]
       ]
+    },
+    "Chequear tope de costo": {
+      "main": [
+        [
+          {
+            "node": "Leer reglas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -2260,5 +2299,5 @@
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
   "pinData": {},
-  "versionId": "43e5ed1a-8545-4972-ae9b-a63e1aed37df"
+  "versionId": "37c192ea-fa1b-4399-acb2-556340611c9f"
 }

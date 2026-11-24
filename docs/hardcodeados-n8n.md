@@ -7,7 +7,7 @@ Auditoría del 2026-11-24 sobre `n8n/workflows/*.json`. Sirve para saber qué ha
 | Valor | Dónde | Qué pasa en producción |
 |---|---|---|
 | IDs de hojas (`1AO89AaOf...`) y de pestañas | Todos los nodos Google Sheets (Research, Redacción, Revisión, registrador, panel) | Apuntan a la hoja de prueba "Ferro Mauri - Prueba F0". Hay que cambiarlos en cada nodo. El repo guarda IDs vacíos en varios; al importar se copian de la versión viva. |
-| IDs de subflujos (`18Rp0OTOK412aaeT`, `ChequearReglas01`, `Nql4...`, `gMaL...`, `n3xN...`, `qnns...`) | Nodos Execute Workflow de agentes, ciclo y panel | Son de esta instancia. En otra instancia los IDs cambian y hay que reasignarlos. |
+| IDs de subflujos (`18Rp0OTOK412aaeT`, `ChequearReglas01`, `ChequearTope01`, `Nql4...`, `gMaL...`, `n3xN...`, `qnns...`) | Nodos Execute Workflow de agentes, ciclo y panel | Son de esta instancia. En otra instancia los IDs cambian y hay que reasignarlos. |
 | `http://localhost:5678` | `sistema-registrar-evento` (enlace a la ejecución) | Los enlaces del registro apuntan a localhost. |
 | `http://localhost:8080` | Ciclo, "Armar aviso de fin de ciclo" | El aviso lleva enlaces al panel local. |
 | `chatId` y `sendTo` vacíos en el repo | Avisos de Telegram y Gmail (ciclo y `sistema-avisar-error`) | Se completan a mano en la instancia viva. Al reimportar se pierden. |
@@ -17,7 +17,7 @@ Auditoría del 2026-11-24 sobre `n8n/workflows/*.json`. Sirve para saber qué ha
 
 ## Límites en `config/modelos.json` (clave `limites`)
 
-Desde el 2026-11-24 salen de config (más las temperaturas, incluida `temperatura_ajustes` de META y TÍTULO en Redacción): largo del cuerpo (mínimo, máximo, objetivo, y rango que piden el prompt y el reintento), META, TÍTULO, título de tema y CTR máximo. Los nodos los leen de `Resolver modelo`, el prompt de Redacción usa `{{largo_min}}` y `{{largo_max}}`, y `scripts/evaluar_agentes.py` usa los mismos valores. Si falta la clave, `Resolver modelo` corta con un error claro. Se quedaron en `modelos.json` (y no en un archivo aparte) para no agregar nodos de lectura en cada flujo.
+Desde el 2026-11-24 salen de config (más las temperaturas, incluida `temperatura_ajustes` de META y TÍTULO en Redacción): topes de costo (`limites.costo`: diario y mensual en USD), largo del cuerpo (mínimo, máximo, objetivo, y rango que piden el prompt y el reintento), META, TÍTULO, título de tema y CTR máximo. Los nodos los leen de `Resolver modelo`, el prompt de Redacción usa `{{largo_min}}` y `{{largo_max}}`, y `scripts/evaluar_agentes.py` usa los mismos valores. Si falta la clave, `Resolver modelo` corta con un error claro. Se quedaron en `modelos.json` (y no en un archivo aparte) para no agregar nodos de lectura en cada flujo.
 
 ## Reglas de negocio que siguen dentro de los nodos
 

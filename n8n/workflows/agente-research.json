@@ -97,7 +97,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        9036,
+        9336,
         -560
       ]
     },
@@ -111,7 +111,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        9340,
+        9640,
         -560
       ]
     },
@@ -125,7 +125,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        9628,
+        9928,
         -560
       ]
     },
@@ -139,7 +139,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        9932,
+        10232,
         -560
       ]
     },
@@ -166,7 +166,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        10236,
+        10536,
         -560
       ],
       "executeOnce": true,
@@ -200,7 +200,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        10540,
+        10840,
         -560
       ],
       "executeOnce": true,
@@ -234,7 +234,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        10828,
+        11128,
         -560
       ],
       "executeOnce": true,
@@ -254,7 +254,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        11432,
+        11732,
         -560
       ]
     },
@@ -288,7 +288,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        11736,
+        12036,
         -560
       ]
     },
@@ -308,7 +308,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        12340,
+        12640,
         -752
       ],
       "retryOnFail": true,
@@ -323,7 +323,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        15336,
+        15636,
         -752
       ]
     },
@@ -455,7 +455,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        15640,
+        15940,
         -752
       ],
       "credentials": {
@@ -489,7 +489,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        12628,
+        12928,
         -352
       ],
       "retryOnFail": true,
@@ -536,7 +536,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        16232,
+        16532,
         -752
       ],
       "retryOnFail": true,
@@ -552,7 +552,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        16536,
+        16836,
         -752
       ]
     },
@@ -565,7 +565,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12932,
+        13232,
         -352
       ]
     },
@@ -684,7 +684,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        15928,
+        16228,
         -752
       ]
     },
@@ -755,7 +755,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        12340,
+        12640,
         -352
       ]
     },
@@ -768,7 +768,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        12628,
+        12928,
         -752
       ]
     },
@@ -802,7 +802,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        12932,
+        13232,
         -752
       ]
     },
@@ -815,7 +815,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        13236,
+        13536,
         -560
       ]
     },
@@ -835,7 +835,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        13840,
+        14140,
         -560
       ],
       "retryOnFail": true,
@@ -850,7 +850,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        14128,
+        14428,
         -560
       ]
     },
@@ -884,7 +884,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        14432,
+        14732,
         -560
       ]
     },
@@ -1009,7 +1009,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        14736,
+        15036,
         -352
       ]
     },
@@ -1037,7 +1037,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        15040,
+        15340,
         -352
       ],
       "retryOnFail": true,
@@ -1053,7 +1053,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        15328,
+        15628,
         -352
       ]
     },
@@ -1087,7 +1087,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.research;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para research en ${entorno}`);\nif (!['ollama', 'openrouter'].includes(bloque.proveedor)) throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nconst limites = cfg.limites;\nif (!limites || !limites.cuerpo || !limites.meta || !limites.titulo) throw new Error('Falta limites en config/modelos.json');\nreturn [{ json: { limites, entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + (bloque.proveedor === 'ollama' ? '/api/chat' : '/chat/completions') } }];"
+        "jsCode": "const cfg = $json.data || {};\nconst pedido = String($('Fijar categoría').first().json.entorno || cfg.entorno_default || 'local').toLowerCase();\nconst entorno = ['production', 'produccion', 'servidor'].includes(pedido) ? 'production' : 'local';\nconst bloque = cfg[entorno] || {};\nconst a = bloque.research;\nif (!a || !a.modelo) throw new Error(`Sin modelo configurado para research en ${entorno}`);\nif (!['ollama', 'openrouter'].includes(bloque.proveedor)) throw new Error(`El proveedor ${bloque.proveedor} todavía no está conectado`);\nconst limites = cfg.limites;\nif (!limites || !limites.cuerpo || !limites.meta || !limites.titulo || !limites.costo) throw new Error('Falta limites en config/modelos.json');\nreturn [{ json: { limites, entorno, proveedor: bloque.proveedor, modelo: a.modelo, temperatura: a.temperatura, max_tokens: a.max_tokens, url: bloque.url + (bloque.proveedor === 'ollama' ? '/api/chat' : '/chat/completions') } }];"
       },
       "id": "77989447-49b1-5869-867c-7115ec6f312d",
       "name": "Resolver modelo",
@@ -1107,7 +1107,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        14736,
+        15036,
         -752
       ]
     },
@@ -1135,7 +1135,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        15036,
+        15336,
         -752
       ]
     },
@@ -1159,7 +1159,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        11128,
+        11428,
         -560
       ],
       "executeOnce": true
@@ -1174,7 +1174,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        8432,
+        8732,
         -560
       ]
     },
@@ -1188,7 +1188,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        8732,
+        9032,
         -560
       ]
     },
@@ -1219,7 +1219,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        12040,
+        12340,
         -752
       ],
       "id": "e5940e11-bdc6-5c10-9302-fbcfaecc09f3",
@@ -1241,7 +1241,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        12340,
+        12640,
         -552
       ],
       "id": "03767906-25af-55eb-9edc-58e31b41cce6",
@@ -1283,7 +1283,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        13540,
+        13840,
         -560
       ],
       "id": "45f9bb0d-80cf-591e-a88d-e177b0c4cc10",
@@ -1305,7 +1305,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        13840,
+        14140,
         -360
       ],
       "id": "bb6573d6-36de-538f-90ef-4a774ac814d9",
@@ -1319,6 +1319,34 @@
           "name": "OpenRouter"
         }
       }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ChequearTope01",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ChequearTope01",
+          "cachedResultName": "[Sistema] Chequear tope de costo"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "0b2209d0-acaf-5efb-a935-921d1eb3d15a",
+      "name": "Chequear tope de costo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        8432,
+        -560
+      ]
     }
   ],
   "pinData": {},
@@ -1667,7 +1695,7 @@
       "main": [
         [
           {
-            "node": "Leer reglas",
+            "node": "Chequear tope de costo",
             "type": "main",
             "index": 0
           }
@@ -1786,6 +1814,17 @@
           }
         ]
       ]
+    },
+    "Chequear tope de costo": {
+      "main": [
+        [
+          {
+            "node": "Leer reglas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1794,7 +1833,7 @@
     "binaryMode": "separate",
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
-  "versionId": "64d26e03-c9c9-4dfb-ab04-ddde7d13b169",
+  "versionId": "1da8f942-d39e-488a-9b07-016ab249fc05",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"
