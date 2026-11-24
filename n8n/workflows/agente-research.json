@@ -175,7 +175,10 @@
           "id": "oj4vk6ZOm9HSX5jF",
           "name": "Google Sheets account"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -209,7 +212,10 @@
           "id": "oj4vk6ZOm9HSX5jF",
           "name": "Google Sheets account"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -243,7 +249,10 @@
           "id": "oj4vk6ZOm9HSX5jF",
           "name": "Google Sheets account"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -463,7 +472,10 @@
           "id": "oj4vk6ZOm9HSX5jF",
           "name": "Google Sheets account"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -1162,7 +1174,10 @@
         11428,
         -560
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -1833,7 +1848,7 @@
     "binaryMode": "separate",
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
-  "versionId": "1da8f942-d39e-488a-9b07-016ab249fc05",
+  "versionId": "b169c117-e1e5-44f1-a185-08a832208171",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"

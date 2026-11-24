@@ -71,7 +71,10 @@
           "id": "oj4vk6ZOm9HSX5jF",
           "name": "Google Sheets account"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -401,7 +404,9 @@
           "id": "oj4vk6ZOm9HSX5jF",
           "name": "Google Sheets account"
         }
-      }
+      },
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -484,7 +489,7 @@
     "binaryMode": "separate",
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
-  "versionId": "4133d0c8-7447-4d4f-891e-1dd598122ee5",
+  "versionId": "14228923-ba79-4858-ba13-2b8148c65aac",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"

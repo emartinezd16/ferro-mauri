@@ -191,7 +191,10 @@
         3600,
         0
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -216,7 +219,10 @@
         3900,
         0
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -241,11 +247,14 @@
         4200,
         0
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
-        "jsCode": "const L = $('Resolver modelo').first().json.limites;\nconst { categoria, tema_id, cambios_pedidos, intento } = $('Fijar categoría').first().json;\nconst cambios = String(cambios_pedidos || '').split('\\n').map((x) => x.trim()).filter(Boolean);\nconst reescribe = cambios.length > 0;\nconst reglas = $('Extraer reglas').first().json.data || {};\nconst grupos = {};\nfor (const p of reglas.palabras || []) (grupos[p.motivo] ||= []).push(p.texto + (p.variantes ? '*' : ''));\nfor (const a of reglas.avanzado || []) (grupos[a.motivo] ||= []).push('(otras formas)');\nconst prohibidas = Object.entries(grupos).map(([m, ws]) => '- ' + m + ': ' + ws.join(', ')).join('\\n');\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst temas = $('Leer temas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst pendientes = temas\n  .filter((t) => t.categoria === categoria && (reescribe ? ['propuesto', 'redactado'].includes(t.estado) && tema_id : t.estado === 'propuesto') && (!tema_id || t.id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_tema: false, categoria } }];\nconst t = pendientes[0];\nconst previo = reescribe ? borradores.find((b) => b.id === `borrador-${t.id}-${intento - 1}`) : null;\nif (reescribe && !previo) return [{ json: { hay_tema: false, categoria } }];\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{largo_min}}', String(L.cuerpo.pedido_min))\n  .replaceAll('{{largo_max}}', String(L.cuerpo.pedido_max))\n  .replaceAll('{{tema}}', t.tema)\n  .replaceAll('{{consulta_base}}', t.consulta_base)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{prohibidas}}', prohibidas)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((x) => '- ' + x).join('\\n') : '(ninguno)')\n  + (reescribe ? `\\n\\nEl revisor rechazó el borrador anterior. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS), aplicando estos cambios y manteniendo todas las reglas anteriores:\\n${cambios.map((x) => '- ' + x).join('\\n')}\\n\\nBorrador anterior:\\n<datos>\\nTITULO: ${previo.titulo}\\n\\n${previo.texto}\\n</datos>` : '');\nreturn [{ json: { hay_tema: true, categoria, tema_id: t.id, tema: t.tema, productos: prods, publicados: titulos, prompt, version_prompt: reescribe ? version + '+revision' : version, reescritura: reescribe, intento } }];"
+        "jsCode": "const L = $('Resolver modelo').first().json.limites;\nconst { categoria, tema_id, cambios_pedidos, intento } = $('Fijar categoría').first().json;\nconst cambios = String(cambios_pedidos || '').split('\\n').map((x) => x.trim()).filter(Boolean);\nconst reescribe = cambios.length > 0;\nconst reglas = $('Extraer reglas').first().json.data || {};\nconst grupos = {};\nfor (const p of reglas.palabras || []) (grupos[p.motivo] ||= []).push(p.texto + (p.variantes ? '*' : ''));\nfor (const a of reglas.avanzado || []) (grupos[a.motivo] ||= []).push('(otras formas)');\nconst prohibidas = Object.entries(grupos).map(([m, ws]) => '- ' + m + ': ' + ws.join(', ')).join('\\n');\nconst prompt_base = $('Extraer prompt').first().json.data;\nconst guia = $('Extraer guía').first().json.data;\nconst version = (prompt_base.match(/^version:\\s*(\\S+)/) || [])[1] || 'sin_version';\nconst temas = $('Leer temas').all().map((i) => i.json);\nconst productos = $('Leer productos').all().map((i) => i.json);\nconst publicados = $('Leer artículos publicados').all().map((i) => i.json);\nconst borradores = $('Leer borradores').all().map((i) => i.json);\nconst pendientes = temas\n  .filter((t) => t.categoria === categoria && (reescribe ? ['propuesto', 'redactado', 'descartado_auto'].includes(t.estado) && tema_id : t.estado === 'propuesto') && (!tema_id || t.id === tema_id))\n  .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));\nif (!pendientes.length) return [{ json: { hay_tema: false, categoria } }];\nconst t = pendientes[0];\nconst previo = reescribe ? borradores.find((b) => b.id === `borrador-${t.id}-${intento - 1}`) : null;\nif (reescribe && !previo) return [{ json: { hay_tema: false, categoria } }];\nconst prods = productos.filter((p) => p.categoria === categoria && Number(p.stock) > 0).map((p) => p.nombre);\nconst titulos = publicados.filter((a) => a.categoria === categoria).map((a) => a.titulo);\nconst prompt = prompt_base\n  .replaceAll('{{categoria}}', categoria)\n  .replaceAll('{{largo_min}}', String(L.cuerpo.pedido_min))\n  .replaceAll('{{largo_max}}', String(L.cuerpo.pedido_max))\n  .replaceAll('{{tema}}', t.tema)\n  .replaceAll('{{consulta_base}}', t.consulta_base)\n  .replaceAll('{{guia}}', guia)\n  .replaceAll('{{prohibidas}}', prohibidas)\n  .replaceAll('{{productos}}', prods.map((p) => '- ' + p).join('\\n'))\n  .replaceAll('{{publicados}}', titulos.length ? titulos.map((x) => '- ' + x).join('\\n') : '(ninguno)')\n  + (reescribe ? `\\n\\nEl revisor rechazó el borrador anterior. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS), aplicando estos cambios y manteniendo todas las reglas anteriores:\\n${cambios.map((x) => '- ' + x).join('\\n')}\\n\\nBorrador anterior:\\n<datos>\\nTITULO: ${previo.titulo}\\n\\n${previo.texto}\\n</datos>` : '');\nreturn [{ json: { hay_tema: true, categoria, tema_id: t.id, tema: t.tema, productos: prods, publicados: titulos, prompt, version_prompt: reescribe ? version + '+revision' : version, reescritura: reescribe, intento } }];"
       },
       "id": "f1000000-0000-4000-8000-000000000011",
       "name": "Elegir tema a redactar",
@@ -355,7 +364,10 @@
       "position": [
         12000,
         -200
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -416,7 +428,10 @@
       "position": [
         12600,
         -200
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -865,7 +880,10 @@
         4500,
         0
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -1066,7 +1084,7 @@
     },
     {
       "parameters": {
-        "jsCode": "return $('Actualizar estado del tema (upsert)').all();"
+        "jsCode": "const v = $('Validar borrador').first().json;\nreturn $('Actualizar estado del tema (upsert)').all().map((i) => ({ json: { ...i.json, motivo_descarte: v.motivo_descarte || '' } }));"
       },
       "id": "36f2b7bb-8d31-5d3d-8bfe-8c202581bf05",
       "name": "Devolver resultado de Redacción",
@@ -2299,5 +2317,5 @@
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
   "pinData": {},
-  "versionId": "37c192ea-fa1b-4399-acb2-556340611c9f"
+  "versionId": "f5640946-2b2d-445f-a35c-f0bc3c1ea88f"
 }

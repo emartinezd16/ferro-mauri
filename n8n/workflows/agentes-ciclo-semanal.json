@@ -593,7 +593,7 @@
             "categoria": "={{ $('Elegir categoría de hoy').first().json.categoria }}",
             "tema_id": "={{ $('Ejecutar Research').first().json.id }}",
             "ejecucion_padre_id": "={{ $('Elegir categoría de hoy').first().json.ciclo_id }}",
-            "cambios_pedidos": "={{ $('Ejecutar Revisión (intento 1)').first().json.cambios_pedidos.join('\\n') }}",
+            "cambios_pedidos": "={{ $('Armar cambios por reglas').isExecuted ? $('Armar cambios por reglas').first().json.cambios_pedidos : $('Ejecutar Revisión (intento 1)').first().json.cambios_pedidos.join('\\n') }}",
             "intento": 2,
             "entorno": "={{ $('Resolver entorno').first().json.entorno }}"
           },
@@ -888,7 +888,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const out = (n) => ($(n).isExecuted ? $(n).first().json : null);\nconst tema = $('Ejecutar Research').first().json;\nconst red2 = out('Ejecutar Redacción (reintento)');\nconst red = red2 || out('Ejecutar Redacción');\nconst rev = red2 ? out('Ejecutar Revisión (intento 2)') : out('Ejecutar Revisión (intento 1)');\nconst intentos = red2 ? 2 : 1;\nconst msg = (e) => String((e && e.message) || e);\nconst fin = (resultado, motivo) => [{ json: { entidad_id: `borrador-${tema.id}-${intentos}`, resultado, motivo, intentos } }];\nif (red.error) return fin('error', `Redacción falló: ${msg(red.error)}`);\nif (red.hay_tema === false) return fin('sin_tema', 'Redacción no encontró un tema propuesto');\nif (red.estado !== 'redactado') return fin('descartado', 'Redacción descartó el borrador por sus reglas');\nif (!rev || rev.error) return fin('error', `Revisión falló: ${msg(rev && rev.error)}`);\nif (rev.hay_borrador === false) return fin('error', 'Revisión no encontró el borrador');\nif (rev.aprobado) return fin('ok', '');\nreturn fin('revision_humana', `rechazado tras ${intentos} intento(s): ${(rev.motivos || []).join(' | ')}`);"
+        "jsCode": "const out = (n) => ($(n).isExecuted ? $(n).first().json : null);\nconst tema = $('Ejecutar Research').first().json;\nconst red2 = out('Ejecutar Redacción (reintento)');\nconst red = red2 || out('Ejecutar Redacción');\nconst rev = red2 ? out('Ejecutar Revisión (intento 2)') : out('Ejecutar Revisión (intento 1)');\nconst intentos = red2 ? 2 : 1;\nconst msg = (e) => String((e && e.message) || e);\nconst fin = (resultado, motivo) => [{ json: { entidad_id: `borrador-${tema.id}-${intentos}`, resultado, motivo, intentos } }];\nif (red.error) return fin('error', `Redacción falló: ${msg(red.error)}`);\nif (red.hay_tema === false) return fin('sin_tema', 'Redacción no encontró un tema propuesto');\nif (red.estado !== 'redactado') return fin('descartado', `Redacción descartó el borrador por sus reglas${red.motivo_descarte ? ': ' + red.motivo_descarte : ''}`);\nif (!rev || rev.error) return fin('error', `Revisión falló: ${msg(rev && rev.error)}`);\nif (rev.hay_borrador === false) return fin('error', 'Revisión no encontró el borrador');\nif (rev.aprobado) return fin('ok', '');\nreturn fin('revision_humana', `rechazado tras ${intentos} intento(s): ${(rev.motivos || []).join(' | ')}`);"
       },
       "id": "06c05fba-3a3d-5819-bc5e-b1be4c53cf0d",
       "name": "Resolver resultado final",
@@ -987,6 +987,53 @@
           "name": "Gmail account"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3fcc77ef-871a-51c6-b8df-b0d667d5207d",
+              "leftValue": "={{ !$json.error && $json.estado === 'descartado_auto' && !!$json.motivo_descarte }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6096,
+        704
+      ],
+      "id": "8249c3a4-56e0-55ad-a033-489e69bdf372",
+      "name": "¿Redacción descartó por reglas?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const motivos = String($json.motivo_descarte || '').split(' | ').map((m) => m.trim()).filter(Boolean);\nconst cambios = motivos.map((m) => (/^(t[eé]rmino prohibido|producto)/i.test(m)\n  ? `Elimina por completo, sin sinónimos ni alusiones, lo que dispara esta regla: ${m}`\n  : `Corrige este problema: ${m}`));\nreturn [{ json: { cambios_pedidos: cambios.join('\\n') } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6400,
+        560
+      ],
+      "id": "f4bb12e1-789d-54fc-a7bd-8484ef0291cd",
+      "name": "Armar cambios por reglas"
     }
   ],
   "pinData": {},
@@ -1130,7 +1177,7 @@
         ],
         [
           {
-            "node": "Resolver resultado final",
+            "node": "¿Redacción descartó por reglas?",
             "type": "main",
             "index": 0
           }
@@ -1283,6 +1330,35 @@
           }
         ]
       ]
+    },
+    "¿Redacción descartó por reglas?": {
+      "main": [
+        [
+          {
+            "node": "Armar cambios por reglas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resolver resultado final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar cambios por reglas": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar Redacción (reintento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1294,7 +1370,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "a86ee876-5c47-4c00-ab6c-75654cf6972e",
+  "versionId": "5879c8d3-c083-4794-b89b-7e2a3899f8e8",
   "meta": {
     "instanceId": "3656e2fe2b544ca5b8728de1ae882907a64d1a7bff690a85cf738062f5ad0ddb"
   },

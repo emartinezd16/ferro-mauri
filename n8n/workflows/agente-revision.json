@@ -197,7 +197,10 @@
         3000,
         0
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -222,7 +225,10 @@
         3300,
         0
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -459,7 +465,10 @@
       "position": [
         9900,
         -200
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -1135,7 +1144,10 @@
         3600,
         0
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -1832,5 +1844,5 @@
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
   "pinData": {},
-  "versionId": "37210140-a723-4084-8d61-fc112e1a30a3"
+  "versionId": "62553841-8787-4a7e-917b-7d93fe384b92"
 }

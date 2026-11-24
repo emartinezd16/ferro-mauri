@@ -2,7 +2,7 @@
   "id": "ChequearTope01",
   "name": "[Sistema] Chequear tope de costo",
   "active": false,
-  "versionId": "1132494a-5f26-4472-9111-b3de10a458f7",
+  "versionId": "084ead80-0ea4-436a-8f7c-10a6bfe7be9c",
   "nodes": [
     {
       "parameters": {
@@ -49,7 +49,10 @@
           "id": "oj4vk6ZOm9HSX5jF",
           "name": "Google Sheets account"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
