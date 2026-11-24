@@ -34,6 +34,10 @@ dt{color:var(--suave)}dd{margin:0}
 <h1>Historial</h1>
 <p class="intro">Arriba, el último ciclo con su borrador. Abajo, todos los anteriores. Los que quedaron en revisión humana necesitan que alguien mire el borrador.</p>
 <div id="aviso" role="status" hidden></div>
+<section class="tarjeta pad pend" id="pendientes" hidden style="margin-bottom:24px">
+<h2 style="font-size:18px;font-weight:600;margin-bottom:4px">Para revisar</h2>
+<p class="nota" style="margin:0 0 8px">Borradores que todavía esperan tu decisión.</p>
+<div id="pend-lista"></div></section>
 <section class="tarjeta" id="detalle" hidden aria-live="polite"></section>
 <h2 style="font-size:18px;font-weight:600;margin-bottom:12px">Todos los ciclos</h2>
 <div class="filtros" id="filtros" role="group" aria-label="Filtrar por resultado"></div>
@@ -90,6 +94,14 @@ async function elegir(id) {
   } catch (e) { caja.hidden = false; caja.innerHTML = `<p class="nota">No se pudo cargar el detalle: ${esc(e.message)}</p>`; }
 }
 
+async function pendientes() {
+  try {
+    const d = await api('/api/pendientes');
+    $('pendientes').hidden = !d.total;
+    $('pend-lista').innerHTML = d.items.slice(0, 5).map((i) => `<a href="/borrador?ciclo=${encodeURIComponent(i.ciclo_id)}"><span><b>${esc(i.titulo || nombreCategoria(i.categoria))}</b><br><span class="nota" style="font-size:14px">${esc(nombreCategoria(i.categoria))} · ${esc(i.fecha)}</span></span><span class="insignia ${esc(i.resultado)}">${esc(i.resultado_texto)}</span></a>`).join('') + (d.total > 5 ? `<p class="nota" style="margin:8px 0 0">Y ${d.total - 5} más en la lista de abajo.</p>` : '');
+  } catch (e) { $('pendientes').hidden = true; }
+}
+pendientes();
 (async () => {
   $('detalle').hidden = false; $('detalle').innerHTML = cargando('Cargando el historial…');
   try {

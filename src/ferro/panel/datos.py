@@ -333,3 +333,22 @@ def uso(datos: dict, tope_dia: float | None, tope_mes: float | None, hoy: str | 
             if inicio[:10] == hoy:
                 dia += c
     return {"hay_datos": hay, "dia": round(dia, 4), "mes": round(mes, 4), "tope_dia": tope_dia, "tope_mes": tope_mes}
+
+
+def probar_avisos() -> dict:
+    return _pedir("POST", "/webhook/panel-probar-avisos", {}, espera=40)
+
+
+def pendientes(datos: dict) -> dict:
+    """Borradores listos o en revisión humana que todavía no tienen feedback."""
+    con_feedback = {str(f.get("borrador_id")) for f in (datos.get("feedback") or [])}
+    items = []
+    for c in listar_ciclos(datos):
+        if c["resultado"] not in ("ok", "revision_humana"):
+            continue
+        ciclo = next((e for e in datos["eventos"] if e.get("agente") == "ciclo" and str(e.get("ejecucion_id")) == c["id"]), None)
+        borradores = _borradores_de(datos, _tema_de(ciclo), c["entidad_id"]) if ciclo else []
+        if not borradores or str(borradores[-1].get("id")) in con_feedback:
+            continue
+        items.append({"ciclo_id": c["id"], "categoria": c["categoria"], "fecha": c["fecha"], "resultado": c["resultado"], "resultado_texto": c["resultado_texto"], "titulo": str(borradores[-1].get("titulo") or "")})
+    return {"total": len(items), "items": items}

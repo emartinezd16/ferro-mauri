@@ -3,7 +3,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 function navegacion(actual) {
   const items = [['/', 'Reglas'], ['/ejecutar', 'Ejecutar'], ['/historial', 'Historial'], ['/ajustes', 'Ajustes']];
-  $('nav').innerHTML = items.map(([href, t]) => `<a href="${href}"${href === actual ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  $('nav').innerHTML = items.map(([href, t]) => `<a href="${href}"${href === actual ? ' aria-current="page"' : ''}>${t}${href === '/historial' ? '<span id="n-pend"></span>' : ''}</a>`).join('');
+  fetch('/api/pendientes').then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (d && d.total && $('n-pend')) { $('n-pend').className = 'contador'; $('n-pend').textContent = d.total; $('n-pend').setAttribute('aria-label', `${d.total} para revisar`); }
+  }).catch(() => {});
 }
 
 const textoError = (d) => (typeof d === 'string' ? d : Array.isArray(d) ? d.map((x) => x.msg || JSON.stringify(x)).join('; ') : d && d.message ? d.message : JSON.stringify(d));

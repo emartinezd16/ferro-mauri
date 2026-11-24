@@ -210,3 +210,16 @@ def obtener_uso() -> dict:
     except (OSError, ValueError):
         costo = {}
     return datos.uso(_traer(), costo.get("tope_diario_usd"), costo.get("tope_mensual_usd"))
+
+
+@app.get("/api/pendientes")
+def obtener_pendientes() -> dict:
+    return datos.pendientes(_traer())
+
+
+@app.post("/api/avisos/prueba")
+def probar_avisos() -> dict:
+    try:
+        return datos.probar_avisos()
+    except datos.N8nNoDisponible as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e

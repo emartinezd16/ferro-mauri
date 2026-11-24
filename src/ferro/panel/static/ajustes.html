@@ -42,10 +42,11 @@
 
 <div class="barra-guardar">
 <span class="estado" id="estado" role="status"></span>
+<button class="btn sec" id="probar" type="button">Enviar prueba</button>
 <button class="btn neutro" id="descartar" type="button" disabled>Descartar</button>
 <button class="btn" id="guardar" type="button" disabled>Guardar</button>
 </div>
-<p class="nota" style="margin:0">Los avisos de prueba y la lectura de esta lista desde n8n se conectan en un paso aparte. Por ahora se guarda la configuración.</p>
+<p class="nota" style="margin:0">«Enviar prueba» usa lo que ya está guardado: si cambiaste algo, guarda primero.</p>
 </div>
 </main>
 
@@ -96,6 +97,19 @@ $('guardar').onclick = async () => {
     await api('/api/avisos', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(estadoAvisos) });
     await cargar(); estado('Guardado.', 'ok');
   } catch (e) { estado(e.message, 'err'); $('guardar').disabled = false; }
+};
+$('probar').onclick = () => {
+  if (sucio) { estado('Guarda los cambios antes de enviar la prueba.', 'err'); return; }
+  return conCarga($('probar'), 'Enviando…', async () => {
+    try {
+      const r = await post('/api/avisos/prueba', {});
+      const partes = [];
+      if (r.telegram) partes.push(`${r.telegram} ${r.telegram === 1 ? 'chat de Telegram' : 'chats de Telegram'}`);
+      if (r.correo) partes.push(`${r.correo} ${r.correo === 1 ? 'correo' : 'correos'}`);
+      if (partes.length) estado(`Prueba enviada a ${partes.join(' y ')}. Revisa que llegue.`, 'ok');
+      else estado('No hay ningún canal activo con destinatarios guardados.', 'err');
+    } catch (e) { estado(`No se pudo enviar la prueba: ${e.message}`, 'err'); }
+  });
 };
 window.onbeforeunload = (e) => { if (sucio) e.preventDefault(); };
 cargar().catch((e) => estado(`No se pudo cargar: ${e.message}`, 'err'));

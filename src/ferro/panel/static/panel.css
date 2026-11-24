@@ -79,3 +79,6 @@ input[type=text],input[type=email],input[type=search],textarea{padding:10px 12px
 .campos .linea{display:flex;gap:10px;align-items:center}
 .campos .linea input{flex:1 1 0;min-width:0}
 @media (max-width:700px){.etapas{grid-template-columns:repeat(2,minmax(0,1fr))}.campos{padding-left:0}.campos .linea{flex-wrap:wrap}}
+.contador{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:999px;background:var(--marca);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+.pend a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--borde);color:inherit;text-decoration:none}
+.pend a:first-of-type{border-top:0}

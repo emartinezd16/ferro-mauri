@@ -742,6 +742,206 @@
         816,
         1952
       ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "panel-probar-avisos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Recibir prueba de avisos",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        2400
+      ],
+      "webhookId": "383f697f-a703-00ea-a697-45ef4ed48216",
+      "id": "f5d3bc5d-0c51-e79a-9324-a9631ac5cbf7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a7e44aa2-9d2b-5e0d-19c6-bdf00ae16309",
+              "name": "mensaje",
+              "value": "Aviso de prueba del panel de Ferro Mauri. Si lo lees, los avisos funcionan.",
+              "type": "string"
+            },
+            {
+              "id": "eafffeb5-fe7f-2a01-2799-83d87ce7e1b2",
+              "name": "asunto",
+              "value": "Prueba de avisos de Ferro Mauri",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Armar prueba de avisos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        2400
+      ],
+      "id": "311dc669-605e-0a75-c1e1-ba192ddcfb9f"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/config/avisos.json",
+        "options": {}
+      },
+      "name": "Leer avisos de prueba",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        600,
+        2400
+      ],
+      "onError": "continueRegularOutput",
+      "id": "3592c5b8-c00e-f520-9c94-aeabe2507ca6"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "name": "Extraer avisos de prueba",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        900,
+        2400
+      ],
+      "onError": "continueRegularOutput",
+      "id": "88a7a5c1-9e1b-efc8-cc21-fe468abc08ea"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $input.first().json.data || {};\nconst chats = cfg.telegram && cfg.telegram.activo ? (cfg.telegram.chats || []).filter((c) => c.id).length : 0;\nconst correos = cfg.correo && cfg.correo.activo ? (cfg.correo.destinatarios || []).filter((m) => m).length : 0;\nreturn [{ json: { telegram: chats, correo: correos } }];"
+      },
+      "name": "Resumir destinos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        2200
+      ],
+      "id": "7257091f-2fa2-867b-05b6-64d32c3fdd8e"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, telegram: $json.telegram, correo: $json.correo } }}",
+        "options": {}
+      },
+      "name": "Responder prueba",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1500,
+        2200
+      ],
+      "id": "7fa5732c-11e5-8e2a-1b5d-ee75c6d6d0d3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Armar prueba de avisos').first().json;\nconst cfg = $input.first().json.data || {};\nconst salida = [];\nif (cfg.telegram && cfg.telegram.activo) {\n  for (const c of cfg.telegram.chats || []) if (c.id) salida.push({ json: { ...base, canal: 'telegram', destino: String(c.id) } });\n}\nif (cfg.correo && cfg.correo.activo) {\n  for (const m of cfg.correo.destinatarios || []) if (m) salida.push({ json: { ...base, canal: 'correo', destino: m } });\n}\nreturn salida;"
+      },
+      "name": "Repartir prueba",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        2500
+      ],
+      "id": "321c492b-fa28-186c-ac65-4b98f206edde"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "868a98d2-26ed-e19e-46b5-aaf05a5e1408",
+              "leftValue": "={{ $json.canal }}",
+              "rightValue": "telegram",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "¿Prueba por Telegram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1500,
+        2500
+      ],
+      "id": "f2242486-9576-c265-f0f9-a5ad7f7e289b"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.destino }}",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Probar por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1800,
+        2400
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "21d9dd2f-f21f-f728-5f61-8893cde1c2d3"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.destino }}",
+        "subject": "={{ $json.asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Probar por Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1800,
+        2600
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "6d892109-3dd6-d72a-84d5-a7064e705478"
     }
   ],
   "pinData": {},
@@ -911,6 +1111,95 @@
         [
           {
             "node": "Responder feedback guardado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recibir prueba de avisos": {
+      "main": [
+        [
+          {
+            "node": "Armar prueba de avisos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar prueba de avisos": {
+      "main": [
+        [
+          {
+            "node": "Leer avisos de prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer avisos de prueba": {
+      "main": [
+        [
+          {
+            "node": "Extraer avisos de prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer avisos de prueba": {
+      "main": [
+        [
+          {
+            "node": "Resumir destinos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Repartir prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumir destinos": {
+      "main": [
+        [
+          {
+            "node": "Responder prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repartir prueba": {
+      "main": [
+        [
+          {
+            "node": "¿Prueba por Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Prueba por Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Probar por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Probar por Gmail",
             "type": "main",
             "index": 0
           }

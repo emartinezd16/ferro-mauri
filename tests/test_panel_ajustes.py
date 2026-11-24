@@ -89,3 +89,12 @@ def test_uso_suma_costos_del_dia_y_del_mes():
     u = datos.uso({"eventos": ev}, 0.5, 5, hoy="2026-11-24")
     assert (u["dia"], u["mes"], u["hay_datos"]) == (0.02, 0.03, True)
     assert datos.uso({"eventos": [{"inicio": "x"}]}, 0.5, 5)["hay_datos"] is False
+
+
+def test_pendientes_excluye_los_que_ya_tienen_feedback():
+    base = json.loads(json.dumps(DATOS))
+    sin = datos.pendientes(base)
+    assert sin["total"] == 1 and sin["items"][0]["ciclo_id"] == "158" and sin["items"][0]["titulo"]
+    bid = datos.borrador_de_ciclo(base, "158")["borrador_id"]
+    base["feedback"] = [{"borrador_id": bid, "veredicto": "aprobado"}]
+    assert datos.pendientes(base)["total"] == 0
