@@ -1,29 +1,815 @@
 [
-  {
-    "id": "ojos-1", "origen": "semilla", "categoria": "ojos",
-    "consulta": "ojos secos por pantallas",
-    "tema": "Cómo cuidar los ojos secos si pasas muchas horas ante la pantalla",
-    "enfoque": "Hábitos sencillos y cuándo consultar al farmacéutico",
-    "productos": ["Gotas Hialuronato 0,4%", "Omega 3 Ojos"],
-    "dato": {"impresiones": 1800, "ctr": 0.012, "comparado_con": "sin_base", "fuente": "Search Console"},
-    "esperado": {"reglas_ok": true, "palabras": [550, 900], "secciones_min": 3}
+ {
+  "id": "ojos-1",
+  "origen": "semilla",
+  "categoria": "ojos",
+  "consulta": "ojos secos por pantallas",
+  "tema": "Cómo cuidar los ojos secos si pasas muchas horas ante la pantalla",
+  "enfoque": "Hábitos sencillos y cuándo consultar al farmacéutico",
+  "productos": [
+   "Gotas Hialuronato 0,4%",
+   "Omega 3 Ojos"
+  ],
+  "dato": {
+   "impresiones": 1800,
+   "ctr": 0.012,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
   },
-  {
-    "id": "colesterol-1", "origen": "semilla", "categoria": "colesterol",
-    "consulta": "cómo bajar el colesterol con la alimentación",
-    "tema": "Alimentación y colesterol: qué hábitos ayudan en el día a día",
-    "enfoque": "Hábitos de alimentación y actividad, derivando al médico",
-    "productos": ["Fibra Soluble Cardio", "Omega 3 Cardio"],
-    "dato": {"impresiones": 2400, "ctr": 0.018, "comparado_con": "sin_base", "fuente": "Search Console"},
-    "esperado": {"reglas_ok": true, "palabras": [550, 900], "secciones_min": 3}
-  },
-  {
-    "id": "cabello-1", "origen": "semilla", "categoria": "cabello",
-    "consulta": "por qué se me cae el pelo en otoño",
-    "tema": "Caída del cabello en otoño: por qué ocurre y cómo cuidarlo",
-    "enfoque": "Explicar la caída estacional y rutinas de cuidado suaves",
-    "productos": ["Champú Fortalecedor", "Loción Capilar Revitalizante"],
-    "dato": {"impresiones": 3100, "ctr": 0.021, "comparado_con": "sin_base", "fuente": "Search Console"},
-    "esperado": {"reglas_ok": true, "palabras": [550, 900], "secciones_min": 3}
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
   }
+ },
+ {
+  "id": "colesterol-1",
+  "origen": "semilla",
+  "categoria": "colesterol",
+  "consulta": "cómo bajar el colesterol con la alimentación",
+  "tema": "Alimentación y colesterol: qué hábitos ayudan en el día a día",
+  "enfoque": "Hábitos de alimentación y actividad, derivando al médico",
+  "productos": [
+   "Fibra Soluble Cardio",
+   "Omega 3 Cardio"
+  ],
+  "dato": {
+   "impresiones": 2400,
+   "ctr": 0.018,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  }
+ },
+ {
+  "id": "cabello-1",
+  "origen": "semilla",
+  "categoria": "cabello",
+  "consulta": "por qué se me cae el pelo en otoño",
+  "tema": "Caída del cabello en otoño: por qué ocurre y cómo cuidarlo",
+  "enfoque": "Explicar la caída estacional y rutinas de cuidado suaves",
+  "productos": [
+   "Champú Fortalecedor",
+   "Loción Capilar Revitalizante"
+  ],
+  "dato": {
+   "impresiones": 3100,
+   "ctr": 0.021,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  }
+ },
+ {
+  "id": "ojos-2",
+  "origen": "blog:como-tratar-blefaritis",
+  "categoria": "ojos",
+  "consulta": "cómo limpiar los párpados con blefaritis",
+  "tema": "Higiene palpebral: una rutina sencilla para cuidar los párpados",
+  "enfoque": "Pasos de higiene diaria y cuándo consultar al farmacéutico o al oftalmólogo",
+  "productos": [
+   "Gotas Hialuronato 0,4%"
+  ],
+  "dato": {
+   "impresiones": 950,
+   "ctr": 0.014,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "ojos-3",
+  "origen": "blog:diferencia-orzuelo-blefaritis",
+  "categoria": "ojos",
+  "consulta": "diferencia entre orzuelo y blefaritis",
+  "tema": "Orzuelo, chalazión y blefaritis: cómo distinguirlos y cuándo consultar",
+  "enfoque": "Señales para diferenciarlos y cuidados generales sin automedicarse",
+  "productos": [
+   "Gotas Hialuronato 0,4%"
+  ],
+  "dato": {
+   "impresiones": 1200,
+   "ctr": 0.016,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "ojos-4",
+  "origen": "blog:blefaritis-y-ojo-seco",
+  "categoria": "ojos",
+  "consulta": "blefaritis y ojo seco relación",
+  "tema": "Blefaritis y ojo seco: por qué suelen ir juntos",
+  "enfoque": "Explicar la relación y los hábitos de cuidado diario",
+  "productos": [
+   "Gotas Hialuronato 0,4%"
+  ],
+  "dato": {
+   "impresiones": 700,
+   "ctr": 0.011,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "ojos-5",
+  "origen": "blog:lagrimas-artificiales-cual-elegir",
+  "categoria": "ojos",
+  "consulta": "qué lágrimas artificiales elegir",
+  "tema": "Lágrimas artificiales: cómo elegir según tus molestias",
+  "enfoque": "Criterios generales de elección y cuándo pedir consejo en la farmacia",
+  "productos": [
+   "Gotas Hialuronato 0,4%"
+  ],
+  "dato": {
+   "impresiones": 2100,
+   "ctr": 0.019,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "ojos-6",
+  "origen": "blog:degeneracion-macular-y-por-que-importa-nutricion",
+  "categoria": "ojos",
+  "consulta": "alimentación y salud de la vista",
+  "tema": "Alimentación y salud de la vista: qué hábitos suman",
+  "enfoque": "Hábitos alimentarios generales, sin promesas ni tratamientos",
+  "productos": [
+   "Omega 3 Ojos"
+  ],
+  "dato": {
+   "impresiones": 800,
+   "ctr": 0.01,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "ojos-7",
+  "origen": "generado",
+  "categoria": "ojos",
+  "consulta": "ojos cansados al final del día",
+  "tema": "Ojos cansados al final del día: hábitos para descansar la vista",
+  "enfoque": "Pausas, iluminación y descanso visual",
+  "productos": [
+   "Gotas Hialuronato 0,4%"
+  ],
+  "dato": {
+   "impresiones": 1500,
+   "ctr": 0.013,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "ojos-8",
+  "origen": "generado",
+  "categoria": "ojos",
+  "consulta": "ojo seco en invierno calefacción",
+  "tema": "Ojo seco en invierno: cómo afectan la calefacción y el aire seco",
+  "enfoque": "Ambiente, hidratación y hábitos sencillos",
+  "productos": [
+   "Gotas Hialuronato 0,4%"
+  ],
+  "dato": {
+   "impresiones": 600,
+   "ctr": 0.009,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "ojos-9",
+  "origen": "generado",
+  "categoria": "ojos",
+  "consulta": "lentillas ojos secos cuidados",
+  "tema": "Lentes de contacto y ojos secos: hábitos de higiene y descanso",
+  "enfoque": "Higiene, tiempos de uso y cuándo consultar",
+  "productos": [
+   "Gotas Hialuronato 0,4%"
+  ],
+  "dato": {
+   "impresiones": 1100,
+   "ctr": 0.015,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "ojos-10",
+  "origen": "generado",
+  "categoria": "ojos",
+  "consulta": "ojos rojos por pantallas",
+  "tema": "Ojos rojos tras horas de pantalla: qué hábitos ayudan",
+  "enfoque": "Descansos visuales y señales para consultar",
+  "productos": [
+   "Gotas Hialuronato 0,4%",
+   "Omega 3 Ojos"
+  ],
+  "dato": {
+   "impresiones": 900,
+   "ctr": 0.012,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "cabello-2",
+  "origen": "blog:caida-del-cabello-en-la-menopausia",
+  "categoria": "cabello",
+  "consulta": "caída del cabello en la menopausia",
+  "tema": "Caída del cabello en la menopausia: causas y hábitos de cuidado",
+  "enfoque": "Cambios hormonales, rutina de cuidado y cuándo consultar",
+  "productos": [
+   "Champú Fortalecedor",
+   "Loción Capilar Revitalizante"
+  ],
+  "dato": {
+   "impresiones": 1700,
+   "ctr": 0.017,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "cabello-3",
+  "origen": "blog:caida-de-pelo-postparto",
+  "categoria": "cabello",
+  "consulta": "caída de pelo postparto",
+  "tema": "Caída de pelo tras el parto: qué es normal y cuándo consultar",
+  "enfoque": "Explicar el proceso y los cuidados generales",
+  "productos": [
+   "Champú Fortalecedor"
+  ],
+  "dato": {
+   "impresiones": 1300,
+   "ctr": 0.018,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "cabello-4",
+  "origen": "blog:cuidados-para-la-caspa",
+  "categoria": "cabello",
+  "consulta": "cómo cuidar el cuero cabelludo con caspa",
+  "tema": "Caspa: cuidados diarios del cuero cabelludo",
+  "enfoque": "Rutina de lavado y señales para consultar",
+  "productos": [
+   "Champú Fortalecedor"
+  ],
+  "dato": {
+   "impresiones": 2200,
+   "ctr": 0.022,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "cabello-5",
+  "origen": "blog:dermatitis-seborreica-en-ninos",
+  "categoria": "cabello",
+  "consulta": "dermatitis seborreica en niños cuidados",
+  "tema": "Dermatitis seborreica en niños: cuidados generales y cuándo consultar",
+  "enfoque": "Cuidados suaves y derivar siempre al pediatra",
+  "productos": [
+   "Champú Fortalecedor"
+  ],
+  "dato": {
+   "impresiones": 650,
+   "ctr": 0.012,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "cabello-6",
+  "origen": "blog:que-es-la-alopecia",
+  "categoria": "cabello",
+  "consulta": "qué es la alopecia tipos",
+  "tema": "Alopecia: qué es y cuándo conviene consultar",
+  "enfoque": "Tipos generales y cuándo acudir al médico",
+  "productos": [
+   "Loción Capilar Revitalizante"
+  ],
+  "dato": {
+   "impresiones": 1900,
+   "ctr": 0.02,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "cabello-7",
+  "origen": "blog:como-evitar-la-caida-del-pelo",
+  "categoria": "cabello",
+  "consulta": "cómo evitar la caída del pelo",
+  "tema": "Cómo cuidar tu cabello para prevenir la caída: hábitos que suman",
+  "enfoque": "Rutina de cuidado, alimentación general y cuándo consultar",
+  "productos": [
+   "Champú Fortalecedor",
+   "Loción Capilar Revitalizante"
+  ],
+  "dato": {
+   "impresiones": 2800,
+   "ctr": 0.024,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "cabello-8",
+  "origen": "generado",
+  "categoria": "cabello",
+  "consulta": "cuero cabelludo graso cada cuánto lavar",
+  "tema": "Cuero cabelludo graso: cada cuánto conviene lavarse el pelo",
+  "enfoque": "Frecuencia de lavado y hábitos",
+  "productos": [
+   "Champú Fortalecedor"
+  ],
+  "dato": {
+   "impresiones": 1000,
+   "ctr": 0.013,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "cabello-9",
+  "origen": "generado",
+  "categoria": "cabello",
+  "consulta": "caída de pelo por estrés",
+  "tema": "Estrés y caída del cabello: qué relación tienen y qué hábitos ayudan",
+  "enfoque": "Descanso, rutina y cuándo consultar",
+  "productos": [
+   "Champú Fortalecedor"
+  ],
+  "dato": {
+   "impresiones": 1450,
+   "ctr": 0.016,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "cabello-10",
+  "origen": "generado",
+  "categoria": "cabello",
+  "consulta": "cuidar el pelo en verano sol cloro",
+  "tema": "Cuidar el pelo en verano: sol, sal y cloro",
+  "enfoque": "Protección y rutina de lavado",
+  "productos": [
+   "Champú Fortalecedor",
+   "Loción Capilar Revitalizante"
+  ],
+  "dato": {
+   "impresiones": 900,
+   "ctr": 0.011,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "colesterol-2",
+  "origen": "generado",
+  "categoria": "colesterol",
+  "consulta": "colesterol y ejercicio cuánto moverse",
+  "tema": "Colesterol y ejercicio: cuánto movimiento ayuda a cuidarlo",
+  "enfoque": "Actividad física cotidiana y cuándo consultar al médico",
+  "productos": [
+   "Fibra Soluble Cardio"
+  ],
+  "dato": {
+   "impresiones": 1600,
+   "ctr": 0.015,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "colesterol-3",
+  "origen": "generado",
+  "categoria": "colesterol",
+  "consulta": "qué significan hdl y ldl",
+  "tema": "HDL y LDL: qué significan los valores de tu analítica",
+  "enfoque": "Explicar los términos sin interpretar resultados individuales",
+  "productos": [
+   "Fibra Soluble Cardio"
+  ],
+  "dato": {
+   "impresiones": 2600,
+   "ctr": 0.02,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "colesterol-4",
+  "origen": "generado",
+  "categoria": "colesterol",
+  "consulta": "colesterol antecedentes familiares cuándo hacerse análisis",
+  "tema": "Antecedentes familiares de colesterol alto: cuándo hacerse controles",
+  "enfoque": "Importancia del control periódico con el médico",
+  "productos": [
+   "Fibra Soluble Cardio"
+  ],
+  "dato": {
+   "impresiones": 1100,
+   "ctr": 0.013,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "colesterol-5",
+  "origen": "generado",
+  "categoria": "colesterol",
+  "consulta": "mitos sobre el colesterol huevo",
+  "tema": "Mitos sobre el colesterol y la alimentación",
+  "enfoque": "Desmontar creencias con información general y prudente",
+  "productos": [
+   "Fibra Soluble Cardio",
+   "Omega 3 Cardio"
+  ],
+  "dato": {
+   "impresiones": 1800,
+   "ctr": 0.017,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "colesterol-6",
+  "origen": "generado",
+  "categoria": "colesterol",
+  "consulta": "grasas buenas y malas alimentación",
+  "tema": "Grasas en la dieta: cuáles conviene priorizar",
+  "enfoque": "Tipos de grasas y hábitos de compra y cocina",
+  "productos": [
+   "Omega 3 Cardio"
+  ],
+  "dato": {
+   "impresiones": 2000,
+   "ctr": 0.019,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "colesterol-7",
+  "origen": "generado",
+  "categoria": "colesterol",
+  "consulta": "colesterol en la menopausia",
+  "tema": "Colesterol en la menopausia: por qué conviene vigilarlo",
+  "enfoque": "Cambios habituales y controles con el médico",
+  "productos": [
+   "Fibra Soluble Cardio"
+  ],
+  "dato": {
+   "impresiones": 1400,
+   "ctr": 0.014,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "colesterol-8",
+  "origen": "generado",
+  "categoria": "colesterol",
+  "consulta": "fibra en la alimentación diaria",
+  "tema": "Fibra en la alimentación diaria: cómo incluirla poco a poco",
+  "enfoque": "Alimentos habituales ricos en fibra y hábitos",
+  "productos": [
+   "Fibra Soluble Cardio"
+  ],
+  "dato": {
+   "impresiones": 1300,
+   "ctr": 0.016,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "colesterol-9",
+  "origen": "generado",
+  "categoria": "colesterol",
+  "consulta": "tabaco alcohol y colesterol",
+  "tema": "Tabaco, alcohol y salud cardiovascular: hábitos que cuentan",
+  "enfoque": "Hábitos de vida y apoyo del médico",
+  "productos": [
+   "Fibra Soluble Cardio"
+  ],
+  "dato": {
+   "impresiones": 700,
+   "ctr": 0.01,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ },
+ {
+  "id": "colesterol-10",
+  "origen": "generado",
+  "categoria": "colesterol",
+  "consulta": "desayuno saludable para cuidar el colesterol",
+  "tema": "Un desayuno saludable para cuidar tu corazón",
+  "enfoque": "Ideas de desayuno equilibrado",
+  "productos": [
+   "Fibra Soluble Cardio",
+   "Omega 3 Cardio"
+  ],
+  "dato": {
+   "impresiones": 1250,
+   "ctr": 0.014,
+   "comparado_con": "sin_base",
+   "fuente": "Search Console"
+  },
+  "esperado": {
+   "reglas_ok": true,
+   "palabras": [
+    550,
+    900
+   ],
+   "secciones_min": 3
+  },
+  "dato_simulado": true,
+  "revisado_por_dueno": false
+ }
 ]
