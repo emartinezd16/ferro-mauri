@@ -10,7 +10,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
-from ferro.panel import datos, reglas
+import json
+import os
+
+from ferro.panel import avisos, datos, reglas, sugerencias
 
 app = FastAPI(title="Panel Ferro Mauri")
 ESTATICOS = Path(__file__).parent / "static"
@@ -38,7 +41,7 @@ def _como_dicts(cuerpo: ListaPalabras) -> tuple[list[dict], list[dict] | None]:
     return [p.model_dump() for p in cuerpo.palabras], avanzado
 
 
-PAGINAS = {"/": "index.html", "/ejecutar": "ejecutar.html", "/historial": "historial.html", "/borrador": "borrador.html"}
+PAGINAS = {"/": "index.html", "/ejecutar": "ejecutar.html", "/historial": "historial.html", "/borrador": "borrador.html", "/ajustes": "ajustes.html"}
 
 
 def _pagina(nombre: str):
@@ -46,6 +49,14 @@ def _pagina(nombre: str):
         return FileResponse(ESTATICOS / nombre)
 
     return vista
+
+
+@app.middleware("http")
+async def sin_cache(request, call_next):
+    respuesta = await call_next(request)
+    if request.url.path.startswith("/static") or request.url.path in PAGINAS:
+        respuesta.headers["Cache-Control"] = "no-cache"
+    return respuesta
 
 
 for _ruta, _archivo in PAGINAS.items():
@@ -145,3 +156,57 @@ def guardar_palabras(cuerpo: ListaPalabras) -> dict:
     except reglas.ReglaInvalida as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     return {"guardadas": len(palabras), "backup": marca}
+
+
+@app.get("/api/sugerencias")
+def obtener_sugerencias() -> dict:
+    return sugerencias.sugerir(reglas.leer()["palabras"])
+
+
+class Chat(BaseModel):
+    id: str
+    nombre: str = ""
+
+
+class AvisoCorreo(BaseModel):
+    activo: bool
+    destinatarios: list[str]
+
+
+class AvisoTelegram(BaseModel):
+    activo: bool
+    chats: list[Chat]
+
+
+class Avisos(BaseModel):
+    correo: AvisoCorreo
+    telegram: AvisoTelegram
+
+
+@app.get("/api/avisos")
+def obtener_avisos() -> dict:
+    return avisos.leer()
+
+
+@app.put("/api/avisos")
+def guardar_avisos(cuerpo: Avisos) -> dict:
+    try:
+        return avisos.guardar(cuerpo.model_dump())
+    except avisos.AvisosInvalidos as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@app.get("/api/progreso")
+def obtener_progreso(desde: str = "") -> dict:
+    return datos.progreso(_traer(), desde)
+
+
+@app.get("/api/uso")
+def obtener_uso() -> dict:
+    ruta = os.path.join(os.environ.get("CONFIG_DIR", "config"), "modelos.json")
+    try:
+        cfg = json.load(open(ruta, encoding="utf-8"))
+        costo = cfg.get("limites", {}).get("costo", {})
+    except (OSError, ValueError):
+        costo = {}
+    return datos.uso(_traer(), costo.get("tope_diario_usd"), costo.get("tope_mensual_usd"))

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de contenidos · Ajustes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/panel.css">
+</head>
+<body>
+<header><div class="barra"><b>Panel de contenidos</b><nav id="nav" aria-label="Secciones"></nav></div></header>
+<main class="ancho estrecho" style="max-width:1040px">
+<h1>Ajustes</h1>
+<p class="intro">Elige cómo y a quién avisamos cuando hay un borrador listo para revisar o algo falla.</p>
+
+<div style="display:flex;flex-direction:column;gap:20px">
+<section class="tarjeta pad" style="padding:28px;display:flex;flex-direction:column;gap:18px">
+<label class="interruptor"><input type="checkbox" id="c-activo">Enviar avisos por correo</label>
+<div class="campos" id="c-campos">
+<span style="font-weight:600">Destinatarios</span>
+<div id="c-lista" style="display:flex;flex-direction:column;gap:10px"></div>
+<div><button type="button" class="btn sec" id="c-mas">+ Agregar otro correo</button></div>
+</div>
+</section>
+
+<section class="tarjeta pad" style="padding:28px;display:flex;flex-direction:column;gap:18px">
+<label class="interruptor"><input type="checkbox" id="t-activo">Enviar avisos por Telegram</label>
+<div class="campos" id="t-campos">
+<span style="font-weight:600">Chats que reciben los avisos</span>
+<div id="t-lista" style="display:flex;flex-direction:column;gap:10px"></div>
+<div><button type="button" class="btn sec" id="t-mas">+ Agregar otro chat</button></div>
+<details style="background:var(--fondo);border-radius:8px;padding:12px 16px">
+<summary style="cursor:pointer;font-weight:600;min-height:28px">¿Cómo consigo el ID de mi chat?</summary>
+<ol class="nota" style="margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+<li>Abre Telegram y busca el bot del panel.</li><li>Escríbele «/start».</li><li>El bot te responde con tu ID. Pégalo aquí.</li>
+</ol>
+<p class="nota" style="margin:10px 0 0;font-size:14px">Para un grupo: suma el bot al grupo y escribe «/start» ahí. El ID de un grupo empieza con «-».</p>
+</details>
+</div>
+</section>
+
+<div class="barra-guardar">
+<span class="estado" id="estado" role="status"></span>
+<button class="btn neutro" id="descartar" type="button" disabled>Descartar</button>
+<button class="btn" id="guardar" type="button" disabled>Guardar</button>
+</div>
+<p class="nota" style="margin:0">Los avisos de prueba y la lectura de esta lista desde n8n se conectan en un paso aparte. Por ahora se guarda la configuración.</p>
+</div>
+</main>
+
+<script src="/static/comun.js"></script>
+<script>
+navegacion('/ajustes');
+let estadoAvisos = null, sucio = false;
+
+function estado(t, tipo) { const e = $('estado'); e.textContent = t || ''; e.className = 'estado' + (tipo ? ' ' + tipo : ''); }
+function cambio() { sucio = true; $('guardar').disabled = false; $('descartar').disabled = false; estado('Hay cambios sin guardar'); }
+
+function linea(valor, ph, etiqueta, tipo, onInput, onQuitar, extra) {
+  const d = document.createElement('div'); d.className = 'linea';
+  d.innerHTML = `<input type="${tipo}" aria-label="${esc(etiqueta)}" placeholder="${esc(ph)}" value="${esc(valor)}" ${tipo === 'text' ? 'inputmode="numeric"' : ''}>${extra ? `<input type="text" aria-label="Nombre para reconocerlo" placeholder="Nombre (opcional)" value="${esc(extra.valor)}" maxlength="60">` : ''}<button type="button" class="quitar" style="border:1px solid var(--campo)" aria-label="Quitar ${esc(etiqueta)}">×</button>`;
+  const campos = d.querySelectorAll('input');
+  campos[0].oninput = () => { onInput(campos[0].value, campos[1] && campos[1].value); cambio(); };
+  if (campos[1]) campos[1].oninput = () => { onInput(campos[0].value, campos[1].value); cambio(); };
+  d.querySelector('button').onclick = () => { onQuitar(); cambio(); pintar(); };
+  return d;
+}
+
+function pintar() {
+  const c = estadoAvisos.correo, t = estadoAvisos.telegram;
+  $('c-activo').checked = c.activo; $('t-activo').checked = t.activo;
+  for (const [id, a] of [['c-campos', c.activo], ['t-campos', t.activo]]) { $(id).style.opacity = a ? '1' : '.55'; }
+  const cl = $('c-lista'); cl.innerHTML = '';
+  c.destinatarios.forEach((v, i) => cl.appendChild(linea(v, 'otro@correo.com', `Correo ${i + 1}`, 'email', (x) => { c.destinatarios[i] = x; }, () => c.destinatarios.splice(i, 1))));
+  const tl = $('t-lista'); tl.innerHTML = '';
+  t.chats.forEach((ch, i) => tl.appendChild(linea(ch.id, 'ID del chat', `Chat ${i + 1}`, 'text', (id, n) => { ch.id = id; ch.nombre = n; }, () => t.chats.splice(i, 1), { valor: ch.nombre })));
+}
+
+async function cargar() {
+  estadoAvisos = await api('/api/avisos');
+  if (!estadoAvisos.correo.destinatarios.length) estadoAvisos.correo.destinatarios.push('');
+  if (!estadoAvisos.telegram.chats.length) estadoAvisos.telegram.chats.push({ id: '', nombre: '' });
+  sucio = false; $('guardar').disabled = true; $('descartar').disabled = true; estado('');
+  pintar();
+}
+
+$('c-activo').onchange = (e) => { estadoAvisos.correo.activo = e.target.checked; cambio(); pintar(); };
+$('t-activo').onchange = (e) => { estadoAvisos.telegram.activo = e.target.checked; cambio(); pintar(); };
+$('c-mas').onclick = () => { estadoAvisos.correo.destinatarios.push(''); cambio(); pintar(); };
+$('t-mas').onclick = () => { estadoAvisos.telegram.chats.push({ id: '', nombre: '' }); cambio(); pintar(); };
+$('descartar').onclick = () => { if (confirm('Se pierden los cambios sin guardar.')) cargar(); };
+$('guardar').onclick = async () => {
+  $('guardar').disabled = true;
+  try {
+    await api('/api/avisos', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(estadoAvisos) });
+    await cargar(); estado('Guardado.', 'ok');
+  } catch (e) { estado(e.message, 'err'); $('guardar').disabled = false; }
+};
+window.onbeforeunload = (e) => { if (sucio) e.preventDefault(); };
+cargar().catch((e) => estado(`No se pudo cargar: ${e.message}`, 'err'));
+</script>
+</body>
+</html>

@@ -8,41 +8,57 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/panel.css">
 <style>
-section.parte{padding:22px 28px;border-top:1px solid var(--borde)}
-section.parte:first-child{border-top:0}
+section.parte{padding:18px 20px 20px;border-top:1px solid var(--borde)}
+section.parte:first-of-type{border-top:0}
 section.parte h3{font-size:16px;font-weight:700;margin-bottom:2px}
-section.parte p{margin:0 0 14px}
-h2.sec{font-size:18px;font-weight:600;margin:44px 0 6px}
+section.parte p{margin:0 0 12px}
+details.tarjeta>summary{padding:16px 20px;font-weight:600;cursor:pointer;min-height:44px}
 ol.pasos{list-style:none;margin:0;padding:0}
-ol.pasos li{display:flex;align-items:baseline;gap:14px;padding:13px 20px;border-top:1px solid var(--borde);flex-wrap:wrap}
+ol.pasos li{display:flex;align-items:baseline;gap:14px;padding:12px 20px;border-top:1px solid var(--borde);flex-wrap:wrap}
 ol.pasos li:first-child{border-top:0}
 .punto{flex:0 0 8px;width:8px;height:8px;border-radius:50%;align-self:center}
-.punto.si{background:#1B7A3D}.punto.no{background:var(--mal)}
-.pasos .n{flex:0 0 170px;font-weight:600}
-.pasos .d{flex:1 1 200px;color:var(--suave);font-size:15px}
-.pasos .t{flex:0 0 100px;white-space:nowrap;text-align:right;color:var(--suave);font-size:15px}
+.punto.si{background:var(--ok)}.punto.no{background:var(--mal)}
+.pasos .n{flex:0 0 150px;font-weight:600}.pasos .d{flex:1 1 180px;color:var(--suave);font-size:15px}.pasos .t{color:var(--suave);font-size:15px;white-space:nowrap}
 </style>
 </head>
 <body>
 <header><div class="barra"><b>Panel de contenidos</b><nav id="nav" aria-label="Secciones"></nav></div></header>
-<main class="estrecho">
+<main class="muy-ancho">
 <h1>Ejecutar</h1>
-<p class="intro">Genera un artículo completo o corre solo una parte del proceso para probarla.</p>
+<p class="intro">Mientras se genera un artículo ves en qué paso va y cuánto lleva. Puedes dejar la página abierta y volver.</p>
 
-<section class="tarjeta" style="padding:24px 28px">
-<h2 style="font-size:18px;font-weight:600;margin-bottom:4px">Generar un artículo</h2>
-<p class="nota" style="margin:0 0 18px">Busca un tema, escribe el borrador y lo revisa. Tarda entre 5 y 12 minutos.</p>
+<div class="dos">
+<div class="principal">
+
+<section class="tarjeta pad" id="reposo" style="display:flex;flex-direction:column;gap:18px">
+<h2 style="font-size:20px;font-weight:600">Generar un artículo</h2>
 <div class="fila">
-<div class="col"><label class="campo" for="cat">Categoría</label>
+<div class="col" style="flex:1 1 240px"><label class="campo" for="cat">Categoría</label>
 <select id="cat"><option value="">Elegir automáticamente</option><option value="ojos">Ojos</option><option value="colesterol">Colesterol</option><option value="cabello">Cabello</option></select></div>
-<button class="btn" id="generar" type="button">Generar artículo</button>
+<button class="btn" id="generar" type="button" style="font-size:17px;padding:12px 28px;min-height:48px">Generar artículo</button>
 </div>
-<div id="estado-ciclo" role="status" hidden></div>
+<p class="nota" style="margin:0">Busca un tema, escribe el borrador y lo revisa. Tarda unos minutos. Te avisamos según lo que configures en <a href="/ajustes" style="color:var(--boton)">Ajustes</a>.</p>
 </section>
 
-<h2 class="sec">Probar una parte</h2>
-<p class="nota" style="margin:0 0 16px">Útil para revisar un paso sin esperar al proceso completo.</p>
-<div class="tarjeta">
+<section class="tarjeta pad" id="progreso" hidden style="display:none;flex-direction:column;gap:22px" aria-live="polite">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px">
+<h2 style="font-size:20px;font-weight:600" id="p-titulo">Generando…</h2>
+<span class="nota" id="p-reloj" role="timer">Lleva 0:00</span>
+</div>
+<ol class="etapas" id="etapas"></ol>
+<div class="registro" id="registro" hidden></div>
+<div id="p-fin" hidden style="display:none;flex-wrap:wrap;align-items:center;gap:16px"></div>
+</section>
+
+<section id="ultima" hidden>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:10px">
+<h2 style="font-size:20px;font-weight:600">Última ejecución</h2><span class="nota" id="ult-sub"></span></div>
+<div id="ult-res" class="tarjeta pad" style="margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-weight:600"></div>
+<div class="tarjeta"><ol class="pasos" id="pasos"></ol></div>
+</section>
+
+<details class="tarjeta">
+<summary>Probar una parte del proceso <span class="nota" style="font-weight:400">· para revisar un paso suelto</span></summary>
 <section class="parte">
 <h3>Buscar tema</h3><p class="nota">Propone de qué va el próximo artículo.</p>
 <div class="fila"><div class="col"><label class="campo" for="c1">Categoría</label>
@@ -51,85 +67,134 @@ ol.pasos li:first-child{border-top:0}
 </section>
 <section class="parte">
 <h3>Escribir borrador</h3><p class="nota">Escribe el artículo de un tema ya propuesto.</p>
-<div class="fila"><div class="col"><label class="campo" for="t2">Tema</label><select id="t2"></select></div>
+<div class="fila"><div class="col"><label class="campo" for="t2">Tema</label><select id="t2"></select><span class="nota" id="n2" style="font-size:14px"></span></div>
 <button class="btn sec" id="b-redaccion" type="button">Escribir borrador</button></div>
 </section>
 <section class="parte">
 <h3>Revisar borrador</h3><p class="nota">Aplica las reglas y decide si el borrador pasa.</p>
-<div class="fila"><div class="col"><label class="campo" for="t3">Borrador</label><select id="t3"></select></div>
+<div class="fila"><div class="col"><label class="campo" for="t3">Borrador</label><select id="t3"></select><span class="nota" id="n3" style="font-size:14px"></span></div>
 <button class="btn sec" id="b-revision" type="button">Revisar borrador</button></div>
 </section>
-</div>
-<div id="aviso-parte" role="status" hidden></div>
+<div id="aviso-parte" role="status" hidden style="margin:0 20px 20px"></div>
+</details>
 
-<section style="margin-top:44px">
-<h2 style="font-size:18px;font-weight:600;margin-bottom:4px">Última ejecución</h2>
-<p class="cargando" id="ult-sub" role="status" style="margin:0 0 16px"><span class="spinner" aria-hidden="true"></span>Cargando la última ejecución…</p>
-<div class="tarjeta"><ol class="pasos" id="pasos"></ol></div>
-<p id="ult-res" style="margin:16px 0 0;font-weight:600"></p>
+
+</div>
+
+<aside>
+<section class="tarjeta pad" style="gap:12px;display:flex;flex-direction:column">
+<h2 style="font-size:18px;font-weight:600">Uso de hoy</h2>
+<div id="uso"><p class="nota">Cargando…</p></div>
 </section>
+<section class="tarjeta pad ultimas">
+<h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Últimas ejecuciones</h2>
+<div id="ultimas"><p class="nota">Cargando…</p></div>
+<a href="/historial" style="display:inline-block;margin-top:8px;font-weight:600;color:var(--boton)">Ver todo el historial</a>
+</section>
+</aside>
+</div>
 </main>
 
 <script src="/static/comun.js"></script>
 <script>
 navegacion('/ejecutar');
-let opciones = null, ultimoVisto = '', temporizador = null;
+const ETAPAS = { listo: 'Listo', en_curso: 'En curso', espera: 'Esperando', omitido: 'No hizo falta' };
+let opciones = null, temporizador = null, reloj = null, marca = '', t0 = 0;
 
-function llenar(select, items, vacio) {
+const mmss = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function llenar(select, items, vacio, nota, texto) {
   select.innerHTML = items.length ? items.map((o, i) => `<option value="${i}">${esc(o.texto)}</option>`).join('') : `<option value="">${vacio}</option>`;
   select.disabled = !items.length;
+  $(nota).textContent = items.length ? '' : texto;
 }
-
-function pintarUltima(u) {
-  if (!u) { $('ult-sub').textContent = 'Todavía no hay ejecuciones.'; $('pasos').innerHTML = ''; $('ult-res').textContent = ''; return; }
-  $('ult-sub').textContent = `${nombreCategoria(u.categoria)} · ${u.fecha}`;
-  $('pasos').innerHTML = u.pasos.map((p) => `<li><span class="punto ${p.ok ? 'si' : 'no'}" aria-hidden="true"></span><span class="n">${esc(p.nombre)}</span><span class="d">${esc(p.detalle)}</span><span class="t">${esc(p.tiempo)}</span></li>`).join('') || '<li class="nota">Sin pasos registrados.</li>';
-  $('ult-res').innerHTML = `Resultado: <span class="insignia ${esc(u.resultado)}">${esc(u.resultado_texto)}</span>${u.intentos > 1 ? ` tras ${u.intentos} intentos` : ''}.`;
-}
-
-async function cargar() {
-  try {
-    opciones = await api('/api/opciones');
-  } catch (e) { aviso('aviso-parte', `No se pudo cargar: ${e.message}`, true); return; }
-  llenar($('t2'), opciones.escribir.filter((t) => t.estado === 'propuesto'), 'No hay temas propuestos');
-  llenar($('t3'), opciones.revisar.filter((b) => b.estado === 'borrador'), 'No hay borradores por revisar');
-  $('b-redaccion').disabled = $('t2').disabled; $('b-revision').disabled = $('t3').disabled;
-  pintarUltima(opciones.ultimo);
-  return opciones.ultimo ? opciones.ultimo.inicio : '';
-}
-
 function aviso(id, texto, error) { const e = $(id); e.hidden = false; e.className = 'aviso' + (error ? ' err' : ''); e.textContent = texto; }
 
-function lanzar(boton, datos, destino, mensaje) {
-  return conCarga(boton, 'Iniciando…', async () => {
-    try {
-      await post('/api/ejecutar', datos);
-      aviso(destino, mensaje);
-      return true;
-    } catch (e) { aviso(destino, `No se pudo iniciar: ${e.message}`, true); return false; }
-  });
+function pintarUltima(u) {
+  $('ultima').hidden = !u;
+  if (!u) return;
+  $('ult-sub').textContent = `${nombreCategoria(u.categoria)} · ${u.fecha}`;
+  $('pasos').innerHTML = u.pasos.map((p) => `<li><span class="punto ${p.ok ? 'si' : 'no'}" aria-hidden="true"></span><span class="n">${esc(p.nombre)}</span><span class="d">${esc(p.detalle)}</span><span class="t">${esc(p.tiempo)}</span></li>`).join('') || '<li class="nota">Sin pasos registrados.</li>';
+  $('ult-res').innerHTML = `<span class="insignia ${esc(u.resultado)}">${esc(u.resultado_texto)}</span>${u.titulo ? `<span style="flex:1 1 240px">${esc(u.titulo)}</span>` : ''}${u.intentos > 1 ? `<span class="nota" style="font-weight:400">${u.intentos} intentos</span>` : ''}${u.tiene_borrador ? `<a class="btn" href="/borrador?ciclo=${encodeURIComponent(u.id)}">Ver el borrador</a>` : ''}`;
 }
 
-$('generar').onclick = async () => {
-  ultimoVisto = (opciones && opciones.ultimo) ? opciones.ultimo.inicio : '';
-  const ok = await lanzar($('generar'), { accion: 'ciclo', categoria: $('cat').value }, 'estado-ciclo', 'En marcha. Puedes dejar esta página abierta: se actualiza sola cuando termine.');
-  if (!ok) return;
-  clearInterval(temporizador);
-  temporizador = setInterval(async () => {
-    const inicio = await cargar();
-    if (inicio && inicio !== ultimoVisto) { clearInterval(temporizador); aviso('estado-ciclo', 'Terminó. El resultado está abajo.'); }
-  }, 20000);
-};
-$('b-research').onclick = () => lanzar($('b-research'), { accion: 'research', categoria: $('c1').value }, 'aviso-parte', 'Buscando tema. Mira «Historial» en unos minutos.');
+async function cargarOpciones() {
+  try { opciones = await api('/api/opciones'); } catch (e) { aviso('aviso-parte', `No se pudo cargar: ${e.message}`, true); return; }
+  llenar($('t2'), opciones.escribir.filter((t) => t.estado === 'propuesto'), 'No hay temas propuestos', 'n2', 'Primero busca un tema.');
+  llenar($('t3'), opciones.revisar.filter((b) => b.estado === 'borrador'), 'No hay borradores por revisar', 'n3', 'Primero escribe un borrador.');
+  $('b-redaccion').disabled = $('t2').disabled; $('b-revision').disabled = $('t3').disabled;
+  pintarUltima(opciones.ultimo);
+}
+
+async function cargarLaterales() {
+  try {
+    const u = await api('/api/uso');
+    const fila = (t, v, tope) => `<div class="fila-gasto"><span>${t}</span><span><b>${v.toFixed(2).replace('.', ',')}</b>${tope ? ` de ${String(tope).replace('.', ',')} US$` : ' US$'}</span></div>${tope ? `<div class="medidor"><div style="width:${Math.min(100, (v / tope) * 100)}%"></div></div>` : ''}`;
+    $('uso').innerHTML = u.hay_datos ? `<div style="display:flex;flex-direction:column;gap:6px">${fila('Gasto de hoy', u.dia, u.tope_dia)}<div style="height:6px"></div>${fila('Gasto del mes', u.mes, u.tope_mes)}</div>` : '<p class="nota">Todavía no hay costos registrados.</p>';
+  } catch (e) { $('uso').innerHTML = '<p class="nota">No se pudo leer el gasto.</p>'; }
+  try {
+    const { ciclos } = await api('/api/ciclos');
+    $('ultimas').innerHTML = ciclos.slice(0, 4).map((c) => `<a href="/borrador?ciclo=${encodeURIComponent(c.id)}"><span>${esc(nombreCategoria(c.categoria))}<br><span class="nota" style="font-size:14px">${esc(c.fecha)}</span></span><span class="insignia ${esc(c.resultado)}">${esc(c.resultado_texto)}</span></a>`).join('') || '<p class="nota">Todavía no hay ejecuciones.</p>';
+  } catch (e) { $('ultimas').innerHTML = '<p class="nota">No se pudo cargar.</p>'; }
+}
+
+function pintarProgreso(p) {
+  $('etapas').innerHTML = p.pasos.map((s, i) => `<li class="${s.estado}"><div class="riel"><i></i></div><div><b>${i + 1}. ${esc(s.nombre)}</b><small>${ETAPAS[s.estado]}${s.tiempo ? ' · ' + esc(s.tiempo) : ''}</small></div></li>`).join('');
+  const r = $('registro'); r.hidden = !p.log.length;
+  r.innerHTML = p.log.map((l) => `<div><span>${esc(l.hora)}</span><span>${esc(l.texto)}</span></div>`).join('');
+  if (p.categoria) $('p-titulo').textContent = `Generando: ${nombreCategoria(p.categoria)}`;
+}
+
+function mostrar(modo) {
+  $('reposo').style.display = modo === 'reposo' ? 'flex' : 'none';
+  $('progreso').style.display = modo === 'progreso' ? 'flex' : 'none';
+  $('progreso').hidden = modo !== 'progreso';
+}
+
+function terminar(p) {
+  clearInterval(temporizador); clearInterval(reloj);
+  $('p-titulo').textContent = p.categoria ? `Terminó: ${nombreCategoria(p.categoria)}` : 'Terminó';
+  const fin = $('p-fin'); fin.hidden = false; fin.style.display = 'flex';
+  fin.innerHTML = `<span class="insignia ${esc(p.resultado)}">${esc(p.resultado_texto)}</span>${p.resultado !== 'sin_tema' ? `<a href="/borrador?ciclo=${encodeURIComponent(p.ciclo_id)}" style="font-weight:600;color:var(--boton)">Ver el borrador</a>` : ''}<button class="btn sec" id="otra" type="button">Generar otro artículo</button>`;
+  $('otra').onclick = () => { mostrar('reposo'); cargarOpciones(); cargarLaterales(); };
+  cargarOpciones(); cargarLaterales();
+}
+
+async function seguir() {
+  try {
+    const p = await api(`/api/progreso?desde=${encodeURIComponent(marca)}`);
+    pintarProgreso(p);
+    if (p.terminado) terminar(p);
+  } catch (e) { /* un fallo de lectura no corta el seguimiento */ }
+}
+
+$('generar').onclick = () => conCarga($('generar'), 'Iniciando…', async () => {
+  try {
+    marca = (await api('/api/progreso')).marca;
+    await post('/api/ejecutar', { accion: 'ciclo', categoria: $('cat').value });
+  } catch (e) { aviso('aviso-parte', `No se pudo iniciar: ${e.message}`, true); $('aviso-parte').closest('details').open = true; return; }
+  t0 = Date.now(); mostrar('progreso'); $('p-fin').hidden = true; $('p-fin').style.display = 'none';
+  $('p-titulo').textContent = $('cat').value ? `Generando: ${nombreCategoria($('cat').value)}` : 'Generando…';
+  pintarProgreso({ pasos: ['Buscar tema', 'Escribir borrador', 'Revisar', 'Avisar'].map((n, i) => ({ nombre: n, estado: i ? 'espera' : 'en_curso', tiempo: '' })), log: [] });
+  clearInterval(reloj); reloj = setInterval(() => { $('p-reloj').textContent = `Lleva ${mmss(Date.now() - t0)}`; }, 1000);
+  clearInterval(temporizador); temporizador = setInterval(seguir, 12000);
+});
+
+function lanzar(boton, datos, mensaje) {
+  return conCarga(boton, 'Iniciando…', async () => {
+    try { await post('/api/ejecutar', datos); aviso('aviso-parte', mensaje); }
+    catch (e) { aviso('aviso-parte', `No se pudo iniciar: ${e.message}`, true); }
+  });
+}
+$('b-research').onclick = () => lanzar($('b-research'), { accion: 'research', categoria: $('c1').value }, 'Buscando tema. Mira «Historial» en unos minutos.');
 $('b-redaccion').onclick = () => {
   const t = opciones.escribir.filter((x) => x.estado === 'propuesto')[$('t2').value];
-  if (t) lanzar($('b-redaccion'), { accion: 'redaccion', categoria: t.categoria, tema_id: t.id }, 'aviso-parte', 'Escribiendo el borrador. Tarda unos minutos.');
+  if (t) lanzar($('b-redaccion'), { accion: 'redaccion', categoria: t.categoria, tema_id: t.id }, 'Escribiendo el borrador. Tarda unos minutos.');
 };
 $('b-revision').onclick = () => {
   const b = opciones.revisar.filter((x) => x.estado === 'borrador')[$('t3').value];
-  if (b) lanzar($('b-revision'), { accion: 'revision', categoria: b.categoria, tema_id: b.tema_id, intento: b.intento }, 'aviso-parte', 'Revisando el borrador.');
+  if (b) lanzar($('b-revision'), { accion: 'revision', categoria: b.categoria, tema_id: b.tema_id, intento: b.intento }, 'Revisando el borrador.');
 };
-cargar();
+cargarOpciones(); cargarLaterales();
 </script>
 </body>
 </html>

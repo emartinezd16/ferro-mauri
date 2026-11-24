@@ -6,131 +6,89 @@
 <title>Panel de contenidos · Reglas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/panel.css">
 <style>
-:root{--fondo:#F8F9FA;--tarjeta:#FFFFFF;--borde:#E3E3E3;--campo:#CED4DA;--texto:#212529;--suave:#5C6670;--marca:#009DB2;--boton:#007A8A;--tinte:#E4F3F5;--mal:#B3261E;--mal-fondo:#FDE3DF;--mal-texto:#7A1D15;--ok:#1B6E3A}
-*{box-sizing:border-box}
-body{margin:0;background:var(--fondo);color:var(--texto);font-family:'Nunito',system-ui,sans-serif;font-size:16px;line-height:1.55}
-h1,h2{font-family:'Poppins','Nunito',system-ui,sans-serif;margin:0}
-button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
-.solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-header{background:var(--tarjeta);border-top:6px solid var(--marca);border-bottom:1px solid var(--borde)}
-.barra{max-width:1040px;margin:0 auto;padding:0 32px;min-height:64px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 32px}
-.barra b{font-size:17px}
-nav{display:flex;gap:28px}
-nav a,nav span{padding:21px 0 19px;border-bottom:2px solid transparent;color:var(--suave);text-decoration:none}
-nav a[aria-current]{color:var(--texto);font-weight:600;border-color:var(--marca)}
-nav span{opacity:.6;cursor:not-allowed}
-main{max-width:760px;margin:0 auto;padding:56px 32px 120px}
-h1{font-size:28px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
-.intro{margin:0 0 32px;color:var(--suave)}
-.nueva{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:18px 20px;background:var(--tarjeta);border:1px solid var(--borde);border-radius:10px}
-.nueva input[type=text]{flex:1 1 260px;min-width:0;padding:11px 14px;border:1px solid var(--campo);border-radius:8px;background:var(--fondo)}
-.nueva label.var{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--suave)}
-.btn{border:1px solid var(--boton);background:var(--boton);color:#fff;border-radius:8px;padding:11px 20px;font-size:15px;font-weight:600;cursor:pointer;min-height:44px}
-.btn.sec{background:transparent;border-color:var(--campo);color:var(--texto);font-weight:400}
-.btn:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--marca);outline-offset:2px}
-.nota{margin:8px 4px 0;font-size:14px;color:var(--suave)}
-.nota.err{color:var(--mal);font-weight:600}
-.cab{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:36px 0 8px}
+main{padding-bottom:40px}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--borde)}
 .cab h2{font-size:18px;font-weight:600}
-#buscar{width:220px;padding:8px 12px;border:1px solid var(--campo);border-radius:8px;background:var(--tarjeta);font-size:15px}
-ul{list-style:none;margin:0;padding:0;background:var(--tarjeta);border:1px solid var(--borde);border-radius:10px}
-li{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-top:1px solid var(--borde)}
-li:first-child{border-top:0}
-li .t{flex:1 1 auto;font-weight:500;overflow-wrap:anywhere}
-li .tag{font-size:13px;color:var(--suave);background:var(--tinte);border-radius:999px;padding:2px 10px;white-space:nowrap}
-li button{border:0;background:transparent;color:var(--suave);width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
-li button:hover{background:var(--fondo);color:var(--mal)}
-li.vacio{color:var(--suave);padding:18px 20px}
+.cobertura{color:var(--suave);font-size:14px;margin:0}
+.sug{padding:12px 0;border-top:1px solid var(--borde);display:flex;flex-direction:column;gap:8px}
+.sug .l{display:flex;justify-content:space-between;gap:12px}
+.sug .n{color:var(--suave);font-size:14px;white-space:nowrap}
+#resultado{background:var(--fondo);border-radius:8px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#veredicto{margin:10px 0 0;font-weight:600}
+#veredicto.mal{color:var(--mal)}#veredicto.ok{color:var(--ok)}
 .ver{color:var(--boton);font-weight:600;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
-section.prueba{margin-top:48px;padding-top:36px;border-top:1px solid var(--borde)}
-section.prueba h2{font-size:20px;font-weight:600;margin-bottom:6px}
-section.prueba p.sub{margin:0 0 16px;color:var(--suave)}
-textarea{width:100%;min-height:120px;padding:12px 14px;border:1px solid var(--campo);border-radius:8px;background:var(--tarjeta);resize:vertical}
-#resultado{margin-top:12px;background:var(--tarjeta);border:1px solid var(--borde);border-radius:10px;padding:18px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
-mark{background:var(--mal-fondo);color:var(--mal-texto);border-radius:3px;padding:0 3px}
-#veredicto{margin:14px 0 0;font-weight:600}
-#veredicto.mal{color:var(--mal)}
-#veredicto.ok{color:var(--ok)}
-.guardado{position:fixed;left:0;right:0;bottom:0;border-top:1px solid var(--borde);background:var(--tarjeta)}
-.guardado .in{max-width:760px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.guardado .estado{flex:1 1 200px;color:var(--suave);font-size:15px}
-.guardado .estado.ok{color:var(--ok);font-weight:600}
-.guardado .estado.err{color:var(--mal);font-weight:600}
-@media (max-width:560px){.barra,main{padding-left:16px;padding-right:16px}.guardado .in{padding-left:16px;padding-right:16px}#buscar{width:100%}}
 </style>
 </head>
 <body>
-<header>
-<div class="barra">
-<b>Panel de contenidos</b>
-<nav aria-label="Secciones">
-<a href="/" aria-current="page">Reglas</a>
-<a href="/ejecutar">Ejecutar</a>
-<a href="/historial">Historial</a>
-</nav>
-</div>
-</header>
-
-<main>
+<header><div class="barra"><b>Panel de contenidos</b><nav id="nav" aria-label="Secciones"></nav></div></header>
+<main class="muy-ancho">
 <h1>Palabras y frases prohibidas</h1>
-<p class="intro">Si un borrador contiene alguna de estas palabras, vuelve a redacción para que lo corrija. Las tildes y las mayúsculas no importan.</p>
+<p class="intro">Si un borrador contiene alguna de estas palabras, vuelve a redacción para que lo corrija. Las tildes y las mayúsculas no importan. A la derecha ves lo que más busca la gente y todavía no está cubierto.</p>
 
-<form class="nueva" id="form-nueva" autocomplete="off">
-<label for="nueva" class="solo-lectores">Palabra o frase a prohibir</label>
-<input type="text" id="nueva" placeholder="Escribe una palabra o frase" maxlength="80">
-<label class="var"><input type="checkbox" id="variantes" checked> Incluir variantes</label>
+<div class="dos">
+<div class="principal">
+<form class="tarjeta pad fila" id="form-nueva" autocomplete="off">
+<div class="col" style="flex:1 1 240px"><label class="campo" for="nueva">Agregar palabra o frase</label>
+<input type="text" id="nueva" placeholder="Por ejemplo: arroz rojo" maxlength="80"></div>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px"><input type="checkbox" id="variantes" checked style="width:20px;height:20px;accent-color:var(--boton)">Cubrir variantes</label>
 <button class="btn" type="submit">Agregar</button>
+<p class="cobertura" id="aviso-nueva" style="flex-basis:100%" role="status"></p>
 </form>
-<p class="nota" id="aviso-nueva">Con «variantes», «curar» también cubre curación o curativo.</p>
 
-<div class="cab">
-<h2 id="contador">Palabras</h2>
+<div class="tarjeta" style="overflow:hidden">
+<div class="cab"><h2 id="contador">Palabras</h2>
 <label for="buscar" class="solo-lectores">Buscar en la lista</label>
-<input id="buscar" type="search" placeholder="Buscar">
+<input id="buscar" type="search" placeholder="Buscar" style="min-width:200px"></div>
+<table class="tabla">
+<thead><tr><th>Palabra</th><th>También bloquea</th><th><span class="solo-lectores">Acciones</span></th></tr></thead>
+<tbody id="lista"></tbody>
+</table>
+<div id="pie-lista" class="nota" style="padding:14px 20px;border-top:1px solid var(--borde)"></div>
 </div>
-<ul id="lista"></ul>
-<p class="nota" id="pie-lista"></p>
 
-<section class="prueba">
-<h2>Probar un texto</h2>
-<p class="sub">Pega un fragmento de un borrador y verás qué se rechazaría.</p>
+<section class="tarjeta pad">
+<h2 style="font-size:18px;font-weight:600;margin-bottom:4px">Probar un texto</h2>
+<p class="nota" style="margin:0 0 12px">Pega un fragmento de un borrador y verás qué se rechazaría.</p>
 <label for="texto" class="solo-lectores">Texto a probar</label>
-<textarea id="texto" placeholder="Pega aquí el texto"></textarea>
-<div id="resultado" hidden></div>
+<textarea id="texto" placeholder="Pega aquí el texto" style="width:100%;min-height:96px;resize:vertical"></textarea>
+<div id="resultado" hidden style="margin-top:12px"></div>
 <p id="veredicto" hidden></p>
 </section>
-</main>
 
-<div class="guardado">
-<div class="in">
+<div class="barra-guardar">
 <span class="estado" id="estado" role="status"></span>
-<button class="btn sec" id="descartar" type="button" disabled>Descartar</button>
+<button class="btn neutro" id="descartar" type="button" disabled>Descartar</button>
 <button class="btn" id="guardar" type="button" disabled>Guardar cambios</button>
 </div>
 </div>
 
+<aside class="tarjeta pad" aria-labelledby="t-sug" style="gap:14px">
+<div><h2 id="t-sug" style="font-size:18px;font-weight:600;margin-bottom:4px">Búsquedas frecuentes sin cubrir</h2>
+<p class="nota" style="margin:0;font-size:14px">Lo que más busca la gente en Google y el agente no debería escribir. Últimos 28 días, Search Console.</p></div>
+<div id="sugerencias"><p class="cargando"><span class="spinner" aria-hidden="true"></span>Cargando…</p></div>
+</aside>
+</div>
+</main>
+
+<script src="/static/comun.js"></script>
 <script>
-const $ = (id) => document.getElementById(id);
-const LIMITE = 12;
+navegacion('/');
+const LIMITE = 12, ESTE = (n) => n.toLocaleString('es-AR');
 let palabras = [], compiladas = [], sucio = false, verTodas = false, temporizador;
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clave = (s) => s.trim().replace(/\*+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/\s+/).join(' ');
-const aRegex = (patron) => patron.startsWith('~')
-  ? new RegExp(patron.slice(1), 'giu')
-  : new RegExp(`(?<![\\p{L}\\p{N}])(?:${patron})(?![\\p{L}\\p{N}])`, 'giu');
+const raiz = (p) => { const t = p.texto.trim(); return p.variantes && t.length > 4 && /s$/i.test(t) && !t.includes(' ') ? t.slice(0, -1) : t; };
+const cubre = (p) => {
+  if (!p.variantes) return p.texto.includes(' ') ? 'Solo esta frase' : 'Solo esta palabra';
+  return `Cualquier terminación (${raiz(p)}…)`;
+};
 
-function estado(texto, tipo) {
-  const e = $('estado');
-  e.textContent = texto || '';
-  e.className = 'estado' + (tipo ? ' ' + tipo : '');
-}
+function estado(texto, tipo) { const e = $('estado'); e.textContent = texto || ''; e.className = 'estado' + (tipo ? ' ' + tipo : ''); }
 
 function marcarSucio() {
-  sucio = true;
-  $('guardar').disabled = false; $('descartar').disabled = false;
+  sucio = true; $('guardar').disabled = false; $('descartar').disabled = false;
   estado('Hay cambios sin guardar');
   clearTimeout(temporizador); temporizador = setTimeout(compilar, 250);
 }
@@ -140,15 +98,15 @@ function pintar() {
   const filtradas = palabras.map((p, i) => ({ p, i })).filter(({ p }) => !q || clave(p.texto).includes(q));
   const mostrar = (q || verTodas) ? filtradas : filtradas.slice(0, LIMITE);
   $('contador').textContent = `${palabras.length} ${palabras.length === 1 ? 'palabra' : 'palabras'}`;
-  const ul = $('lista');
-  ul.innerHTML = '';
-  if (!mostrar.length) ul.innerHTML = `<li class="vacio">${palabras.length ? 'Ninguna palabra coincide con la búsqueda.' : 'Todavía no hay palabras.'}</li>`;
+  const tb = $('lista'); tb.innerHTML = '';
+  if (!mostrar.length) tb.innerHTML = `<tr><td colspan="3" class="nota">${palabras.length ? 'Ninguna palabra coincide con la búsqueda.' : 'Todavía no hay palabras.'}</td></tr>`;
   for (const { p, i } of mostrar) {
-    const li = document.createElement('li');
-    li.innerHTML = `<span class="t"></span>${p.variantes ? '<span class="tag">con variantes</span>' : ''}<button type="button" aria-label="Quitar ${esc(p.texto)} de la lista">×</button>`;
-    li.querySelector('.t').textContent = p.texto;
-    li.querySelector('button').onclick = () => { palabras.splice(i, 1); marcarSucio(); pintar(); };
-    ul.appendChild(li);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td style="font-weight:600"></td><td class="nota"></td><td class="x"><button type="button" class="quitar" aria-label="Quitar ${esc(p.texto)} de la lista">×</button></td>`;
+    tr.children[0].textContent = p.texto;
+    tr.children[1].textContent = cubre(p);
+    tr.querySelector('button').onclick = () => { palabras.splice(i, 1); marcarSucio(); pintar(); sugerencias(); };
+    tb.appendChild(tr);
   }
   const pie = $('pie-lista');
   if (q || filtradas.length <= LIMITE) pie.textContent = '';
@@ -158,70 +116,79 @@ function pintar() {
 }
 
 async function compilar() {
-  try {
-    const res = await fetch('/api/compilar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ palabras }) });
-    compiladas = res.ok ? (await res.json()).reglas : [];
-  } catch (e) { compiladas = []; }
+  try { compiladas = (await post('/api/compilar', { palabras })).reglas; } catch (e) { compiladas = []; }
   probar();
 }
 
 function probar() {
-  const texto = $('texto').value;
-  const out = $('resultado'), ver = $('veredicto');
+  const texto = $('texto').value, out = $('resultado'), ver = $('veredicto');
   if (!texto.trim()) { out.hidden = true; ver.hidden = true; return; }
-  const golpes = [];
-  for (const r of compiladas) {
-    let re;
-    try { re = aRegex(r.patron); } catch (e) { continue; }
-    for (const m of texto.matchAll(re)) if (m[0]) golpes.push({ ini: m.index, fin: m.index + m[0].length });
-  }
-  golpes.sort((a, b) => a.ini - b.ini || b.fin - a.fin);
-  let html = '', pos = 0, n = 0;
-  for (const g of golpes) {
-    if (g.ini < pos) continue;
-    html += esc(texto.slice(pos, g.ini)) + `<mark>${esc(texto.slice(g.ini, g.fin))}</mark>`;
-    pos = g.fin; n++;
-  }
-  out.innerHTML = html + esc(texto.slice(pos));
-  out.hidden = false; ver.hidden = false;
-  if (n) { ver.className = 'mal'; ver.textContent = `Se rechazaría: ${n} ${n === 1 ? 'palabra prohibida' : 'palabras prohibidas'}.`; }
-  else { ver.className = 'ok'; ver.textContent = 'Este texto pasaría las reglas fijas.'; }
+  const { html, palabras: halladas } = resaltar(texto, compiladas);
+  out.innerHTML = html; out.hidden = false; ver.hidden = false;
+  const n = halladas.length;
+  ver.className = n ? 'mal' : 'ok';
+  ver.textContent = n ? `Se rechazaría por ${n} ${n === 1 ? 'palabra prohibida' : 'palabras prohibidas'}.` : 'Este texto pasaría las reglas fijas.';
+}
+
+async function sugerencias() {
+  const caja = $('sugerencias');
+  try {
+    const d = await api('/api/sugerencias');
+    if (!d.hay_datos) { caja.innerHTML = '<p class="nota">Todavía no hay datos de Search Console cargados.</p>'; return; }
+    caja.innerHTML = '';
+    const grupos = new Map();
+    for (const s of d.items) grupos.set(s.consulta, [...(grupos.get(s.consulta) || []), s]);
+    for (const [consulta, items] of grupos) {
+      const div = document.createElement('div'); div.className = 'sug';
+      div.innerHTML = `<div class="l"><span style="font-weight:600"></span><span class="n">${ESTE(items[0].impresiones)}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"></div>`;
+      div.querySelector('span').textContent = consulta;
+      for (const s of items) {
+        if (palabras.some((p) => clave(p.texto) === clave(s.raiz)) || s.cubierta) { div.lastElementChild.insertAdjacentHTML('beforeend', `<span class="insignia ok">«${esc(s.raiz)}-» ya cubierta</span>`); continue; }
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sec chico'; b.textContent = `Prohibir «${s.raiz}-»`;
+        b.onclick = () => agregar(s.raiz, true);
+        div.lastElementChild.appendChild(b);
+      }
+      caja.appendChild(div);
+    }
+    if (!d.items.length) caja.innerHTML = '<p class="nota">No hay búsquedas con términos sensibles.</p>';
+  } catch (e) { caja.innerHTML = `<p class="nota">No se pudieron cargar las sugerencias: ${esc(e.message)}</p>`; }
+}
+
+function agregar(texto, variantes) {
+  texto = texto.trim().replace(/\*+$/, '').trim();
+  if (!texto) return false;
+  const aviso = $('aviso-nueva');
+  if (palabras.some((p) => clave(p.texto) === clave(texto))) { aviso.textContent = `«${texto}» ya está en la lista.`; aviso.className = 'cobertura'; aviso.style.color = 'var(--mal)'; return false; }
+  aviso.style.color = ''; aviso.textContent = '';
+  palabras.unshift({ texto, variantes, motivo: '' });
+  marcarSucio(); pintar(); sugerencias();
+  return true;
+}
+
+function previa() {
+  const t = $('nueva').value.trim(), aviso = $('aviso-nueva');
+  aviso.style.color = '';
+  aviso.textContent = t ? `Cubre: ${cubre({ texto: t, variantes: $('variantes').checked })}` : '';
 }
 
 async function cargar() {
-  const res = await fetch('/api/palabras');
-  palabras = (await res.json()).palabras;
-  sucio = false; $('guardar').disabled = true; $('descartar').disabled = true;
-  estado('');
-  pintar(); compilar();
+  palabras = (await api('/api/palabras')).palabras;
+  sucio = false; $('guardar').disabled = true; $('descartar').disabled = true; estado('');
+  pintar(); compilar(); sugerencias();
 }
 
 async function guardar() {
   $('guardar').disabled = true;
   try {
-    const res = await fetch('/api/palabras', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ palabras }) });
-    const data = await res.json();
-    if (!res.ok) { estado(data.detail || 'No se pudo guardar', 'err'); $('guardar').disabled = false; return; }
+    const data = await api('/api/palabras', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ palabras }) });
     sucio = false; $('descartar').disabled = true;
     estado(`Guardado: ${data.guardadas} palabras. El revisor ya usa esta lista.`, 'ok');
-  } catch (e) { estado('No se pudo conectar con el panel', 'err'); $('guardar').disabled = false; }
+  } catch (e) { estado(e.message || 'No se pudo guardar', 'err'); $('guardar').disabled = false; }
 }
 
-$('form-nueva').onsubmit = (e) => {
-  e.preventDefault();
-  const campo = $('nueva'), aviso = $('aviso-nueva');
-  const texto = campo.value.trim().replace(/\*+$/, '').trim();
-  if (!texto) return;
-  if (palabras.some((p) => clave(p.texto) === clave(texto))) {
-    aviso.textContent = `«${texto}» ya está en la lista.`; aviso.className = 'nota err'; return;
-  }
-  aviso.textContent = 'Con «variantes», «curar» también cubre curación o curativo.'; aviso.className = 'nota';
-  palabras.unshift({ texto, variantes: $('variantes').checked, motivo: '' });
-  campo.value = ''; campo.focus();
-  marcarSucio(); pintar();
-};
-$('buscar').oninput = pintar;
-$('texto').oninput = probar;
+$('form-nueva').onsubmit = (e) => { e.preventDefault(); if (agregar($('nueva').value, $('variantes').checked)) { $('nueva').value = ''; $('nueva').focus(); } };
+$('nueva').oninput = previa; $('variantes').onchange = previa;
+$('buscar').oninput = pintar; $('texto').oninput = probar;
 $('guardar').onclick = guardar;
 $('descartar').onclick = () => { if (confirm('Se pierden los cambios sin guardar.')) cargar(); };
 window.onbeforeunload = (e) => { if (sucio) e.preventDefault(); };

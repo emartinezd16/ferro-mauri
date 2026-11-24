@@ -61,6 +61,8 @@ def palabra_a_regex(palabra: str, variantes: bool = False) -> str:
     p = palabra.strip()
     comodin = variantes or p.endswith("*")
     p = p.rstrip("*")
+    if comodin and len(p) > 4 and p.lower().endswith("s") and " " not in p:
+        p = p[:-1]
     partes: list[str] = []
     for ch in p.lower():
         if ch.isspace():
@@ -71,6 +73,12 @@ def palabra_a_regex(palabra: str, variantes: bool = False) -> str:
         else:
             partes.append(_escapar(ch))
     return "".join(partes) + (r"\w*" if comodin else "")
+
+
+def raiz(texto: str, variantes: bool) -> str:
+    """Parte fija que se muestra en pantalla: sin la «s» final cuando cubre variantes."""
+    p = texto.strip().rstrip("*").strip()
+    return p[:-1] if variantes and len(p) > 4 and p.lower().endswith("s") and " " not in p else p
 
 
 def clave(texto: str) -> str:

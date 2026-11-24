@@ -19,7 +19,7 @@ tr.sel{background:#E8F5F7}
 td.f,td.d{color:var(--suave)}
 td.c{font-weight:600}
 td button{background:transparent;border:0;color:var(--boton);font-weight:600;cursor:pointer;padding:4px 0;min-height:36px}
-#detalle{margin-top:48px;padding:24px 28px;max-width:760px}
+#detalle{margin-bottom:36px;padding:24px 28px}
 #detalle h2{font-size:18px;font-weight:600;margin-bottom:4px}
 .cita{margin:0 0 20px;padding:14px 16px;background:var(--fondo);border-left:3px solid var(--marca);border-radius:4px}
 .cita p{margin:0}
@@ -32,14 +32,15 @@ dt{color:var(--suave)}dd{margin:0}
 <header><div class="barra"><b>Panel de contenidos</b><nav id="nav" aria-label="Secciones"></nav></div></header>
 <main class="ancho">
 <h1>Historial</h1>
-<p class="intro">Los últimos ciclos y cómo terminaron. Los que quedaron en revisión humana necesitan que alguien mire el borrador.</p>
+<p class="intro">Arriba, el último ciclo con su borrador. Abajo, todos los anteriores. Los que quedaron en revisión humana necesitan que alguien mire el borrador.</p>
+<div id="aviso" role="status" hidden></div>
+<section class="tarjeta" id="detalle" hidden aria-live="polite"></section>
+<h2 style="font-size:18px;font-weight:600;margin-bottom:12px">Todos los ciclos</h2>
 <div class="filtros" id="filtros" role="group" aria-label="Filtrar por resultado"></div>
 <div class="tabla"><table>
 <thead><tr><th>Fecha</th><th>Categoría</th><th>Resultado</th><th>Intentos</th><th>Duración</th><th><span class="solo-lectores">Acciones</span></th></tr></thead>
 <tbody id="filas"></tbody></table></div>
 <p class="nota" id="vacio" hidden>No hay ciclos con ese filtro.</p>
-<div id="aviso" role="status" hidden></div>
-<section class="tarjeta" id="detalle" hidden></section>
 </main>
 <script src="/static/comun.js"></script>
 <script>
@@ -60,12 +61,13 @@ function pintar() {
     <td class="f">${esc(c.fecha)}</td><td class="c">${esc(nombreCategoria(c.categoria))}</td>
     <td><span class="insignia ${esc(c.resultado)}">${esc(c.resultado_texto)}</span></td>
     <td>${c.intentos}</td><td class="d">${esc(duracion(c.duracion_s))}</td>
-    <td style="text-align:right"><button type="button" data-id="${esc(c.id)}" aria-label="Ver detalle del ciclo del ${esc(c.fecha)}">${c.id === sel ? 'Seleccionado' : 'Ver detalle'}</button></td></tr>`).join('');
+    <td style="text-align:right"><button type="button" data-id="${esc(c.id)}" aria-label="Ver detalle del ciclo del ${esc(c.fecha)}">${c.id === sel ? 'Seleccionado' : 'Ver'}</button></td></tr>`).join('');
   $('filas').querySelectorAll('button').forEach((b) => { b.onclick = () => elegir(b.dataset.id); });
 }
 
 async function elegir(id) {
   sel = id; pintar();
+  if (scrollY > 120) scrollTo({ top: 0, behavior: 'smooth' });
   const caja = $('detalle');
   caja.hidden = false; caja.innerHTML = cargando('Cargando el detalle…');
   try {

@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function navegacion(actual) {
-  const items = [['/', 'Reglas'], ['/ejecutar', 'Ejecutar'], ['/historial', 'Historial']];
+  const items = [['/', 'Reglas'], ['/ejecutar', 'Ejecutar'], ['/historial', 'Historial'], ['/ajustes', 'Ajustes']];
   $('nav').innerHTML = items.map(([href, t]) => `<a href="${href}"${href === actual ? ' aria-current="page"' : ''}>${t}</a>`).join('');
 }
 

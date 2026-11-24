@@ -17,6 +17,7 @@ RESULTADOS = {
     "error": "Error",
     "descartado": "Descartado",
     "sin_tema": "Sin tema",
+    "sin_datos": "Sin datos",
 }
 ACCIONES = {"ciclo", "research", "redaccion", "revision"}
 
@@ -119,10 +120,11 @@ def _revisiones(datos: dict, ciclo: dict) -> list[dict]:
     return [e for e in _hijos(datos, ciclo) if e.get("agente") == "revision" and e.get("resultado") != "sin_datos"]
 
 
-def listar_ciclos(datos: dict) -> list[dict]:
+def listar_ciclos(datos: dict, todos: bool = False) -> list[dict]:
+    """Ciclos del más nuevo al más viejo; sin los que no dejaron datos salvo que se pidan todos."""
     salida = []
     for c in datos["eventos"]:
-        if c.get("agente") != "ciclo":
+        if c.get("agente") != "ciclo" or (not todos and c.get("resultado") == "sin_datos"):
             continue
         rev = _revisiones(datos, c)
         resultado = str(c.get("resultado"))
@@ -198,7 +200,7 @@ def detalle_ciclo(datos: dict, ciclo_id: str) -> dict | None:
             ok = e.get("resultado") == "ok"
             pasos.append({"nombre": "Buscar tema", "detalle": "Tema propuesto" if ok else str(e.get("motivo") or e.get("resultado")), "ok": ok, "tiempo": _seg(_numero(e.get("duracion_s")))})
         anterior_fin = fin or anterior_fin
-    resumen = listar_ciclos({"eventos": datos["eventos"]})
+    resumen = listar_ciclos({"eventos": datos["eventos"]}, todos=True)
     base = next(c for c in resumen if c["id"] == ciclo_id)
     b = (_borradores_de(datos, _tema_de(ciclo), str(ciclo.get("entidad_id"))) or [None])[-1]
     return {
@@ -243,7 +245,7 @@ def borrador_de_ciclo(datos: dict, ciclo_id: str) -> dict | None:
                 "version_prompt": str(b.get("version_prompt") or ""),
             }
         )
-    base = next(c for c in listar_ciclos({"eventos": datos["eventos"]}) if c["id"] == ciclo_id)
+    base = next(c for c in listar_ciclos({"eventos": datos["eventos"]}, todos=True) if c["id"] == ciclo_id)
     borrador_id = str(borradores[-1].get("id") or "")
     return {
         **base,
@@ -272,3 +274,62 @@ def opciones(datos: dict) -> dict:
     ciclos = listar_ciclos(datos)
     ultimo = detalle_ciclo(datos, ciclos[0]["id"]) if ciclos else None
     return {"escribir": escribir, "revisar": revisar, "ultimo": ultimo}
+
+
+def _marca(datos: dict) -> str:
+    return max((str(e.get("inicio") or "") for e in datos["eventos"]), default="")
+
+
+def progreso(datos: dict, desde: str = "") -> dict:
+    """Estado de las 4 etapas de un ciclo lanzado después de la marca `desde`."""
+    nuevos = [e for e in datos["eventos"] if desde and str(e.get("inicio") or "") > desde and e.get("resultado") != "sin_datos"]
+    ciclo = next((e for e in nuevos if e.get("agente") == "ciclo"), None)
+    research = next((e for e in nuevos if e.get("agente") == "research"), None)
+    revisiones = sorted((e for e in nuevos if e.get("agente") == "revision"), key=lambda e: str(e.get("inicio")))
+    categoria = str((ciclo or research or {}).get("categoria") or "")
+    ultima = revisiones[-1] if revisiones else None
+    termino = ciclo is not None
+    sin_tema = termino and research is not None and research.get("resultado") != "ok"
+    pasos = [{"nombre": "Buscar tema", "estado": "listo" if research or termino else "en_curso", "tiempo": _seg(_numero(research.get("duracion_s"))) if research else ""}]
+    redacta = bool(research) and not termino and not revisiones
+    reescribe = bool(ultima) and ultima.get("resultado") != "ok" and not termino
+    pasos.append({"nombre": "Escribir borrador", "estado": "omitido" if sin_tema else "en_curso" if (redacta or reescribe) else "listo" if (revisiones or termino) else "espera", "tiempo": ""})
+    revisando = bool(revisiones) and not termino and not reescribe and ultima.get("resultado") == "ok"
+    pasos.append({"nombre": "Revisar", "estado": "omitido" if sin_tema else "listo" if (revisiones or termino) and not reescribe else "espera", "tiempo": _seg(_numero(ultima.get("duracion_s"))) if ultima else ""})
+    pasos.append({"nombre": "Avisar", "estado": "listo" if termino else "en_curso" if revisando else "espera", "tiempo": ""})
+    texto = {"redacta": "Escribiendo el borrador…", "reescribe": f"Corrigiendo el borrador ({len(revisiones)} {'revisión' if len(revisiones) == 1 else 'revisiones'})…"}
+    log = []
+    if research:
+        log.append({"hora": str(research.get("fin") or research.get("inicio"))[11:19], "texto": "Tema propuesto." if research.get("resultado") == "ok" else f"Sin tema nuevo: {str(research.get('motivo') or '')[:120]}"})
+    for i, r in enumerate(revisiones, 1):
+        log.append({"hora": str(r.get("fin") or r.get("inicio"))[11:19], "texto": f"Revisión {i}: " + ("aprobado." if r.get("resultado") == "ok" else f"rechazado ({_motivo_corto(r.get('motivo'))}).")})
+    if redacta or reescribe:
+        log.append({"hora": "", "texto": texto["redacta" if redacta else "reescribe"]})
+    return {
+        "marca": _marca(datos),
+        "terminado": termino,
+        "categoria": categoria,
+        "ciclo_id": str(ciclo.get("ejecucion_id")) if ciclo else "",
+        "resultado": str(ciclo.get("resultado")) if ciclo else "",
+        "resultado_texto": RESULTADOS.get(str(ciclo.get("resultado")), str(ciclo.get("resultado"))) if ciclo else "",
+        "pasos": pasos,
+        "log": log,
+    }
+
+
+def uso(datos: dict, tope_dia: float | None, tope_mes: float | None, hoy: str | None = None) -> dict:
+    """Gasto del día y del mes desde costo_usd del registro (vacío si no hay costos cargados)."""
+    hoy = hoy or datetime.now().strftime("%Y-%m-%d")
+    dia = mes = 0.0
+    hay = False
+    for e in datos["eventos"]:
+        c = _numero(e.get("costo_usd"))
+        inicio = str(e.get("inicio") or "")
+        if c is None:
+            continue
+        hay = True
+        if inicio[:7] == hoy[:7]:
+            mes += c
+            if inicio[:10] == hoy:
+                dia += c
+    return {"hay_datos": hay, "dia": round(dia, 4), "mes": round(mes, 4), "tope_dia": tope_dia, "tope_mes": tope_mes}

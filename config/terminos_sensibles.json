@@ -1,0 +1,4 @@
+{
+  "nota": "Raíces de palabras que el agente no debería escribir, para sugerirlas en el panel. Es una propuesta: el dueño y el farmacéutico deciden qué se prohíbe.",
+  "terminos": ["antibiótic", "antiinflamat", "colirio", "aminoácid", "pastilla", "suplement", "medicament", "estatina"]
+}
