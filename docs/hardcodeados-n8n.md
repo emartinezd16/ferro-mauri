@@ -15,17 +15,15 @@ Auditoría del 2026-11-24 sobre `n8n/workflows/*.json`. Sirve para saber qué ha
 | `Europe/Madrid` | Registrador | Fija la zona de las fechas del registro. |
 | Datos simulados | `datos-cargar-fuentes` (productos SIM-xxx, artículos `ejemplo.invalid`, Search Console) | Producción necesita las fuentes reales. |
 
-## Reglas de negocio dentro de los nodos (no están en config)
+## Límites en `config/modelos.json` (clave `limites`)
+
+Desde el 2026-11-24 salen de config: largo del cuerpo (mínimo, máximo, objetivo, rango que pide el prompt y meta del reintento), META, TÍTULO, título de tema y CTR máximo. Los nodos los leen de `Resolver modelo`, el prompt de Redacción usa `{{largo_min}}` y `{{largo_max}}`, y `scripts/evaluar_agentes.py` usa los mismos valores. Si falta la clave, `Resolver modelo` corta con un error claro. Se quedaron en `modelos.json` (y no en un archivo aparte) para no agregar nodos de lectura en cada flujo.
+
+## Reglas de negocio que siguen dentro de los nodos
 
 | Valor | Dónde | Nota |
 |---|---|---|
-| Largo del cuerpo 550-900 palabras | Redacción (2 validadores), Revisión (`Aplicar reglas fijas`) | El prompt pide 650-750. El mensaje de Revisión dice "700-900" y el reintento de Redacción pide "unas 800". Los cuatro números deberían salir de un solo lugar. |
-| Objetivo 700 en los mensajes `faltan N palabras` | Redacción (validadores) | Está en el texto del error, no en la regla. |
-| META 120-155 caracteres (y 90 como mínimo aceptable) | Redacción (validadores y `Ajustar META`) | |
-| TÍTULO 10-70 caracteres | Redacción (validadores, `Validar borrador`, `Ajustar TÍTULO`) | |
-| Título de tema 10-120 caracteres | Research, `Validar propuesta` | |
 | Preguntas 3-5 | Research, validadores | |
-| CTR < 0,03 para elegir tema | Research, `Elegir tema candidato` | Umbral de oportunidad fijo. |
 | Categorías `['ojos', 'colesterol', 'cabello']` | Ciclo, `Elegir categoría de hoy` | Excluye efp y suplementos por la decisión legal. Si cambia el marco legal hay que editar el nodo. |
 | Cron `0 9 * * 1,4` | Ciclo | Lunes y jueves a las 9. El cron está apagado. |
 | 2 intentos en total (bucle desenrollado) | Ciclo | Cambiar el número obliga a duplicar nodos. |
@@ -47,12 +45,11 @@ Auditoría del 2026-11-24 sobre `n8n/workflows/*.json`. Sirve para saber qué ha
 ## Riesgos concretos
 
 1. Al reimportar un flujo desde el repo se pierden los IDs de hojas, `chatId` y `sendTo`. Hay que copiarlos de la versión viva.
-2. Para cambiar el largo del artículo hay que tocar el prompt, 3 nodos y 2 mensajes.
+2. Las categorías del ciclo siguen en un nodo que corre antes de leer la config; para moverlas hay que reordenar el ciclo.
 3. Otro modelo de razonamiento en OpenRouter gastaría los tokens pensando.
 4. Los costos en el registro dependen de filas `openrouter` en la hoja `precios_modelo`.
 
 ## Mejoras posibles
 
-- Mover los umbrales de largo (cuerpo, META, TÍTULO, CTR, intentos) a `config/reglas.json` o a un `config/limites.json` y leerlos igual que `modelos.json`.
-- Leer las categorías del ciclo desde config.
+- Leer las categorías del ciclo desde config (hay que leer la config antes de elegir la categoría).
 - Usar variables de la instancia para las URL de n8n y del panel.

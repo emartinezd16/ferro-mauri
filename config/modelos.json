@@ -37,5 +37,30 @@
       "max_tokens": 512
     },
     "url": "https://openrouter.ai/api/v1"
+  },
+  "limites": {
+    "cuerpo": {
+      "min": 550,
+      "max": 900,
+      "objetivo": 700,
+      "pedido_min": 650,
+      "pedido_max": 750,
+      "reintento": 800
+    },
+    "meta": {
+      "min": 120,
+      "max": 155,
+      "min_reescrita": 90,
+      "min_corte_frase": 70
+    },
+    "titulo": {
+      "min": 10,
+      "max": 70
+    },
+    "tema": {
+      "min": 10,
+      "max": 120
+    },
+    "ctr_max": 0.03
   }
 }

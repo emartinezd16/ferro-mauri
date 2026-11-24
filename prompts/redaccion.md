@@ -37,7 +37,7 @@ Escribe el artículo con este formato exacto, una línea por campo:
 TITULO: título de entre 10 y 70 caracteres que incluya la consulta de búsqueda de forma natural
 META: meta descripción de unos 135 caracteres (nunca menos de 120 ni más de 150; cuéntalos)
 CUERPO:
-El texto en Markdown, de entre 650 y 750 palabras (no pases de 750 ni te quedes por debajo de 650): un primer párrafo que responda directamente la consulta de búsqueda, 3 o 4 secciones con subtítulo (##) y una conclusión breve que derive al farmacéutico o al médico.
+El texto en Markdown, de entre {{largo_min}} y {{largo_max}} palabras (no pases de {{largo_max}} ni te quedes por debajo de {{largo_min}}): un primer párrafo que responda directamente la consulta de búsqueda, 3 o 4 secciones con subtítulo (##) y una conclusión breve que derive al farmacéutico o al médico.
 PRODUCTOS: nombres de los productos que mencionas, separados por punto y coma y copiados tal cual aparecen en la lista (o "ninguno"). Esta línea es obligatoria y va siempre al final.
 
 Reglas de contenido de salud:

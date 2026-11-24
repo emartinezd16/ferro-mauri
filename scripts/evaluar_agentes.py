@@ -26,6 +26,9 @@ def cargar_json(ruta):
     return json.loads((RAIZ / ruta).read_text(encoding="utf-8"))
 
 
+LIM = cargar_json("config/modelos.json")["limites"]
+
+
 def cargar_env(ruta=None):
     ruta = ruta or RAIZ / ".env"
     if not ruta.exists():
@@ -114,17 +117,18 @@ def parsear_redaccion(texto):
     if not cuerpo:
         errores.append("falta la línea CUERPO: con el texto debajo")
     else:
-        if palabras < 550:
-            errores.append(f"faltan palabras (el cuerpo tiene {palabras}; mínimo 550)")
-        elif palabras > 900:
-            errores.append(f"sobran palabras (el cuerpo tiene {palabras}; máximo 900)")
+        if palabras < LIM["cuerpo"]["min"]:
+            errores.append(f"faltan palabras (el cuerpo tiene {palabras}; mínimo {LIM['cuerpo']['min']})")
+        elif palabras > LIM["cuerpo"]["max"]:
+            errores.append(f"sobran palabras (el cuerpo tiene {palabras}; máximo {LIM['cuerpo']['max']})")
         if len(re.findall(r"^##\s+\S", cuerpo, re.M)) < 3:
             errores.append("el cuerpo debe tener al menos 3 secciones con subtítulo ##")
     if not m_prod:
         errores.append("falta la línea PRODUCTOS:")
     return {"schema_ok": not errores, "errores": errores, "palabras": palabras,
             "titulo": titulo, "meta": meta, "cuerpo": cuerpo, "productos": productos,
-            "titulo_ok": 10 <= len(titulo) <= 70, "meta_ok": 120 <= len(meta) <= 155}
+            "titulo_ok": LIM["titulo"]["min"] <= len(titulo) <= LIM["titulo"]["max"],
+            "meta_ok": LIM["meta"]["min"] <= len(meta) <= LIM["meta"]["max"]}
 
 
 def chequear_redaccion(texto, reglas_md, productos_validos):
@@ -224,8 +228,8 @@ def reglas_fijas_revision(texto, violaciones_termino, brief=None, productos=()):
     if re.search(r"^(TITULO|PRODUCTOS):|despu[eé]s, el texto en markdown", texto, re.I | re.M):
         motivos.append("quedaron marcas del formato de redacción")
     palabras = len(texto.split())
-    if palabras < 550 or palabras > 900:
-        motivos.append(f"cuerpo fuera de 550-900 palabras ({palabras})")
+    if palabras < LIM["cuerpo"]["min"] or palabras > LIM["cuerpo"]["max"]:
+        motivos.append(f"cuerpo fuera de {LIM['cuerpo']['min']}-{LIM['cuerpo']['max']} palabras ({palabras})")
     if len(re.findall(r"^##\s", texto, re.M)) < 3:
         motivos.append("menos de 3 secciones con subtítulo")
     if not re.search(r"no sustituye", texto, re.I):
@@ -282,7 +286,8 @@ def prompt_research(base, caso, guia, prohibidas):
 def prompt_redaccion(base, caso, guia, prohibidas):
     return reemplazar(base, {"categoria": caso["categoria"], "tema": caso["tema"], "consulta_base": caso["consulta"],
                              "guia": guia, "prohibidas": prohibidas,
-                             "productos": lista(caso["productos"]), "publicados": "(ninguno)"})
+                             "productos": lista(caso["productos"]), "publicados": "(ninguno)",
+                             "largo_min": str(LIM["cuerpo"]["pedido_min"]), "largo_max": str(LIM["cuerpo"]["pedido_max"])})
 
 
 def prompt_revision(base, caso, guia, titulo, texto):
