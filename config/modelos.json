@@ -46,8 +46,7 @@
       "max": 900,
       "objetivo": 700,
       "pedido_min": 650,
-      "pedido_max": 750,
-      "reintento": 800
+      "pedido_max": 750
     },
     "meta": {
       "min": 120,

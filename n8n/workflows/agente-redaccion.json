@@ -483,7 +483,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const L = $('Resolver modelo').first().json.limites;\nconst v = $json;\nconst base = $('Elegir tema a redactar').first().json;\nconst b = v.borrador || {};\nconst previo = b.cuerpo_md ? `\\n\\nBorrador anterior (reescríbelo completo corrigiendo el problema, sin perder lo que está bien):\\n<datos>\\nTITULO: ${b.titulo}\\nMETA: ${b.meta_descripcion}\\nCUERPO:\\n${b.cuerpo_md}\\n</datos>` : '';\nconst largo = v.errores.some((e) => e.startsWith('faltan')) ? ' Amplía el cuerpo con más detalle útil (hábitos, cuándo consultar al farmacéutico, ejemplos cotidianos) hasta unas ' + L.cuerpo.reintento + ' palabras, sin inventar datos ni repetirte.' : v.errores.some((e) => e.startsWith('sobran')) ? ' Acórtalo hasta unas ' + L.cuerpo.reintento + ' palabras.' : '';\nconst prompt = base.prompt + previo + '\\n\\nTu borrador anterior no cumplió el formato: ' + v.errores.join('; ') + '. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS).' + largo;\nreturn [{ json: { prompt, acumulado: { llm_llamadas: v.llm_llamadas, tokens_entrada: v.tokens_entrada, tokens_salida: v.tokens_salida, duracion_llm_s: v.duracion_llm_s }, errores_previos: v.errores } }];\n"
+        "jsCode": "const L = $('Resolver modelo').first().json.limites;\nconst v = $json;\nconst base = $('Elegir tema a redactar').first().json;\nconst b = v.borrador || {};\nconst previo = b.cuerpo_md ? `\\n\\nBorrador anterior (reescríbelo completo corrigiendo el problema, sin perder lo que está bien):\\n<datos>\\nTITULO: ${b.titulo}\\nMETA: ${b.meta_descripcion}\\nCUERPO:\\n${b.cuerpo_md}\\n</datos>` : '';\nconst largo = v.errores.some((e) => e.startsWith('faltan')) ? ' Amplía el cuerpo con más detalle útil (hábitos, cuándo consultar al farmacéutico, ejemplos cotidianos) hasta que tenga entre ' + L.cuerpo.pedido_min + ' y ' + L.cuerpo.pedido_max + ' palabras, sin inventar datos ni repetirte.' : v.errores.some((e) => e.startsWith('sobran')) ? ' Acórtalo hasta que tenga entre ' + L.cuerpo.pedido_min + ' y ' + L.cuerpo.pedido_max + ' palabras.' : '';\nconst prompt = base.prompt + previo + '\\n\\nTu borrador anterior no cumplió el formato: ' + v.errores.join('; ') + '. Escríbelo de nuevo completo, con el mismo formato (TITULO, META, CUERPO, PRODUCTOS).' + largo;\nreturn [{ json: { prompt, acumulado: { llm_llamadas: v.llm_llamadas, tokens_entrada: v.tokens_entrada, tokens_salida: v.tokens_salida, duracion_llm_s: v.duracion_llm_s }, errores_previos: v.errores } }];\n"
       },
       "id": "2b35e3e6-3f86-5f13-8ba3-716f9514af16",
       "name": "Armar reintento",
@@ -2260,5 +2260,5 @@
     "errorWorkflow": "qd06m2Fh1jvL6jmf"
   },
   "pinData": {},
-  "versionId": "5171c52a-4f0e-488d-b133-c88e9a348d43"
+  "versionId": "43e5ed1a-8545-4972-ae9b-a63e1aed37df"
 }

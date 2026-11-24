@@ -17,7 +17,7 @@ Auditoría del 2026-11-24 sobre `n8n/workflows/*.json`. Sirve para saber qué ha
 
 ## Límites en `config/modelos.json` (clave `limites`)
 
-Desde el 2026-11-24 salen de config (más las temperaturas, incluida `temperatura_ajustes` de META y TÍTULO en Redacción): largo del cuerpo (mínimo, máximo, objetivo, rango que pide el prompt y meta del reintento), META, TÍTULO, título de tema y CTR máximo. Los nodos los leen de `Resolver modelo`, el prompt de Redacción usa `{{largo_min}}` y `{{largo_max}}`, y `scripts/evaluar_agentes.py` usa los mismos valores. Si falta la clave, `Resolver modelo` corta con un error claro. Se quedaron en `modelos.json` (y no en un archivo aparte) para no agregar nodos de lectura en cada flujo.
+Desde el 2026-11-24 salen de config (más las temperaturas, incluida `temperatura_ajustes` de META y TÍTULO en Redacción): largo del cuerpo (mínimo, máximo, objetivo, y rango que piden el prompt y el reintento), META, TÍTULO, título de tema y CTR máximo. Los nodos los leen de `Resolver modelo`, el prompt de Redacción usa `{{largo_min}}` y `{{largo_max}}`, y `scripts/evaluar_agentes.py` usa los mismos valores. Si falta la clave, `Resolver modelo` corta con un error claro. Se quedaron en `modelos.json` (y no en un archivo aparte) para no agregar nodos de lectura en cada flujo.
 
 ## Reglas de negocio que siguen dentro de los nodos
 
